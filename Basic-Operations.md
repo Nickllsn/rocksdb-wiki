@@ -104,7 +104,7 @@ Each `Get` results into at least a memcpy from the source to the value string. I
 ```
 The source will be released once pinnable_val is destructed or ::Reset is invoked on it. Read more [here](http://rocksdb.org/blog/2017/08/24/pinnableslice.html).
 
-When reading multiple keys from the database, `MultiGet` can be used. There are two variations of `MultiGet` - 1. Read multiple keys from a single column family in a more performant manner, i.e it can be faster than calling `Get` in a loop, and 2. Read keys across multiple column families consistent with each other.
+When reading multiple keys from the database, `MultiGet` can be used. There are two variations of `MultiGet`: 1. Read multiple keys from a single column family in a more performant manner, i.e it can be faster than calling `Get` in a loop, and 2. Read keys across multiple column families consistent with each other.
 
 For example,
 ```cpp
