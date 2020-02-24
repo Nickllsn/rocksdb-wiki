@@ -1,16 +1,16 @@
-## What are compressed?
+## What is compressed?
 In each SST file, data blocks and index blocks can be compressed individually. Users can specify what compression types to use. Filter blocks are not compressed.
 
 ## Configuration
 Compression configuration is per column family.
 
-Use `options.compression` to specify the compression to use. By default it is Snappy. We believe LZ4 is almost always better than Snappy. We leave Snappy as default to avoid unexpected compatibility problems to previous users. LZ4/Snappy is lightweight compression so it usually strikes a good balance between space and CPU usage.
+Use `options.compression` to specify the compression to use. By default it is Snappy. We believe LZ4 is almost always better than Snappy. We leave Snappy as default to avoid unexpected compatibility problems to previous users. LZ4/Snappy is a lightweight compression algorithm so it usually strikes a good balance between space and CPU usage.
 
-If you want to further reduce the in-memory and have some free CPU to use, you can try to set a heavy-weight compression in the latter by setting `options.bottommost_compression`. The bottommost level will be compressed using this compression style. Usually the bottommost level contains majority of the data, so users get almost optimal space setting, without paying CPU for compress all the data ever flowing to any level. We recommend ZSTD. If it is not available, Zlib is the second choice.
+If you want to further reduce space and have some free CPU to use, you can try to set a heavy-weight compression by setting `options.bottommost_compression`. The bottommost level will be compressed using this compression style. Usually the bottommost level contains majority of the data, so users get an almost optimal space setting, without paying CPU for compressing all the data at any level. We recommend ZSTD. If it is not available, Zlib is the second choice.
 
 If you have a lot of free CPU and want to reduce not just space but write amplification too, try to set `options.compression` to heavy weight compression type. We recommend ZSTD. Use Zlib if it is not available.
 
-With a countermanded legacy setting `options.compression_per_level`, you can have an even finer control of compression style of each level using. When this option is used, `options.compression` will not take effective anymore, while `options.bottommost_compression` still applies. But we believe there are very few use cases where this tuning will help.
+With a countermanded legacy setting `options.compression_per_level`, you can have an even finer control of compression style of each level. When this option is used, `options.compression` is ignored, while `options.bottommost_compression` still applies. But we believe there are very few use cases where this tuning will help.
 
 Be aware that when you set different compression to different levels, compaction "trivial moves" that violate the compression styles will not be executed, and the file will be rewrite using the expected compression.
 
