@@ -23,7 +23,9 @@ options.prefix_extractor.reset(NewCappedPrefixTransform(3));
 DB* db;
 Status s = DB::Open(options, "/tmp/rocksdb",  &db);
 ```
-How this bloom filter is used depends on ReadOptions setting in read queries. See the section below for details. 
+How this bloom filter is used depends on ReadOptions setting in read queries. See the section below for details.
+
+`options.prefix_extractor` can be changed when DB is restarted. Usually the end result would be that bloom filters in existing SST files will be ignored in reads. In some cases, old bloom filters can still be used. This will be explained in following sections. 
 
 # Configure reads while prefix bloom filters are set up
 ## How to ignore prefix bloom filters in read
@@ -31,13 +33,53 @@ Users can only use use prefix bloom filter to read inside a specific prefix. If 
 ```cpp
 ReadOptions read_options;
 read_options.total_order_seek = true;
-auto iter = db->NewIterator(read_options);
+Iterator* iter = db->NewIterator(read_options);
 Slice key = "foobar";
 iter->Seek(key);  // Seek "foobar" in total order
 ```
 Putting `read_options.total_order_seek = true` will make sure the query returns the same result as if there is no prefix bloom filter.
 
- 
+## Adaptive Prefix Mode
+Since Release 6.8, a new adaptive mode is introduced:
+```cpp
+ReadOptions read_options;
+read_options.total_order_seek = true;
+Iterator* iter = db->NewIterator(read_options);
+// ......
+```
+This will always generate the same result as `read_options.total_order_seek = true`, while prefix bloom filter might be used, based on seek key and iterator upper bound.
+For example, for a fixed length prefix extractor of 4, following queries will take advantage of bloom filters:
+```cpp
+options.prefix_extractor.reset(NewFixedPrefixTransform(3));
+options.comparator = BytewiseComparator();  // This is the default
+// ......
+ReadOptions read_options;
+read_options.total_order_seek = true;
+std::string upper_bound;
+Slice upper_bound_slice;
+
+// "foo2" and "foo9" share the same prefix "foo".
+upper_bound = "foo9";
+upper_bound_slice = Slice(upper_bound);
+read_options.iterate_upper_bound = &upper_bound_slice;
+Iterator* iter = db->NewIterator(read_options);
+iter->Seek("foo2");
+
+// "foobar2" and "foobar9" share longer prefix than "foo".
+upper_bound = "foobar9";
+upper_bound_slice = Slice(upper_bound);
+read_options.iterate_upper_bound = &upper_bound_slice;
+Iterator* iter = db->NewIterator(read_options);
+iter->Seek("foobar2");
+
+// "foo2" and "fop" doesn't share the same prefix, but "fop" is the successor key of prefix "foo" which is the prefix of "foo2".
+upper_bound = "fop";
+upper_bound_slice = Slice(upper_bound);
+read_options.iterate_upper_bound = &upper_bound_slice;
+Iterator* iter = db->NewIterator(read_options);
+iter->Seek("foo2");
+```
+
 
 # Putting things together: Prefix Seek API
 When options.prefix_extractor for your DB or column family is specified, RocksDB is in a "prefix seek" mode, explained below. Example of how to use it:
