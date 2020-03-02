@@ -1,3 +1,10 @@
+# Why Prefix Seek?
+Normally, when an iterator seek is executed, RocksDB needs to place the position at every sorted run (memtable, level-0 file, other levels, etc) to the seek position and merge these sorted runs. This can sometimes involve several I/O requests. It is also CPU heavy for decompression of several data blocks and other CPU overheads.
+
+Prefix seek is a feature for mitigating these overheads for some use cases. The basic idea is that, if users know the iterating will be within one prefix, the common prefix can be used to reduce costs. The most commonly used prefix iterating technique is prefix bloom filter. If many sorted runs don't contain any entry for this prefix, it can be filtered out by a bloom filter, and some I/Os and CPU for the sorted run can be ignored.
+
+Whether prefix seek can improve performance is workload dependent. It's more likely to be effective for very short iterator queries than longer ones. 
+
 # Prefix Seek API
 When options.prefix_extractor for your DB or column family is specified, RocksDB is in a "prefix seek" mode, explained below. Example of how to use it:
 
