@@ -87,7 +87,7 @@ This feature has some limitations:
 * Some extra CPU is used to determine qualification of prefix bloom filter in each SST file to query.
 
 ## Manual prefix iterating
-With this option, users determine their use case qualifies for prefix iterator and are responsible of never iterating outside iterator. **RocksDB will not return error when it is misused** and the iterating result will be undefined. Note that, when iterating outside the iterator range, the result might not be limited to missing keys. Some undefined result might include: deleted keys might show up, key ordering is not followed, very slow queries or even infinite loop. Also note that even data within the prefix range might not be correct if the iterator has moved out of the prefix range and come back again.
+With this option, users determine their use case qualifies for prefix iterator and are responsible of never iterating outside iterator. **RocksDB will not return error when it is misused** and the iterating result will be undefined. Note that, when iterating outside the iterator range, the result might not be limited to missing keys. Some undefined result might include: deleted keys might show up, key ordering is not followed, or very slow queries. Also note that even data within the prefix range might not be correct if the iterator has moved out of the prefix range and come back again.
 
 Right now this mode is the default for backward compatible reason, but users should be extra careful when using this mode.
 
