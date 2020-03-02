@@ -107,6 +107,13 @@ iter->SeekForPrev("foobar");
 // iterate within prefix "foo"
 ```
 
+# Other prefix iterating features
+Besides prefix bloom filter. There are several prefix iterating features:
+* Prefix bloom filter in memtable. Turn it on with `options.memtable_prefix_bloom_size_ratio`
+* Prefix memtables. Hash linked list and hash skip list memtables are supported. See [[MemTable]] for details.
+* Prefix hash index in block based table format. See [[Data Block Hash Index]] for details.
+* PlainTable format. See [[PlainTable Format]] for details.
+
 # Putting things together: Prefix Seek API
 When options.prefix_extractor for your DB or column family is specified, RocksDB is in a "prefix seek" mode, explained below. Example of how to use it:
 
