@@ -437,7 +437,7 @@ gnuplot plot-${cf_name}-${ops}-${form}-heatmap.gp
 
 ## Model the Workloads
 
-We can use different tools, script, and models to fit the workload statistics. Typically, user can use the distributions of key access count and prefix access count to fit in the model. Also, QPS can be modeled. Here, we use Matlab as an example to fit the key access count, prefix access count, and QPS.
+We can use different tools, script, and models to fit the workload statistics. Typically, user can use the distributions of key access count and key-range access count to fit in the model. Also, QPS can be modeled. Here, we use Matlab as an example to fit the key access count, key-range access count, and QPS. Note that, before we model the key-range hotness, we need to decide how to cut the whole key-space into key-ranges. Our suggestion is that the key-range size can be similar to the number of KV-pairs in a SST file.
 
 User can try different distributions to fit the model. In this example, we use two-term exponential model to fit the access distribution, and two-term sin() to fit the QPS
 
@@ -520,7 +520,7 @@ plot(f,x,y);
 
 
 
-To fit the prefix average access count to the model, user can run the following script:
+To fit the key-range average access count to the model, user can run the following script:
 
 
 ```
@@ -609,7 +609,7 @@ Users can use the model for further analyzing or use it to generate the syntheti
 
 # Synthetic Workload Generation based on Models
 
-In the previous section, users can use the fitting functions of Matlab to fit the traced workload to different models, such that we can use a set of parameters and functions to profile the workload. We focus on the 4 variables to profile the workload: 1) value size; 2) KV-pair Access; 3) QPS; 4) Iterator scan length. According to our current research, the value size and Iterator scan length follows the Generalized Pareto Distribution. The probability density function is: f(x) = (1/sigma)*(1+k*(x-theta)\sigma)^(-1-1/k). The KV-pair access follows power-law, in which about 80% of the KV-pair has an access count less than 4. We sort the keys based on the access count in descending order and fit them to the models. The two-term power model fit the KV-pair access distribution best. The probability density function is: f(x) = ax^b+c. The Sine function fits the QPS best. F(x) = A*sin(B*x + C) + D.
+In the previous section, users can use the fitting functions of Matlab to fit the traced workload to different models, such that we can use a set of parameters and functions to profile the workload. We focus on the 4 variables to profile the workload: 1) value size; 2) KV-pair access hotness; 3) QPS; 4) Iterator scan length. According to our current research, the value size and Iterator scan length follows the Generalized Pareto Distribution. The probability density function is: f(x) = (1/sigma)*(1+k*(x-theta)\sigma)^(-1-1/k). The KV-pair access follows power-law, in which about 80% of the KV-pair has an access count less than 4. We sort the keys based on the access count in descending order and fit them to the models. The two-term power model fit the KV-pair access distribution best. The probability density function is: f(x) = ax^b+c. The Sine function fits the QPS best. F(x) = A*sin(B*x + C) + D.
 
 Here is one example of the parameters we get from the workload collected in Facebook social graph:
 
@@ -618,7 +618,9 @@ Here is one example of the parameters we get from the workload collected in Face
 3) QPS: $A = 147.9, B = 8.3*10^-5, C = -1.734, D = 1064.2
 4) Iterator scan length: sigma = 1.747, k = 0.0819, theta = 0
 
-We developed an benchmark called “mixgraph” in db_bench, which can use the four set of parameters to generate the synthetic workload. The workload is statistically similar to the original one. Note that, only the workload that can be fit to the models used for the four variables can be used in the mixgraph. For example, if the value size follows the power distribution instead of Generalized Pareto Distribution, we cannot use the mixgraph to generate the workloads.
+We developed a benchmark called “mixgraph” in db_bench, which can use the four set of parameters to generate the synthetic workload. The workload is statistically similar to the original one. Note that, only the workload that can be fit to the models used for the four variables can be used in the mixgraph. For example, if the value size follows the power distribution instead of Generalized Pareto Distribution, we cannot use the mixgraph to generate the workloads.
+
+More details about the workloads, benchmarks, and models, please refer to the published paper at FAST2020 ([here](https://www.usenix.org/system/files/fast20-cao_zhichao.pdf))
 
 To enable the “mixgraph” benchmark, user needs to specify:
 
@@ -640,6 +642,12 @@ To set the parameters of the KV-pair access distribution (power distribution onl
 -key_dist_a=<> -key_dist_b=<>
 ```
 
+To set the parameters of key-range distributions which follows the two-term exponential distribution (f(x)=a*exp(b*x)+c*exp(d*x)), user needs to specify both the key-range hotness distribution parameters and the number of key-ranges (keyrange_num):
+
+```
+-keyrange_dist_a=<> -keyrange_dist_b=<> -keyrange_dist_c=<> -keyrange_dist_d=<> -keyrange_num=<>
+```
+
 
 To set the parameters of the QPS (Sine),  user needs to specify:
 
@@ -656,7 +664,7 @@ To set the parameters of the iterator scan length distribution (Generalized Pare
 ```
 
 
-User need to specify the query ratio between the Get, Put, and Seek. Such that we can generate the mixed workload that can be similar to the social graph workload (so called mix graph)
+User need to specify the query ratio between the Get, Put, and Seek. Such that we can generate the mixed workload that can be similar to the social graph workload (so called mix graph). Make sure that the sum of the ratio is 1.
 
 ```
 -mix_get_ratio=<> -mix_put_ratio=<> -mix_seek_ratio=<>
