@@ -25,6 +25,19 @@ Status s = DB::Open(options, "/tmp/rocksdb",  &db);
 ```
 How this bloom filter is used depends on ReadOptions setting in read queries. See the section below for details. 
 
+# Configure reads while prefix bloom filters are set up
+## How to ignore prefix bloom filters in read
+Users can only use use prefix bloom filter to read inside a specific prefix. If iterator is outside a prefix, the feature needs to be disabled for specific iterators to prevent wrong results:
+```cpp
+ReadOptions read_options;
+read_options.total_order_seek = true;
+auto iter = db->NewIterator(read_options);
+Slice key = "foobar";
+iter->Seek(key);  // Seek "foobar" in total order
+```
+Putting `read_options.total_order_seek = true` will make sure the query returns the same result as if there is no prefix bloom filter.
+
+ 
 
 # Putting things together: Prefix Seek API
 When options.prefix_extractor for your DB or column family is specified, RocksDB is in a "prefix seek" mode, explained below. Example of how to use it:
