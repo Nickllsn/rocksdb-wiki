@@ -49,9 +49,9 @@ Iterator* iter = db->NewIterator(read_options);
 ```
 This will always generate the same result as `read_options.total_order_seek = true`, while prefix bloom filter might be used, based on seek key and iterator upper bound. It is the recommended way of using prefix bloom filter, because it's less prone to misuse. We will turn this option as default on once it is proven to be stable.
 
-Here is an example how this feature can be used: for a fixed length prefix extractor of 4, following queries will take advantage of bloom filters:
+Here is an example how this feature can be used: for a fixed length prefix extractor of 3, following queries will take advantage of bloom filters:
 ```cpp
-options.prefix_extractor.reset(NewFixedPrefixTransform(3));
+options.prefix_extractor.reset(NewCappedPrefixTransform(3));
 options.comparator = BytewiseComparator();  // This is the default
 // ......
 ReadOptions read_options;
@@ -90,7 +90,7 @@ This feature has some limitations:
 With this option, users determine their use case qualifies for prefix iterator and are responsible of never iterating outside iterator. **RocksDB will not return error when it is misused** and the iterating result will be undefined. Note that, when iterating outside the iterator range, the result might not be limited to missing keys. Some undefined result might include: deleted keys might show up, key ordering is not followed, very slow queries or even infinite loop.
 Example:
 ```cpp
-options.prefix_extractor.reset(NewFixedPrefixTransform(3));
+options.prefix_extractor.reset(NewCappedPrefixTransform(3));
 
 ReadOptions read_options;
 read_options.total_order_seek = false;
