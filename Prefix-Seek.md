@@ -43,7 +43,7 @@ Putting `read_options.total_order_seek = true` will make sure the query returns 
 Since Release 6.8, a new adaptive mode is introduced:
 ```cpp
 ReadOptions read_options;
-read_options.total_order_seek = true;
+read_options.auto_prefix_mode = true;
 Iterator* iter = db->NewIterator(read_options);
 // ......
 ```
@@ -55,7 +55,7 @@ options.prefix_extractor.reset(NewFixedPrefixTransform(3));
 options.comparator = BytewiseComparator();  // This is the default
 // ......
 ReadOptions read_options;
-read_options.total_order_seek = true;
+read_options.auto_prefix_mode = true;
 std::string upper_bound;
 Slice upper_bound_slice;
 
