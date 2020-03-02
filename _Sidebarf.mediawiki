@@ -7,7 +7,7 @@
 * '''Developer's Guide''' 
 ** [[Basic-Operations | Basic Operations]]
 *** [[Iterator | Iterator]]
-*** [[Prefix-Seek-API-Changes | Prefix seek]]
+*** [[Prefix-Seek | Prefix seek]]
 *** [[SeekForPrev | SeekForPrev]]
 *** [[Tailing-Iterator | Tailing Iterator]]
 *** [[Compaction-Filter | Compaction Filter]]
