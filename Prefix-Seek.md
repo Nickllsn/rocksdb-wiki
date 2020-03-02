@@ -47,8 +47,9 @@ read_options.total_order_seek = true;
 Iterator* iter = db->NewIterator(read_options);
 // ......
 ```
-This will always generate the same result as `read_options.total_order_seek = true`, while prefix bloom filter might be used, based on seek key and iterator upper bound.
-For example, for a fixed length prefix extractor of 4, following queries will take advantage of bloom filters:
+This will always generate the same result as `read_options.total_order_seek = true`, while prefix bloom filter might be used, based on seek key and iterator upper bound. It is the recommended way of using prefix bloom filter, because it's less prone to misuse. We will turn this option as default on once it is proven to be stable.
+
+Here is an example how this feature can be used: for a fixed length prefix extractor of 4, following queries will take advantage of bloom filters:
 ```cpp
 options.prefix_extractor.reset(NewFixedPrefixTransform(3));
 options.comparator = BytewiseComparator();  // This is the default
@@ -79,7 +80,11 @@ read_options.iterate_upper_bound = &upper_bound_slice;
 Iterator* iter = db->NewIterator(read_options);
 iter->Seek("foo2");
 ```
-
+This feature has some limitations:
+* It only supports fixed and capped prefix extractor
+* The comparator needs to implement IsSameLengthImmediateSuccessor(). The built-in byte-wise and reverse byte-wise comparators have it implemented.
+* Right now only Seek() can automatically take advantage of the feature by comparing seek key with iterator upper bound. SeekForPrev() never uses prefix bloom filter.
+* Some extra CPU is used to determine qualification of prefix bloom filter in each SST file to query.
 
 # Putting things together: Prefix Seek API
 When options.prefix_extractor for your DB or column family is specified, RocksDB is in a "prefix seek" mode, explained below. Example of how to use it:
