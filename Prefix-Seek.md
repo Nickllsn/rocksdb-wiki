@@ -5,7 +5,28 @@ Prefix seek is a feature for mitigating these overheads for some use cases. The 
 
 Whether prefix seek can improve performance is workload dependent. It's more likely to be effective for very short iterator queries than longer ones. 
 
-# Prefix Seek API
+# Configure prefix bloom filter
+Although it is not the only way users can take advantage of prefix iterating, prefix bloom filter in block-based SST file is the most commonly used and effective one. Here is an example how you can d
+```cpp
+Options options;
+
+// Set up bloom filter
+rocksdb::BlockBasedTableOptions table_options;
+table_options.filter_policy.reset(rocksdb::NewBloomFilterPolicy(10, false));
+table_options.whole_key_filtering = false;  // If you also need Get() to use whole key filters, leave it to true.
+options.table_factory.reset(
+    rocksdb::NewBlockBasedTableFactory(table_options));  // For multiple column family setting, set up specific column family's ColumnFamilyOptions.table_factory instead.
+
+// Define a prefix. In this way, a fixed length prefix extractor. A recommended one to use.
+options.prefix_extractor.reset(NewCappedPrefixTransform(3));
+
+DB* db;
+Status s = DB::Open(options, "/tmp/rocksdb",  &db);
+```
+How this bloom filter is used depends on ReadOptions setting in read queries. See the section below for details. 
+
+
+# Putting things together: Prefix Seek API
 When options.prefix_extractor for your DB or column family is specified, RocksDB is in a "prefix seek" mode, explained below. Example of how to use it:
 
 ```cpp
