@@ -86,6 +86,24 @@ This feature has some limitations:
 * Right now only Seek() can automatically take advantage of the feature by comparing seek key with iterator upper bound. SeekForPrev() never uses prefix bloom filter.
 * Some extra CPU is used to determine qualification of prefix bloom filter in each SST file to query.
 
+## Manual prefix iterating
+With this option, users determine their use case qualifies for prefix iterator and are responsible of never iterating outside iterator. **RocksDB will not return error when it is misused** and the iterating result will be undefined. Note that, when iterating outside the iterator range, the result might not be limited to missing keys. Some undefined result might include: deleted keys might show up, key ordering is not followed, very slow queries or even infinite loop.
+Example:
+```cpp
+options.prefix_extractor.reset(NewFixedPrefixTransform(3));
+
+ReadOptions read_options;
+read_options.total_order_seek = false;
+read_options.auto_prefix_mode = false;
+Iterator* iter = db->NewIterator(read_options);
+
+iter->Seek("foobar");
+// Iterate within prefix "foo"
+
+iter->SeekForPrev("foobar");
+// iterate within prefix "foo"
+```
+
 # Putting things together: Prefix Seek API
 When options.prefix_extractor for your DB or column family is specified, RocksDB is in a "prefix seek" mode, explained below. Example of how to use it:
 
