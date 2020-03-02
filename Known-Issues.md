@@ -10,4 +10,4 @@ In this page, we summarize some known issues and limitations that RocksDB users 
 
 * If you use prefix iterating and you are changing iterating order, Seek()->Prev() or Next()->Prev(), you may not get correct results.
 
-* Atomicity is not guaranteed after DB recovery for more than one multiple column families and WAL is disabled.
+* Atomicity is by default not guaranteed after DB recovery for more than one multiple column families and WAL is disabled. In the case of no WAL and multiple column families, setting atomic_flush to true in DBOptions provides guarantee for atomicity after recovery.
