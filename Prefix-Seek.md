@@ -6,7 +6,7 @@ Prefix seek is a feature for mitigating these overheads for some use cases. The 
 Whether prefix seek can improve performance is workload dependent. It's more likely to be effective for very short iterator queries than longer ones. 
 
 # Configure prefix bloom filter
-Although it is not the only way users can take advantage of prefix iterating, prefix bloom filter in block-based SST file is the most commonly used and effective one. Here is an example how you can d
+Although it is not the only way users can take advantage of prefix iterating, prefix bloom filter in block-based SST file is the most commonly used and effective one. Here is an example how you can set up prefix bloom filters in SST files.
 ```cpp
 Options options;
 
