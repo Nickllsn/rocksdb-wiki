@@ -23,9 +23,12 @@ SST file checksum can be used when: 1) SST files are copied to other places (e.g
 In order to enable the full file checksum, user needs to initialize the Options.sst_checksum_func. For example: 
 
 `Options options;`
+
 `options.sst_file_checksum_func =std::shared_ptr<FileChecksumFunc (CreateFileChecksumFuncCrc32c());`
+
 `ImmutableCFOptions ioptions(options);`
-`When sst_file_checksum_func is intialized (!=nullptr), RocksDB generate the checksum value when creating the SST file.`
+
+When sst_file_checksum_func is intialized (!=nullptr), RocksDB generate the checksum value when creating the SST file.
 
 In the current stage, we do not provide a public db interface to list or get the checksum value and checksum function name. However, there are two ways that user can get the checksum.
 
