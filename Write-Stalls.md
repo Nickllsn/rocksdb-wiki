@@ -10,6 +10,7 @@ To find out whether your DB is suffering from write stalls, you can look at:
 * LOG file, which will contain info log when write stalls are triggered;
 * [Compaction stats](https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide#compaction-stats) found in LOG file.
 
+# Causes of Write Stalls
 Stalls may be triggered for the following reasons:
 
 * **Too many memtables.** When the number of memtables waiting to flush is greater or equal to `max_write_buffer_number`, writes are fully stopped to wait for flush finishes. In addition, if `max_write_buffer_number` is greater than 3, and the number of memtables waiting for flush is greater than or equal to `max_write_buffer_number - 1`, writes are stalled. In these cases, you will get info logs in LOG file similar to:
@@ -32,6 +33,12 @@ Stalls may be triggered for the following reasons:
 
 Whenever stall conditions are triggered, RocksDB will reduce write rate to `delayed_write_rate`, and could possiblely reduce write rate to even lower than `delayed_write_rate` if estimated pending compaction bytes accumulates. One thing worth to note is that slowdown/stop triggers and pending compaction bytes limit are per-column family, and write stalls apply to the whole DB, which means if one column family triggers write stall, the whole DB will be stalled.
 
+## Non-blocking Writes
+If a write slowdown/stop is triggered, application threads that do Put/Merge/Delete etc. will block. If a slowdown is in effect, each write will sleep for sometime (typically 1ms) before proceeding. If writes are stalled, the thread can be blocked indefinitely. If blocking the thread is not desirable, applications can avoid it by setting ```no_slowdown = true``` in ```WriteOptions```. All writes with this option will be immediately returned with ```Status::Incomplete()``` if they could not be completed due to a slowdown/stall.
+
+Internally, RocksDB tries to batch write requests from different threads together before writing to the WAL in order to increase performance. However, writes with ```no_slowdown``` set will not be batched with writes taht don't have it, which might result in a slight performance hit.
+
+# Write Stall mitigation
 There are multiple options you can tune to mitigate write stalls. If you have some workload which can tolerant write stalls and some don't, you can set some writes to [[Low Priority Write]] to avoid stalling in those latency-critical writes.
 
 If write stalls are triggered by pending flushes, you can try:
