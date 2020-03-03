@@ -20,7 +20,7 @@ When `options.max_open_files` is set to `-1`, during DB open, all the SST files 
 * Tune the LSM-tree to reduce the number of SST file is also helpful.
 
 ## Opening DB with `options.paranoid_checks == true && options.skip_checking_sst_file_sizes_on_db_open == false`
-By default, `options.paranoid_checks` is `true` and `options.skip_checking_sst_file_sizes_on_db_open` is `false`. With this configuration, RocksDB will query the underlying system for the sizes of all live SST files during DB open, which can be slow if there are many SST files, especially when the SST files reside on remote storage. If this occurs, you can set `options.skip_checking_sst_files_sizes_on_db_open` to true and keep `paranoid_checks` true.
+By default, `options.paranoid_checks` is `true` and `options.skip_checking_sst_file_sizes_on_db_open` is `false`. With this configuration, RocksDB will query the underlying file system for the sizes of all live SST files during DB open, which can be slow if there are many SST files, especially when the SST files reside on remote storage. If this occurs, you can set `options.skip_checking_sst_files_sizes_on_db_open` to true and keep `paranoid_checks` true.
 
 ## Opening too many DBs one by one
 Some users manage multiple DBs per service and open DBs one-by-one. If they have multi-core server, they can use a thread pool and open those DBs in parallel.
