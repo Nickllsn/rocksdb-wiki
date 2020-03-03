@@ -130,14 +130,6 @@ Adjust the maximum number of family columns allowed.
 <-- Var32         --->|<-- Var32    -->|
 ```
 
-DB id edit record:
-```
-+-----------+------------+
-|   kDbId   |    db id   |
-+-----------+------------+
-|<- Var32 ->|<- String ->|
-```
-
 Deleted File edit record:
 ```
 Mark a file as deleted from database.
@@ -243,3 +235,13 @@ We reserved a special bit in record type. If the bit is set, it can be safely ig
 <- Var32->|<--  var32   -->|<---   n       >|
 ```
 This is introduced in 6.0 and no customized ignoreable record created yet.
+
+The following types of version edits fall into the ignorable category.
+
+DB ID edit record: introduced since RocksDB 6.5. If options.write_dbid_to_manifest is true, then RocksDB writes the DB ID edit record to the MANIFEST file, besides storing in the IDENTITY file.
+```
++-----------+------------+
+|   kDbId   |    db id   |
++-----------+------------+
+|<- Var32 ->|<- String ->|
+```
