@@ -38,3 +38,8 @@ Rather than control the I/O through file system hints shown above, you can enabl
 
 ## Memory Mapping
 `options.allow_mmap_reads` and `options.allow_mmap_writes` make RocksDB mmap the whole data file while doing read or write, respectively. The benefit of the approach is to reduce the file system calls doing pread() and write(), and in many cases, reduce the memory copying too. `options.allow_mmap_reads` can usually significantly improve performance if the DB is run on ramfs. They can be used on file systems backed by block device too. However, based on our previous experience, file systems aren't usually doing a perfect job maintaining this kind of memory mapping, and some times cause slow queries. In this case, we advise you try out this option only when necessary and with caution. 
+
+## Avoid Blocking IO
+Cleanup on ```Iterator``` destruction and cleanup on column family destruction by default will try to delete obsolete files in the context of the thread calling the destructor, subject to deletion rate limits. This can result in an unexpected long latency in completing the operation. To avoid the long latency and defer the deletion of obsolete files to background threads, the following options are provided -
+* ```ReadOptions::background_purge_on_iterator_cleanup``` - This option, when set in the call to ```DB::NewIterator()```, will schedule the deletion of obsolete files in a background thread on iterator destruction.
+* ```DBOptions::avoid_unnecessary_blocking_io``` - This option is a DB wide option. When set, both iterator destructor and ```ColumnFamilyHandle``` destructors will schedule obsolete file deletion in a background thread.
