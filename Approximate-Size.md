@@ -24,7 +24,7 @@ Example,
   Status s = GetApproximateSizes(options, column_family, ranges.data(), NUM_RANGES, sizes.data());
   // sizes[0] and sizes[1] contain the size in bytes for the respective ranges
 ```
-The size estimated within SST files is size on disk, which is compressed. The size estimated in memtable is memory usage.
+The size estimated within SST files is size on disk, which is compressed. The size estimated in memtable is memory usage. It's up to the user to determine whether it makes sense to add these values together.
 
 The API counterpart for memtable usage is ```GetApproximateMemTableStats```, which returns the number of entries and total size of a given key range. Example,
 
