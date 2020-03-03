@@ -64,6 +64,7 @@
 *** [[Statistics | Statistics]]
 *** [[Perf-Context-and-IO-Stats-Context | Perf Context and IO Stats Context]]
 *** [[EventListener | EventListener]]
+** [[Full-File-Checksum | Full File Checksum]]
 * '''Tools / Utilities'''
 ** [[Administration-and-Data-Access-Tool | Administration and Data Access Tool]]
 ** [[Benchmarking-Tools | Benchmarking Tools]]
