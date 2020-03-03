@@ -84,7 +84,7 @@ Or
   delete db;
 ```
 
-## Reads And Writes
+## Reads
 
 The database provides <code>Put</code>, <code>Delete</code>, <code>Get</code>, and <code>MultiGet</code> methods to modify/query the database. For example, the following code moves the value stored under key1 to key2.
 
@@ -139,7 +139,8 @@ Or
 
 For a more in-depth discussion of performance benefits of using MultiGet, see [[MultiGet Performance]].
 
-## Atomic Updates
+## Writes
+### Atomic Updates
 
 Note that if the process dies after the Put of key2 but before the delete of key1, the same value may be left stored under multiple keys. Such problems can be avoided by using the <code>WriteBatch</code> class to atomically apply a set of updates:
 
@@ -162,7 +163,7 @@ Apart from its atomicity benefits, <code>WriteBatch</code> may also be used to s
 same batch.
 
 
-## Synchronous Writes
+### Synchronous Writes
  
 By default, each write to <code>rocksdb</code> is asynchronous: it returns after pushing the write from the process into the operating system. The transfer from operating system memory to the underlying persistent storage happens asynchronously. The <code>sync</code> flag can be turned on for a particular write to make the write operation not return until the data being written has been pushed all the way to persistent storage. (On Posix systems, this is implemented by calling either <code>fsync(...)</code> or <code>fdatasync(...)</code> or <code>msync(..., MS_SYNC)</code> before the write operation returns.) 
 
@@ -173,7 +174,7 @@ By default, each write to <code>rocksdb</code> is asynchronous: it returns after
 ```
 
 
-## Non-sync Writes 
+### Non-sync Writes 
 
 With non-sync writes, RocksDB only buffers WAL write in OS buffer or internal buffer (when options.manual_wal_flush = true). They are often much faster than synchronous writes. The downside of non-sync writes is that a crash of the machine may cause the last few updates to be lost. Note that a crash of just the writing process (i.e., not a reboot) will not cause any loss since even when <code>sync</code> is false, an update is pushed from the process memory into the operating system before it is considered done.
 
