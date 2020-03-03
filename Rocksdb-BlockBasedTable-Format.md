@@ -42,7 +42,8 @@ See [this document](https://developers.google.com/protocol-buffers/docs/encoding
        magic:            fixed64;      // 0x88e241b785f4cff7 (little-endian)
 
 #### `Index` Block
-Index blocks are used to look up a data block containing the range including a lookup key. It is a binary search data structure. See [[Index Block Format]] for format of individual index blocks.
+Index blocks are used to look up a data block containing the range including a lookup key. It is a binary search data structure. A file may contain one index block, or a list of partitioned index blocks (see [[Partitioned Index Filters]].
+Individual index block format is documented here [[Index Block Format]].
 
 #### `Filter` Meta Block
 
