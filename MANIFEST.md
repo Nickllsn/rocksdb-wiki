@@ -130,6 +130,14 @@ Adjust the maximum number of family columns allowed.
 <-- Var32         --->|<-- Var32    -->|
 ```
 
+DB id edit record:
+```
++-----------+------------+
+|   kDbId   |    db id   |
++-----------+------------+
+|<- Var32 ->|<- String ->|
+```
+
 Deleted File edit record:
 ```
 Mark a file as deleted from database.
