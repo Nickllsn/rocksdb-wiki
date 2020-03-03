@@ -16,7 +16,7 @@ Similarly the index key for the last block is determined by Comparator::FindShor
 
 The default value for the option is `kShortenSeparators`, which shortens index key for all blocks but the last one. It's because that the last key has minimal impacts to index size while can have positive impact of preventing the last data blocks to be read.
 
-Value `kNoShortening` can also be used together with `index_type = kBinarySearchWithFirstKey` to prevent reading some blocks using a special function.  With this feature, RocksDB knows the key of the first block, so it doesn't have to read the data block immediately. Only when users call Iterator::value(), the block can be loaded. This can effectively prevent I/O and other overhead for some special workloads. For example, when data block usually occupy the whole data block, a Get() can skip data block reads for files not containing the keys.
+Value `kNoShortening` can also be used together with `index_type = kBinarySearchWithFirstKey` to prevent reading some blocks using a special function, which is explained below.
 
 ### Individual Index Block
 Up to RocksDB version 5.14, `BlockBasedTableOptions::format_version`=2, the format of index and data blocks are the same, where the index blocks use same key format of <`user_key`,`seq`> but special values, <`offset`,`size`>, that point to data blocks. Different from data blocks, the option controlling restart block size is `BlockBasedTableOptions.index_block_restart_interval`, rather than `BlockBasedTableOptions.block_restart_interval`. The default value is 1, rather than 16 for data blocks. So the default is relatively memory costly. Setting the value to 8 or 16 can usually shrink index block size by half, but the CPU overhead might increase based on workloads.
@@ -31,3 +31,21 @@ The index format in `format_version=4` would be as follows:
     ...
     restart_point n-1: k, v (off, sz), k, v (delta-sz), ..., k, v (delta-sz)
     where, k is key, v is value, and its encoding is in parenthesis.
+
+The format applies to the case when `index_type != kBinarySearchWithFirstKey`. The `kBinarySearchWithFirstKey` case is described in the next section.
+
+### index_type == kBinarySearchWithFirstKey
+The feature of `index_type == kBinarySearchWithFirstKey` is to allow RocksDB to see first key of a data block without reading it from the disk. With this feature, RocksDB knows the key of the first block, so it doesn't have to read the data block immediately. Only when users call Iterator::value(), the block can be loaded. This can effectively prevent I/O and other overhead for some special workloads. For example, when data block usually occupy the whole data block, a Get() can skip data block reads for files not containing the keys.
+
+If this option is used, for each entry in the index block, following the `BlockHandle` (offset, size) part, the first key of the block is stored, in the form of length prefixed string. For example, version_format = 5 will take the format as:
+
+    restart_point   0:
+        k (block_key), v (block_offset, block_size, size_of_first_key, first_key)
+        k (block_key), v (delta - block_size, size_of_first_key, first_key)
+        k (block_key), v (delta - block_size, size_of_first_key, first_key)
+    restart_point   1:
+        k (block_key), v (block_offset, block_size, size_of_first_key, first_key)
+        k (block_key), v (delta - block_size, size_of_first_key, first_key)
+        k (block_key), v (delta - block_size, size_of_first_key, first_key)
+    ...
+It's similar to other format versions and restart block size.
