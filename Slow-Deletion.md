@@ -8,7 +8,8 @@ A common reason for doing this is to prevent latency spikes on flash devices. A 
 Deletion rate limit is configured through the ```SstFileManager``` (See [[Managing Disk Space Utilization]]). The API is as follows -
 ```
 extern SstFileManager* NewSstFileManager(
-    Env* env, std::shared_ptr<Logger> info_log = nullptr,
+    Env* env, std::shared_ptr<FileSystem> fs,
+    std::shared_ptr<Logger> info_log = nullptr,
     std::string trash_dir = "", int64_t rate_bytes_per_sec = 0,
     bool delete_existing_trash = true, Status* status = nullptr,
     double max_trash_db_ratio = 0.25,
