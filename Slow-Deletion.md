@@ -1,6 +1,6 @@
 **Introduction**
 
-File deletions can be rate limited in order to prevent the resultant IO from interfering with normal DB operations. File deletions can happen due to compactions obsoleting the compaction input files, files becoming obsolete due to deletion of column families, files left behind by failed flush/compaction/ingestion etc. The ```DeleteScheduler``` allows the user to control the rate of deletion.
+File deletions can be rate limited in order to prevent the resultant IO from interfering with normal DB operations. File deletions can happen due to compactions obsoleting the compaction input files, files becoming obsolete due to deletion of column families, files left behind by failed flush/compaction/ingestion etc. The ```SstFileManager``` allows the user to control the rate of deletion.
 A common reason for doing this is to prevent latency spikes on flash devices. A high rate of file deletion can cause excessive number of ```TRIM``` commands issued to the device, which can cause read latencies to spike.
 
 **Implementation**
