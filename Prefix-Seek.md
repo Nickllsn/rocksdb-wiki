@@ -178,7 +178,7 @@ Slice key = "foobar";
 iter->Seek(key);  // Seek "foobar" in total order
 ```
 
-Performance might be worse in this mode. Please, be aware that not all implementations of prefix seek support this option. For example, some implementations of [PlainTable](https://github.com/facebook/rocksdb/wiki/PlainTable-Format) doesn't support it and you'll see an error in status code when you try to use it. [Hash-based mem tables](https://github.com/facebook/rocksdb/wiki/Hash-based-memtable-implementations) might do a very expensive online sorting if you use it. This mode is supported in prefix bloom and hash index of block based tables.
+Performance might be worse in this mode. Please be aware that not all implementations of prefix seek support this option. For example, some implementations of [PlainTable](https://github.com/facebook/rocksdb/wiki/PlainTable-Format) doesn't support it and you'll see an error in status code when you try to use it. [Hash-based mem tables](https://github.com/facebook/rocksdb/wiki/Hash-based-memtable-implementations) might do a very expensive online sorting if you use it. This mode is supported in prefix bloom and hash index of block based tables.
 
 # Limitation
 SeekToLast() is not supported well with prefix iterating. SeekToFirst() is only supported by some configurations. You should use total order mode, if you will execute those types of queries against your iterator. 
