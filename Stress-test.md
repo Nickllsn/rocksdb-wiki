@@ -30,15 +30,6 @@ To have it run continuously, it is recommended that different favors of builds a
 
 The crash test run keeps running for several hours, and operates on one single DB. It crashes the program once a while. The database is reopened after the crash. After each crash, the database is restarted with a new set of options. Each option is turned on or off randomly. During each run, multiple operations are issued to the database concurrently with randomized inputs. Data validation is continuously executing, and after each restart, all the data is verified. Debug mode is used, so asserts can be triggered too. 
 
-# Data Validation 
-
-Data is validated using several ways: 
-
-1. In one test case, when we add a key to the database, the value is deterministically determined by the key itself. When we read the key back, we assert the value is expected.
-2. Before data crashes, RocksDB remembers whether a key should exist or not. We keep querying random keys and see whether it shows up or doesn’t show up in the database as expected. 
-3. While writing anything to the database, we also write to an external log file. Between after restarts, the database state is compared with the log file. 
-4. In another test case, we write the same key/value to multiple column families in a single write batch. We verify whether each column family contains completely the same data. 
-
 # Database Operations 
 A database with a large number of rows (1M) in a number of column families(10) is created. We also create an array of large vectors to store the values of these rows in memory.
 
@@ -47,6 +38,15 @@ The rows are partitioned between multiple threads(32). Each thread is assigned t
 The goal is for the test to cover as many database operations as possible. Right now, it issues most write operations, put, write, delete, single delete, range delete. From the read part, it covers get, multiget and iterators, with or without snapshots. We also issue administrative operations, including compact range, compact files, creating checkpoints, create/drop column families, etc. Some transaction operations are covered too.
 
 While it already covers a wide range of database operations, it doesn’t cover anything. Everyone is welcome to contribute to it and narrow the gap. 
+
+# Data Validation 
+
+Data is validated using several ways: 
+
+1. In one test case, when we add a key to the database, the value is deterministically determined by the key itself. When we read the key back, we assert the value is expected.
+2. Before data crashes, RocksDB remembers whether a key should exist or not. We keep querying random keys and see whether it shows up or doesn’t show up in the database as expected. 
+3. While writing anything to the database, we also write to an external log file. Between after restarts, the database state is compared with the log file. 
+4. In another test case, we write the same key/value to multiple column families in a single write batch. We verify whether each column family contains completely the same data. 
 
 # Periodically crash the database 
 
