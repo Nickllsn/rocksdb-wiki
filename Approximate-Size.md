@@ -52,4 +52,4 @@ For each file, it searches the index and figure out sum of all block sizes with 
 After RocksDB finishes each file, it adds the size to the total size, and re-evaluate whether ```files_size_error_margin``` is guaranteed. The query ends as soon as the condition is met.
 
 ## SkipList Memtable Size Estimation
-Size in memtable is estimated by looking at branching takes in the path of binary searching the start and end key.
+Size in memtable is estimated as estimated number of entries, multiplied by average entry size. Number of entries within the range is estimated by looking at branches taken in binary search reaching the entry. For both of start and end key of the range, we estimate number of entries smaller than the key in the skip list, and take difference between the two. Number of keys smaller than a key is estimated by considering Next() called in the binary search reaching the key. For every Next() call, estimated count increases. The higher level the Next() call it, the more estimated count increased. This is a very rough estimation, but is effective for distinguishing a large range and a small range.
