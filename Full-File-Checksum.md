@@ -21,10 +21,12 @@ SST file checksum can be used when: 1) SST files are copied to other places (e.g
 
 ## How to use
 In order to enable the full file checksum, user needs to initialize the Options.sst_checksum_func. For example: 
-
-`Options options;`
-`options.sst_file_checksum_func = std::shared_ptr<FileChecksumFunc (CreateFileChecksumFuncCrc32c());`
-`ImmutableCFOptions ioptions(options);`
+```
+Options options;
+options.sst_file_checksum_func = std::shared_ptr<FileChecksumFunc (CreateFileChecksumFuncCrc32c());
+ImmutableCFOptions ioptions(options);
+......
+```
 
 When sst_file_checksum_func is intialized (!=nullptr), RocksDB generate the checksum value when creating the SST file.
 
@@ -33,4 +35,6 @@ In the current stage, we do not provide a public db interface to list or get the
 1. by calling `db->GetLiveFileMetadata(std::vector<LiveFileMetaData>)`, checksum value and checksum function name are included in the LiveFileMetadata. The checksum information is from vstorage in memory.
 2. If the db is not running, or if user only has the Manifest file, we can use ldb tool to print a list of checksum with the file name. It will print a list of SST file wit checksum information as the following format:[file_number, checksum_function_name, checksum value]
 
-`./ldb --db=<db path> file_checksum_dump.`
+```
+./ldb --db=<db path> file_checksum_dump.
+```
