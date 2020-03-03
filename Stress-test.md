@@ -1,4 +1,5 @@
-The reliability of RocksDB is critical. How do we keep it reliable while so many new features and improvements keep being made? Besides normal unit tests, an important defense is continuous runs of stress test, called “crash test”, which proves to be an efficient way of catching correctness bugs.
+The reliability of RocksDB is critical. To keep it reliable while so many new features and improvements keep being made, besides normal unit tests, an important defense is continuous runs of stress test, called “crash test”, which proves to be an efficient way of catching correctness bugs.
+
 Contrary to unit tests which tend to be: (1) deterministic; (2) covers one single functionality, or interaction with only a few features; (3) total run time is limited, crash tests to cover a different set of scenarios: 
 1. Randomized. 
 2. Covers combination of a wide range of features. 
@@ -9,18 +10,20 @@ Contrary to unit tests which tend to be: (1) deterministic; (2) covers one singl
 
 Right now, there are two crash tests to run:
 
+```
 make crash_test -j
 make crash_test_with_atomic_flush -j
+```
 
 If you can't use GNU make, you can manually build db_stress binary, and run script:
-
+```
   python -u tools/db_crashtest.py whitebox
   python -u tools/db_crashtest.py blackbox
   python -u tools/db_crashtest.py --simple whitebox
   python -u tools/db_crashtest.py --simple blackbox
   python -u tools/db_crashtest.py --cf_consistency blackbox
   python -u tools/db_crashtest.py --cf_consistency whitebox
-
+```
 To have it run continuously, it is recommended that different favors of builds are used. For example, we run normal build, ASAN, TSAN and UBSAN continuously.
 
 # Basic Workflow 
@@ -45,7 +48,7 @@ The goal is for the test to cover as many database operations as possible. Right
 
 While it already covers a wide range of database operations, it doesn’t cover anything. Everyone is welcome to contribute to it and narrow the gap. 
 
-# How to crash the database 
+# Periodically crash the database 
 
 We periodically crash the system in two approach: “black box crash” or “white box crash”. 
 The “black box crash” simply call Linux “kill -9” to shut down the program. 
