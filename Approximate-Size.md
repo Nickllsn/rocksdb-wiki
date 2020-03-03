@@ -24,6 +24,7 @@ Example,
   Status s = GetApproximateSizes(options, column_family, ranges.data(), NUM_RANGES, sizes.data());
   // sizes[0] and sizes[1] contain the size in bytes for the respective ranges
 ```
+The size estimated within SST files is size on disk, which is compressed. The size estimated in memtable is memory usage.
 
 The API counterpart for memtable usage is ```GetApproximateMemTableStats```, which returns the number of entries and total size of a given key range. Example,
 
@@ -41,3 +42,6 @@ The API counterpart for memtable usage is ```GetApproximateMemTableStats```, whi
 The ```GetApproximateMemTableStats``` is only supported for memtables created by ```SkipListFactory```.
 
 Note that the approximate size from SST files are size of compressed blocks. It might be significantly smaller than the actual key/value size.
+
+# Implementation
+To estimate the size of a range, 
