@@ -1,4 +1,4 @@
-An `index` block contains one entry per data block, where the key is a string `>=` last key in that data block and before the first key in the successive data block. The value is the `BlockHandle` for the data block.
+An `index` block contains one entry per data block, where the key is a string `>=` last key in that data block and before the first key in the successive data block. The value is the `BlockHandle` (file offset and length) for the data block.
 
 ### Partitioned Index
 If [kTwoLevelIndexSearch](https://github.com/facebook/rocksdb/wiki/Partitioned-Index-Filters) is used as IndexType, the `index` block is a 2nd level index on index partitions, i.e., each entry points to another `index` block that contains one entry per data block. In this case, the format will be
@@ -8,6 +8,15 @@ If [kTwoLevelIndexSearch](https://github.com/facebook/rocksdb/wiki/Partitioned-I
     ...
     [index block - 1st level]
     [index block - 2nd level]
+
+### Key in index blocks
+As described above, the key stored for a block is between the last key of the block and the first key of the next block. There are usually a range of potential keys met this condition. Choosing a smaller one can reduce the index size. If `BlockBasedTableOptions.index_shortening` is set to `kShortenSeparators` or `kShortenSeparatorsAndSuccessor`, the last key of the block, and the first key of the next block will be passed to Comparator::FindShortestSeparator() to find out the shortest separator key. This function is implemented in builtin byte-wise and reverse byte-wise comparators. User comparators need to implement the function to take advantage this feature.
+
+Similarly the index key for the last block is determined by Comparator::FindShortSuccessor(), which provides any key that is greater or equal to the last key of the last block. Users also need to implement this function for customized comparator to take advantage of the memory saving feature.
+
+The default value for the option is `kShortenSeparators`, which shortens index key for all blocks but the last one. It's because that the last key has minimal impacts to index size while can have positive impact of preventing the last data blocks to be read.
+
+Value `kNoShortening` can also be used together with `index_type = kBinarySearchWithFirstKey` to prevent reading some blocks using a special function.  With this feature, RocksDB knows the key of the first block, so it doesn't have to read the data block immediately. Only when users call Iterator::value(), the block can be loaded. This can effectively prevent I/O and other overhead for some special workloads. For example, when data block usually occupy the whole data block, a Get() can skip data block reads for files not containing the keys.
 
 ### Individual Index Block
 Up to RocksDB version 5.14, `BlockBasedTableOptions::format_version`=2, the format of index and data blocks are the same, where the index blocks use same key format of <`user_key`,`seq`> but special values, <`offset`,`size`>, that point to data blocks. `format_version=`3,4 offer more optimized, yet forward-incompatible format for index blocks.
