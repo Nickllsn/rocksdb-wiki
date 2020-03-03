@@ -186,6 +186,8 @@ We also provide a way to completely disable Write Ahead Log for a particular wri
 
 RocksDB by default uses <code>fdatasync()</code> to sync files, which might be faster than fsync() in certain cases. If you want to use fsync(), you can set <code>Options::use_fsync</code> to true. You should set this to true on filesystems like ext3 that can lose files after a reboot.
 
+### Advanced
+For more information about write performance optimizations and factors influencing performance, see [[Pipelined Write]] and [[Write Stalls]].
 
 ## Concurrency
 
