@@ -121,8 +121,10 @@ Besides prefix bloom filter. There are several prefix iterating features:
 * Prefix hash index in block based table format. See [[Data Block Hash Index]] for details.
 * PlainTable format. See [[PlainTable Format]] for details.
 
-# Putting things together: Prefix Seek API
-When options.prefix_extractor for your DB or column family is specified, RocksDB is in a "prefix seek" mode, explained below. Example of how to use it:
+# General Prefix Seek API
+We introduced how to use prefix bloom filter in detail above. The usage is almost the same for other prefix iterating features. The only difference is that, some options might not be supported. Here is the general workflow:
+
+When options.prefix_extractor for your DB or column family is specified, RocksDB is in a "prefix seek" mode. Example of how to use it:
 
 ```cpp
 Options options;
@@ -135,12 +137,12 @@ Status s = DB::Open(options, "/tmp/rocksdb",  &db);
 
 ......
 
-auto iter = db->NewIterator(ReadOptions());
+Iterator* iter = db->NewIterator(ReadOptions());
 iter->Seek("foobar"); // Seek inside prefix "foo"
 iter->Next(); // Find next key-value pair inside prefix "foo"
 ```
 
-When options.prefix_extractor is not nullptr and with default ReadOptions, iterators are not guaranteed a total order of all keys, but only keys for the same prefix. When doing Iterator.Seek(lookup_key), RocksDB will extract the prefix of lookup_key. If there is one or more keys in the database matching prefix of lookup_key, RocksDB will place the iterator to the key equal or larger than lookup_key of the same prefix, as for total ordering mode. If no key of the prefix equals or is larger than lookup_key, or after calling one or more Next(), we finish all keys for the prefix, we might return Valid()=false, or any key that is larger than the previous key. Setting ReadOptions.prefix_same_as_start=true guarantees the first of those two behaviors.
+When options.prefix_extractor is not nullptr and with default ReadOptions, iterators are not guaranteed a total order of all keys, but only keys for the same prefix. When doing Iterator.Seek(lookup_key), RocksDB will extract the prefix of lookup_key. If there is one or more keys in the database matching prefix of lookup_key, RocksDB will place the iterator to the key equal or larger than lookup_key of the same prefix, as for total ordering mode. If no key of the prefix equals or is larger than lookup_key, or after calling one or more Next(), we finish all keys for the prefix, we might return Valid()=false, or any key (might be non-existing) that is larger than the previous key. Setting ReadOptions.prefix_same_as_start=true guarantees the first of those two behaviors.
 
 From release 4.11, we support Prev() in prefix mode, but only when the iterator is still within the range of all the keys for the prefix. The output of Prev() is not guaranteed to be correct when the iterator is out of the range.
 
@@ -153,10 +155,9 @@ Options options;
 options.prefix_extractor.reset(NewFixedPrefixTransform(3));
 options.memtable_prefix_bloom_size_ratio = 0.1;
 
-// Enable prefix bloom for SST files
+// Enable prefix hash for SST files
 BlockBasedTableOptions table_options;
-table_options.filter_policy.reset(NewBloomFilterPolicy(10, true));
-options.table_factory.reset(NewBlockBasedTableFactory(table_options));
+table_options.index_type = BlockBasedTableOptions::IndexType::kHashSearch;
 
 DB* db;
 Status s = DB::Open(options, "/tmp/rocksdb",  &db);
@@ -179,6 +180,16 @@ iter->Seek(key);  // Seek "foobar" in total order
 ```
 
 Performance might be worse in this mode. Please be aware that not all implementations of prefix seek support this option. For example, some implementations of [PlainTable](https://github.com/facebook/rocksdb/wiki/PlainTable-Format) doesn't support it and you'll see an error in status code when you try to use it. [Hash-based mem tables](https://github.com/facebook/rocksdb/wiki/Hash-based-memtable-implementations) might do a very expensive online sorting if you use it. This mode is supported in prefix bloom and hash index of block based tables.
+
+From release 6.8, we support a similar option while allowing underlying implementation to take advantage of prefix specific information when not impacting results.
+```cpp
+ReadOptions read_options;
+read_options.auto_prefix_mode = true;
+auto iter = db->NewIterator(read_options);
+Slice key = "foobar";
+iter->Seek(key);  // Seek "foobar" in total order
+```
+Right now, the feature is only supported for forward seeking with prefix bloom filter.
 
 # Limitation
 SeekToLast() is not supported well with prefix iterating. SeekToFirst() is only supported by some configurations. You should use total order mode, if you will execute those types of queries against your iterator. 
