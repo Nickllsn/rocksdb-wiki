@@ -1,5 +1,7 @@
 # RocksDB Features that are not in LevelDB
 
+We stopped maintaining this page since 2016. New features are not added to the lists.
+
 ## Performance
 
 * Multithread compaction
