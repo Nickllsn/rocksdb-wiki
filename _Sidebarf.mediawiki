@@ -105,6 +105,7 @@
 ** [[Delete-A-Range-Of-Keys | Delete A Range Of Keys]]
 ** [[Write-Stalls | Write Stalls]]
 ** [[Pipelined-Write | Pipelined Write]]
+** [[MultiGet-Performance | MultiGet Performance]]
 ** [[RocksDB-Tuning-Guide | Tuning Guide]]
 ** [[Memory-usage-in-RocksDB | Memory usage in RocksDB]]
 ** [[Speed-Up DB Open]]
