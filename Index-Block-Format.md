@@ -41,11 +41,11 @@ If this option is used, for each entry in the index block, following the `BlockH
 
     restart_point   0:
         k (block_key), v (block_offset, block_size, size_of_first_key, first_key)
-        k (block_key), v (delta - block_size, size_of_first_key, first_key)
-        k (block_key), v (delta - block_size, size_of_first_key, first_key)
+        k (block_key), v (delta_size, size_of_first_key, first_key)
+        k (block_key), v (delta_size, size_of_first_key, first_key)
     restart_point   1:
         k (block_key), v (block_offset, block_size, size_of_first_key, first_key)
-        k (block_key), v (delta - block_size, size_of_first_key, first_key)
-        k (block_key), v (delta - block_size, size_of_first_key, first_key)
+        k (block_key), v (delta_size, size_of_first_key, first_key)
+        k (block_key), v (delta_size, size_of_first_key, first_key)
     ...
 It's similar to other format versions and restart block size.
