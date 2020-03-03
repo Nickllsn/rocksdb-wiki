@@ -44,4 +44,9 @@ The ```GetApproximateMemTableStats``` is only supported for memtables created by
 Note that the approximate size from SST files are size of compressed blocks. It might be significantly smaller than the actual key/value size.
 
 # Implementation
-To estimate the size of a range, 
+## SST File Estimation
+To estimate the size of a level, RocksDB first finds and adds up size of full files with in the range for non-L0 levels. Total size of partial files is also estimated. If they are not going to change the result based on ```files_size_error_margin```, they are skipped. Otherwise, RocksDB dives into the partial files one by one to estimate size included in the file.
+
+For each file, it searches the index and figure out sum of all block sizes with in the range. RocksDB only queries index blocks where offsets of each block are kept. RocksDB finds the block for the start and end key of the range, and take a difference of the offsets of the two blocks. In the case where the file is only partial in one side, 0 or file size is used for the open side.
+
+After RocksDB finishes each file, it adds the size to the total size, and re-evaluate whether ```files_size_error_margin``` is guaranteed. The query ends as soon as the condition is met.
