@@ -117,10 +117,11 @@ If the change is complicated enough, ASAN, TSAN and valgrind need to be run on y
 It may be hard for developers who use Windows. Just try to use the best equivalence tools available in your environment.
 
 ## Changes with Higher Risk or Some Unknowns
-For changes with higher risks, other than running all tests with multiple flavors, a crash test cycle needs to be executed and see no failure. If crash test doesn't cover the new feature, consider to add it there.
+For changes with higher risks, other than running all tests with multiple flavors, a crash test cycle (see [[Stress Test]]) needs to be executed and see no failure. If crash test doesn't cover the new feature, consider to add it there.
 To run all crash test, run
 ```
 make crash_test -j
+make crash_test_with_atomic_flush -j
 ```
 If you can't use _GNU make_, you can manually build db_stress binary, and run script:
 ```
