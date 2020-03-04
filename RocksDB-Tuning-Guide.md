@@ -199,7 +199,7 @@ Bloom filters are probabilistic data structures that are used to test whether an
 
 There are two types of bloom filters: block-based and full filter.
 
-### Block-based filter
+### Block-based filter (deprecated)
 Set up block based filter by calling: `options.filter_policy.reset(rocksdb::NewBloomFilterPolicy(10, true))`. Block-based bloom filter is built separately for each block. On a read we first consult an index, which returns the block of the key we're looking for. Now that we have a block, we consult the bloom filter for that block.
 
 ### Full filter
