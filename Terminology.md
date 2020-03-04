@@ -30,7 +30,7 @@
 
 **(LSM) level**: a logical organization of the DB physical data for maintaining desired LSM-tree shape and structure. See https://github.com/facebook/rocksdb/wiki/Compaction, particularly https://github.com/facebook/rocksdb/wiki/Compaction#lsm-terminology-and-metaphors
 
-**Leveled Compaction** or **Level-Based Compaction Style**: the default compaction style of RocksDB. 
+**Leveled Compaction** or **Level-Based Compaction Style**: the default compaction style of RocksDB. [[Leveled Compaction]] 
 
 **Universal Compaction Style**: an alternative compaction algorithm. See https://github.com/facebook/rocksdb/wiki/Universal-Compaction
 
