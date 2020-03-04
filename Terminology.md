@@ -26,7 +26,7 @@
 
 **flush**: background jobs that write out data in mem tables into SST files.
 
-**compaction**: background jobs that merge some SST files into some other SST files. LevelDB's compaction also includes flush. In RocksDB, we further distinguished the two. See https://github.com/facebook/rocksdb/wiki/RocksDB-Basics#multi-threaded-compactions
+**compaction**: background jobs that merge some SST files into some other SST files. LevelDB's compaction also includes flush. In RocksDB, we further distinguished the two. See https://github.com/facebook/rocksdb/wiki/RocksDB-Basics#multi-threaded-compactions and https://github.com/facebook/rocksdb/wiki/Compaction
 
 **Leveled Compaction** or **Level-Based Compaction Style**: the default compaction style of RocksDB. 
 
@@ -64,7 +64,7 @@
 
 **prefix extractor**: a callback class that can extract prefix part of a key. This is most frequently used as the prefix used in prefix bloom filter. See https://github.com/facebook/rocksdb/blob/master/include/rocksdb/slice_transform.h
 
-**block-based bloom filter** or **full bloom filter**: Two different approaches of storing bloom filters in SST files. see https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter#new-bloom-filter-format
+**block-based bloom filter** or **full bloom filter**: Two different approaches of storing bloom filters in SST files. Both are features of the block-based table format. See https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter#new-bloom-filter-format
 
 **Partitioned Filters**: Partitioning a full bloom filter into multiple smaller blocks. See https://github.com/facebook/rocksdb/wiki/Partitioned-Index-Filters.
 
@@ -74,7 +74,7 @@
 
 **Block-Based Table**: The default SST file format. See https://github.com/facebook/rocksdb/wiki/Rocksdb-BlockBasedTable-Format
 
-**Block**: data block of SST files. In SST files, a block is stored in a compressed form.
+**Block**: data block of SST files. In block-based table SST files, a block is always checksummed and usually compressed for storage.
 
 **PlainTable**: An alternative format of SST file format, optimized for ramfs. See https://github.com/facebook/rocksdb/wiki/PlainTable-Format
 
