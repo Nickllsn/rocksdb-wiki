@@ -16,7 +16,7 @@ Block cache is where RocksDB caches uncompressed data blocks. You can configure 
     rocksdb::Options options;
     options.table_factory.reset(new rocksdb::BlockBasedTableFactory(table_options));
 
-If the data block is not found in block cache, RocksDB reads it from file using buffered IO. That means it also uses page cache -- it contains raw compressed blocks. In a way, RocksDB's cache is two-tiered: block cache and page cache. Unintuitively, decreasing block cache size will not increase IO. The memory saved will likely be used for page cache, so even more data will be cached. However, CPU usage might grow because RocksDB needs to decompress pages it reads from page cache.
+If the data block is not found in block cache, RocksDB reads it from file using buffered IO. That means it also uses the OS's page cache for raw file blocks, usually containing compressed data. In a way, RocksDB's cache is two-tiered: block cache and page cache. Counter-intuitively, decreasing block cache size will not increase IO. The memory saved will likely be used for page cache, so even more data will be cached. However, CPU usage might grow because RocksDB needs to decompress pages it reads from page cache.
 
 To learn how much memory block cache is using, you can call a function GetUsage() on block cache object:
 
@@ -37,8 +37,10 @@ Here's how you can roughly calculate and manage sizes of index and filter blocks
 
 There are two options that configure how much index and filter blocks we fit in memory:
 
-1. If you set `cache_index_and_filter_blocks` to true, index and filter blocks will be stored in block cache, together with all other data blocks. This also means they can be paged out. If your access pattern is very local (i.e. you have some very cold key ranges), this setting might make sense. However, in most cases it will hurt your performance, since you need to have index and filter to access a certain file. Always consider to set `pin_l0_filter_and_index_blocks_in_cache` too to minimize the performance impact.
+1. If you set `cache_index_and_filter_blocks` to true, index and filter blocks will be stored in block cache, together with all other data blocks. This also means they can be paged out. If your access pattern is very local (i.e. you have some very cold key ranges), this setting might make sense. However, in most cases it will hurt your performance, since you need to have index and filter to access a certain file. An exception to `cache_index_and_filter_blocks=true` is for L0 when setting `pin_l0_filter_and_index_blocks_in_cache=true`, which can be a good compromise setting.
 2. If `cache_index_and_filter_blocks` is false (which is default), the number of index/filter blocks is controlled by option `max_open_files`. If you are certain that your ulimit will always be bigger than number of files in the database, we recommend setting `max_open_files` to -1, which means infinity. This option will preload all filter and index blocks and will not need to maintain LRU of files. Setting `max_open_files` to -1 will get you the best possible performance.
+
+However, regardless of options, by default each column family in each database instance will have its own block cache instance, with its own memory limit. To share a single block cache, set `block_cache` in your various `BlockBasedTableOptions` to use the same shared_ptr, or share the same `BlockBasedTableOptions` for your various factories, or share the same BlockBasedTableFactory for `table_factory` in your various `Options` or `ColumnFamilyOptions`, etc.
 
 To learn how much memory is being used by index and filter blocks, you can use RocksDB's GetProperty() API:
 
@@ -49,11 +51,11 @@ In MongoRocks, just call this API from the mongo shell:
 
     > db.serverStatus()["rocksdb"]["estimate-table-readers-mem"]
 
-In [partitioned index/filters](https://github.com/facebook/rocksdb/wiki/Partitioned-Index-Filters) the partitions are always stored in block cache. The top-level index can be configured to be stored in heap or block cache via `cache_index_and_filter_blocks`.
+In [partitioned index/filters](https://github.com/facebook/rocksdb/wiki/Partitioned-Index-Filters) the indexes and filters for each partition are always stored in block cache. The top-level index can be configured to be stored in heap or block cache via `cache_index_and_filter_blocks`.
 
 ## Memtable
 
-You can think of memtables as in-memory write buffers. Each new key-value pair is first written to the memtable. Memtable size is controlled by the option `write_buffer_size`. It's usually not a big memory consumer. However, memtable size is inversely proportional to write amplification -- the more memory you give to the memtable, the less the write amplification is. If you increase your memtable size, be sure to also increase your L1 size! L1 size is controlled by the option `max_bytes_for_level_base`.
+You can think of memtables as in-memory write buffers. Each new key-value pair is first written to the memtable. Memtable size is controlled by the option `write_buffer_size`. It's usually not a big memory consumer unless using many column families and/or database instances. However, memtable size is inversely affects write amplification: more memory to the memtable yields less write amplification. If you increase your memtable size, be sure to also increase your L1 size! L1 size is controlled by the option `max_bytes_for_level_base`.
 
 To get the current memtable size, you can use:
 
@@ -65,6 +67,8 @@ In MongoRocks, the equivalent call is
     > db.serverStatus()["rocksdb"]["cur-size-all-mem-tables"]
 
 Since version 5.6, you can cost the memory budget of memtables as a part of block cache. Check [[Write Buffer Manager]] for the information.
+
+Similar to block cache, by default memtable sizes are per column family, per database instance. Use a [[Write Buffer Manager]] to cap memtable memory across column families and/or database instances.
 
 ## Blocks pinned by iterators
 
