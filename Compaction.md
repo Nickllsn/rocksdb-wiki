@@ -1,6 +1,13 @@
 Compaction algorithms constrain the LSM tree shape. They determine which sorted runs can be merged by it and which sorted runs need to be accessed for a read operation. You can read more on RocksDB Compactions here:
 <a href="https://github.com/facebook/rocksdb/wiki/RocksDB-Basics#multi-threaded-compactions">Multi-threaded compactions</a>
 
+## LSM terminology and metaphors
+Let us first establish the different, sometimes mixed, metaphors and terminology used in describing LSM levels and structure.
+
+- L0 can be called the **lowest**, **top**, or **first** level, or level with the **newest** data. (Confusing because "low" and "top" are typically opposite, and "first" and "newest" are typically opposite.)
+- The highest-numbered level with data, which might not be Lmax, is **bottom-most**, with the **oldest** data.
+- Lmax is the **highest** or **last** level.
+
 ## Overview of Compaction algorithms
 Source: https://smalldatum.blogspot.com/2018/08/name-that-compaction-algorithm.html
 
