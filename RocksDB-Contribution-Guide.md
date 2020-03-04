@@ -20,14 +20,14 @@ make all check [-j]
 ```
 You can specify number of parallel tests to run using environment variable `J=1`, for example:
 ```
-make J=64 all check -j
+make J=64 all check [-j]
 ```
 
 If you switch between release and debug build, normal or lite build, or compiler or compiler options, call `make clean` first. So here is a safe routine to run all tests:
 
 ```
 make clean
-make J=64 all check -j
+make J=64 all check [-j]
 ```
 
 ## Debug Single Unit Test Failures
