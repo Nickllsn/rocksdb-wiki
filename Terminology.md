@@ -1,6 +1,6 @@
 **Iterator**: iterators are used by users to query keys in a range in sorted order. See https://github.com/facebook/rocksdb/wiki/Basic-Operations#iteration
 
-**Point lookup**: In RocksDB, point lookup means reading one key using Get().
+**Point lookup**: In RocksDB, point lookup means reading one key using Get() or MultiGet().
 
 **Range lookup**: Range lookup means reading a range of keys using an Iterator.
 
