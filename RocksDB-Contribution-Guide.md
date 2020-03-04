@@ -53,7 +53,7 @@ By default, the test DB created by tests is cleared up even if test fails. You c
 KEEP_DB=1 ./db_basic_test --gtest_filter=DBBasicTest.Open
 ```
 
-By default, the temporary test files will be under /tmp/rocksdbtest-<number>/ (except when running in parallel they are under /dev/shm). You can override the location by using environment variable `TEST_TMPDIR`. For example:
+By default, the temporary test files will be under `/tmp/rocksdbtest-<number>/` (except when running in parallel they are under /dev/shm). You can override the location by using environment variable `TEST_TMPDIR`. For example:
 ```
 TEST_TMPDIR=/dev/shm/my_dir ./db_basic_test
 ```
