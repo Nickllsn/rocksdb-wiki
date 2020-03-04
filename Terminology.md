@@ -28,6 +28,8 @@
 
 **compaction**: background jobs that merge some SST files into some other SST files. LevelDB's compaction also includes flush. In RocksDB, we further distinguished the two. See https://github.com/facebook/rocksdb/wiki/RocksDB-Basics#multi-threaded-compactions and https://github.com/facebook/rocksdb/wiki/Compaction
 
+**(LSM) level**: a logical organization of the DB physical data for maintaining desired LSM-tree shape and structure. See https://github.com/facebook/rocksdb/wiki/Compaction, particularly https://github.com/facebook/rocksdb/wiki/Compaction#lsm-terminology-and-metaphors
+
 **Leveled Compaction** or **Level-Based Compaction Style**: the default compaction style of RocksDB. 
 
 **Universal Compaction Style**: an alternative compaction algorithm. See https://github.com/facebook/rocksdb/wiki/Universal-Compaction
