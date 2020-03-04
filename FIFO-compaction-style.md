@@ -29,5 +29,5 @@ So far, FIFO compaction worked by just taking the total file size into considera
 A new option, `ttl`, has been introduced for this to delete SST files for which the TTL has expired. This feature enables users to drop files based on time rather than always based on size, say, drop all SST files older than a week or a month. [`ttl` option before 6.0 is part of `ColumnFamilyOptions.compaction_options_fifo` struct. It moved into `ColumnFamilyOptions` from 6.0 onwards].
 
 Constraints:
-- This currently works only for Block based table format and when max_open_files is set to -1.
+- This currently works only for Block based table format and when max_open_files is set to -1 since it requires all table files to be open.
 - FIFO with TTL still works within the bounds of the configured size, i.e. RocksDB temporarily falls back to FIFO deletion based on size if it observes that deleting expired files does not bring the total size to be less than the configured max size. 
