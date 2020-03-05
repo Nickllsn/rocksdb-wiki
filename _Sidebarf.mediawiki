@@ -23,7 +23,7 @@
 ** [[Secondary instance | Secondary instance]]
 ** [[User Timestamp (Experimental) | User Timestamp (Experimental)]]
 ** [[Approximate Size | Approximate Size]]
-* Options
+* '''Options'''
 ** [[Setup Options and Basic Tuning | Setup Options and Basic Tuning]]
 ** [[Option-String-and-Option-Map | Option String and Option Map]]
 ** [[RocksDB-Options-File | RocksDB Options File]]
@@ -42,7 +42,7 @@
 ** [[Manual Compaction]]
 ** [[Sub-Compaction]]
 ** [[Managing Disk Space Utilization]]
-* SST File Formats
+* '''SST File Formats'''
 ** [[Rocksdb-BlockBasedTable-Format | Block-based Table Format]]
 ** [[PlainTable-Format | PlainTable Format]]
 ** [[Index Block Format]]
@@ -57,7 +57,7 @@
 * [[Full-File-Checksum | Full File Checksum]]
 * [[Background Error Handling]]
 * [[Allocating-Some-Indexes-and-Bloom-Filters-using-Huge-Page-TLB | Huge Page TLB Support]]
-* Logging and Monitoring
+* '''Logging and Monitoring'''
 ** [[Logger | Logger]]
 ** [[Statistics | Statistics]]
 ** [[Perf-Context-and-IO-Stats-Context | Perf Context and IO Stats Context]]
