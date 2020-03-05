@@ -4,6 +4,7 @@
 * [[RocksDB FAQ | RocksDB FAQ]]
 * [[Terminology|Terminology]]
 * [[RocksDB-Contribution-Guide|Contributors' Guide]]
+* [[RocksDB Compatibility Between Different Releases|Compatibility Between Releases]]
 * [[Basic-Operations | Basic Operations]]
 ** [[Iterator | Iterator]]
 ** [[Prefix-Seek | Prefix seek]]
@@ -64,7 +65,6 @@
 ** [[EventListener | EventListener]]
 * [[Known-Issues | Known Issues]]
 * [[RocksDB-Troubleshooting-Guide|Troubleshooting Guide]]
-* [[RocksDB Compatibility Between Different Releases|Compatibility Between Releases]]
 * '''Tools / Utilities'''
 ** [[Administration-and-Data-Access-Tool | Administration and Data Access Tool]]
 ** [[Benchmarking-Tools | Benchmarking Tools]]
