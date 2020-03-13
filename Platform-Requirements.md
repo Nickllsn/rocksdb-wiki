@@ -4,11 +4,11 @@ We detail the minimum requirements for compiling RocksDB and optionally RocksJav
 
 ## Linux
 * **Architecture**: x86 / x86_64 / arm64 / ppc64le / s390x
-* **Compiler**: GCC 4.8+ / Clang
-* **Java**: [OpenJDK 1.7+](https://adoptopenjdk.net/) (required for RocksJava)
+* **Compiler**: GCC 4.8+ or Clang
+* **Java**: [OpenJDK 1.7+](https://adoptopenjdk.net/) (required only for RocksJava)
 * Tools:
-    * Make / [CMake](https://cmake.org/download/) 3.14.5+
-    * curl (required for RocksJava)
+    * GNU Make or [CMake](https://cmake.org/download/) 3.14.5+
+    * curl (recommended; required only for RocksJava)
 * Libraries:
     * [gflags](https://gflags.github.io/gflags/) 2.0+
     * [zlib](http://www.zlib.net/) 1.2.8+ (optional)
@@ -21,7 +21,10 @@ We detail the minimum requirements for compiling RocksDB and optionally RocksJav
 * **Architecture**: x86_64
 * **OS**: macOS 10.12+
 * **Compiler**: Apple XCode Clang
-* **Java**: [OpenJDK 1.7+](https://adoptopenjdk.net/) (required for RocksJava)
+* **Java**: [OpenJDK 1.7+](https://adoptopenjdk.net/) (required only for RocksJava)
+* Tools:
+    * GNU Make or [CMake](https://cmake.org/download/) 3.14.5+
+    * curl (recommended; required only for RocksJava)
 * Libraries:
     * [gflags](https://gflags.github.io/gflags/) 2.0+
     * [zlib](http://www.zlib.net/) 1.2.8+ (optional)
@@ -34,7 +37,7 @@ We detail the minimum requirements for compiling RocksDB and optionally RocksJav
 * **Architecture**: x86_64
 * **OS**: Windows 7+
 * **Compiler**: Microsoft Visual Studio 2015+
-* **Java**: [OpenJDK 1.7+](https://java.oracle.com/) (required for RocksJava)
+* **Java**: [OpenJDK 1.7+](https://java.oracle.com/) (required only for RocksJava)
 * Tools:
     * [CMake](https://cmake.org/download/) 3.14.5+
 
