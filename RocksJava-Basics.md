@@ -119,7 +119,7 @@ try {
   if (value != null) {  // value == null if key1 does not exist in db.
     db.put(key2, value);
   }
-  db.remove(key1);
+  db.delete(key1);
 } catch (RocksDBException e) {
   // error handling
 }
