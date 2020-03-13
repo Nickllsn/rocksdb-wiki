@@ -3,6 +3,7 @@
 * [[RocksDB-Basics | Overview]]
 * [[RocksDB FAQ | RocksDB FAQ]]
 * [[Terminology|Terminology]]
+* [[Platform-Requirements| Requirements]]
 * [[RocksDB-Contribution-Guide|Contributors' Guide]]
 * [[RocksDB Compatibility Between Different Releases|Compatibility Between Releases]]
 * [[Basic-Operations | Basic Operations]]
