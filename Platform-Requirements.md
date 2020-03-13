@@ -69,6 +69,9 @@ For Linux we provide binaries built for either GNU Lib C, or Musl based platform
 * **OS**: macOS 10.12+
 
 ## Windows
+
+The Windows binaries are built on Windows Server 2012 with Visual Studio 2015.
+
 * **Architecture**: x86_64
 * **OS**: Windows 7+
-* **libc: Microsoft Visual C++ 2015 Redistributable (x64) - 14.0.24215
+* **libc**: Microsoft Visual C++ 2015 Redistributable (x64) - 14.0.24215
