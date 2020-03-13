@@ -28,7 +28,7 @@ The simplest way to use RocksJava from a build system which supports Maven style
 <dependency>
   <groupId>org.rocksdb</groupId>
   <artifactId>rocksdbjni</artifactId>
-  <version>5.5.1</version>
+  <version>6.6.4</version>
 </dependency>
 ```
 
