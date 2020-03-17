@@ -56,6 +56,34 @@ Transactions also support easily reading the state of keys that are currently ba
 
 You can also iterate through keys that exist in both the db and the current transaction by using Transaction::GetIterator().
 
+### Guarding against Read-Write Conflicts:
+Call GetForUpdate() to read a key and make the read value a precondition for transaction commit.
+
+	// Start a transaction 
+	txn = txn_db->BeginTransaction(write_options);
+
+	// Read key1 in this transaction
+	Status s = txn->GetForUpdate(read_options, “key1”, &value);
+
+	// Write to key1 OUTSIDE of the transaction
+	s = db->Put(write_options, “key1”, “value0”);
+
+If this transaction was created by a TransactionDB, the Put would either timeout or block until the transaction commits or aborts.  If this transaction were created by an OptimisticTransactionDB(), then the Put would succeed, but the transaction would not succeed if txn->Commit() were called.
+
+	// Repeat the previous example but just do a Get() instead of a GetForUpdate()
+	txn = txn_db->BeginTransaction(write_options);
+
+	// Read key1 in this transaction
+	Status s = txn->Get(read_options, “key1”, &value);
+
+	// Write to key1 OUTSIDE of the transaction
+	s = db->Put(write_options, “key1”, “value0”);
+
+	// No conflict since transactions only do conflict checking for keys read using GetForUpdate().
+	s = txn->Commit();
+
+Currently, GetForUpdate() is the only way to establish Read-Write conflicts, so it can be used in combination with iterators, for example.
+
 ### Setting a Snapshot
 
 By default, Transaction conflict checking validates that no one else has written a key *after* the time the key was first written in this transaction. This isolation guarantee is sufficient for many use-cases. However, you may want to guarantee that no else has written a key since the start of the transaction. This can be accomplished by calling SetSnapshot() after creating the transaction.
@@ -104,34 +132,6 @@ If you have called SetSnapshot(), you can read using the same snapshot that was 
 
 	read_options.snapshot = txn->GetSnapshot();
 	Status s = txn->GetForUpdate(read_options, “key1”, &value);
-	
-
-### Guarding against Read-Write Conflicts:
-GetForUpdate() will ensure that no other writer modifies any keys that were read by this transaction.
-
-	// Start a transaction 
-	txn = txn_db->BeginTransaction(write_options);
-
-	// Read key1 in this transaction
-	Status s = txn->GetForUpdate(read_options, “key1”, &value);
-
-	// Write to key1 OUTSIDE of the transaction
-	s = db->Put(write_options, “key1”, “value0”);
-
-If this transaction was created by a TransactionDB, the Put would either timeout or block until the transaction commits or aborts.  If this transaction were created by an OptimisticTransactionDB(), then the Put would succeed, but the transaction would not succeed if txn->Commit() were called.
-
-	// Repeat the previous example but just do a Get() instead of a GetForUpdate()
-	txn = txn_db->BeginTransaction(write_options);
-
-	// Read key1 in this transaction
-	Status s = txn->Get(read_options, “key1”, &value);
-
-	// Write to key1 OUTSIDE of the transaction
-	s = db->Put(write_options, “key1”, “value0”);
-
-	// No conflict since transactions only do conflict checking for keys read using GetForUpdate().
-	s = txn->Commit();
-
 
 ### Tuning / Memory Usage
 
