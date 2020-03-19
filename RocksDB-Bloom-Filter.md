@@ -61,7 +61,7 @@ The following stats are updated after each point lookup. If `whole_key_filtering
 - `rocksdb.bloom.filter.full.positive`: positives
 - `rocksdb.bloom.filter.full.true.positive`: true positives
 
-So the false positive rate of point lookups is computed by (positives - true positives) / (positives - true positives + true negatives).
+So the observed false positive rate of point lookups is computed by (positives - true positives) / (positives - true positives + true negatives), which is (number of queries **returning positive** on keys or prefixes not in the SST) / (number of queries on keys or prefixes not in the SST).
 
 Pay attention to these confusing scenarios:
 1. If both whole_key_filtering and prefix are set, prefix are not checked during point lookups.
