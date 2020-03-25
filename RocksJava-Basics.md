@@ -83,6 +83,7 @@ A `rocksdb` database has a name which corresponds to a file system directory. Al
 
 ```java
 import org.rocksdb.RocksDB;
+import org.rocksdb.RocksDBException;
 import org.rocksdb.Options;
 ...
   // a static method that loads the RocksDB C++ library.
