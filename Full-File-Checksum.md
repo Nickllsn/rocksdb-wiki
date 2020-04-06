@@ -72,3 +72,8 @@ In the current stage, we do not provide a public db interface to list or get the
 ```
 ./ldb --db=<db path> file_checksum_dump.
 ```
+## The Next Step
+We plan to work on following:
+1. Take advantage of SST file checksum with backup engine.
+2. Work with some use cases to apply the full file checksum.
+3. Implement WAL file checksum and store them in manifest too.
