@@ -112,6 +112,7 @@
 ** [[Memory-usage-in-RocksDB | Memory usage in RocksDB]]
 ** [[Speed-Up DB Open]]
 ** [[Implement-Queue-Service-Using-RocksDB | Implement Queue Service Using RocksDB]]
+* [[Major Projects Being Developed]]
 * '''Misc'''
 ** [[Building-on-Windows | Building on Windows]]
 ** [[Open-Projects | Open Projects]]
