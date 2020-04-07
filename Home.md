@@ -36,6 +36,7 @@ Follow [[RocksDB Troubleshooting Guide]] for the guidelines.
 * [Stack Overflow: RocksDB](https://stackoverflow.com/questions/tagged/rocksdb)
 * [Talks](https://github.com/facebook/rocksdb/wiki/Talks)
 
-## Contact 
+## Contact
+* [RocksDB Google Group](https://groups.google.com/forum/#!forum/rocksdb)
 * [Public Developer's Discussion Group](https://www.facebook.com/groups/rocksdb.dev/)
 
