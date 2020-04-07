@@ -9,6 +9,8 @@ The page lists major projects being actively developed, or has been planned for 
 
 ## File Checksums
 
+See https://github.com/facebook/rocksdb/wiki/Full-File-Checksum#the-next-step
+
 ## Per Key/Value Checksum
 
 ## Encryption at Rest
