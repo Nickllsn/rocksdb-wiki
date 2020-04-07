@@ -21,6 +21,17 @@ See https://github.com/facebook/rocksdb/wiki/Full-File-Checksum#the-next-step
 
 ## Bloom Filter Improvements
 
+First phase complete, including
+* Fixed flaws in old Bloom implementation for Block-based table with a new implementation (incl [Issue 4120](https://github.com/facebook/rocksdb/issues/4120) and [5857](https://github.com/facebook/rocksdb/issues/5857)), enabled using `format_version=5`. More detail [on wiki](https://github.com/facebook/rocksdb/issues/5857) and [in the main PR](https://github.com/facebook/rocksdb/pull/6007).
+* [Allow non-integer bits / key settings](https://github.com/facebook/rocksdb/pull/6092) for finer granularity in control
+* [Expose details like LSM level to custom FilterPolicy](https://github.com/facebook/rocksdb/pull/6088), for experimentation
+
+Planned:
+* Minimize memory internal fragmentation on generated filters (https://github.com/facebook/rocksdb/pull/6427)
+* Investigate use of different bits/key for different levels (as in [Monkey](https://stratos.seas.harvard.edu/files/stratos/files/monkeykeyvaluestore.pdf))
+* Investigate use of alternative data structures, most likely based on perfect hashing static functions. See [Xor filter](https://arxiv.org/pdf/1912.08258.pdf), modified with ["fuse graph" construction](https://arxiv.org/pdf/1907.04749.pdf). Or even [sgauss](https://drops.dagstuhl.de/opus/volltexte/2019/11160/pdf/LIPIcs-ESA-2019-39.pdf). We don't expect much difference in query times, but the primary trade-off to be between construction time and memory footprint for a given false positive rate. It's likely that L0 will continue to construct Bloom filters (fast memtable flushes) while compaction will spend more time to generate more compact structures. 
+* Re-vamp how filters are configured (based on above developments), probably moving away from bits/key as a proxy for accuracy.
+
 ## Improving Testing
 
 ## Improving RocksDB Backups
