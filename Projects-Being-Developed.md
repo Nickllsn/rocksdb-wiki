@@ -34,6 +34,8 @@ Planned:
 
 ## Improving Testing
 
+## Adaptive Compaction
+
 ## Improving RocksDB Backups
 
 Including https://github.com/facebook/rocksdb/issues/6521
