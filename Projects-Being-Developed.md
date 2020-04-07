@@ -39,3 +39,7 @@ Planned:
 ## Improving RocksDB Backups
 
 Including https://github.com/facebook/rocksdb/issues/6521
+
+## User-defined timestamp
+
+https://docs.google.com/document/d/1FcDjOM8-pJzCajCa9waQkox6DKJIWZAHm36buK4wfqs/edit#heading=h.uxub5284i1ti
