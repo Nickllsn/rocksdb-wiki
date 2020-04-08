@@ -1,6 +1,12 @@
 The page lists major projects being actively developed, or has been planned for future development.
 
 ## RocksDB on Remote Storage
+### API between RocksDB and underlying storage
+We recently completed a major refactoring of the rocksdb::Env class by separating the storage related interfaces into a class of its own, called rocksdb::FileSystem. In the long-term, the storage interfaces in Env will be deprecated and the main purpose of Env will be to abstract core OS functionality that RocksDB needs. The relevant PRs are https://github.com/facebook/rocksdb/pull/5761 and https://github.com/facebook/rocksdb/pull/6552.
+
+Over time, we will implement new functionality enabled by this separation -
+1. Richer error handling - A compliant FileSystem implementation can return information about an IO error, such as whether its transient/retryable, permanent data-loss, file scope or entire file system etc. in ```IOStatus```, which will allow RocksDB to do more intelligent error handling.
+2. Fail fast - For file systems that allow callers to provide a timeout for an IO, RocksDB can provide provide better SLAs for user reads by providing an option to specify a deadline, and failing a Get/MultiGet as soon as the deadline is exceeded. This is an ongoing project.
 
 ## User Defined Timestamps
 
@@ -18,6 +24,7 @@ See https://github.com/facebook/rocksdb/wiki/Full-File-Checksum#the-next-step
 ## Encryption at Rest
 
 ## MultiGet()
+See [MultiGet Performance](https://github.com/facebook/rocksdb/wiki/MultiGet-Performance).
 
 ## Bloom Filter Improvements
 
