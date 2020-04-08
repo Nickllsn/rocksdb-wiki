@@ -12,7 +12,7 @@ Perf Context and IO Stats Context use the same mechanism. The only difference is
 Here is a typical example of using using Perf Context and IO Stats Context:
 
 ``` 
-#include “rocksdb/iostat_context.h”
+#include “rocksdb/iostats_context.h”
 #include “rocksdb/perf_context.h”
 
 rocksdb::SetPerfLevel(rocksdb::PerfLevel::kEnableTimeExceptForMutex);
