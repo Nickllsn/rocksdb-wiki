@@ -24,7 +24,11 @@ See https://github.com/facebook/rocksdb/wiki/Full-File-Checksum#the-next-step
 ## Encryption at Rest
 
 ## MultiGet()
-See [MultiGet Performance](https://github.com/facebook/rocksdb/wiki/MultiGet-Performance).
+See [MultiGet Performance](https://github.com/facebook/rocksdb/wiki/MultiGet-Performance) for background. We have the following related projects in various stages of planning and implementation -
+* Support partitioned filter and index - The first phase of MultiGet provided significant performance improvement for full filter block and index, through various techniques such as reusing blocks, reusing index iterators, prefetching CPU cachelines etc. We plan to extend these to partitioned filters and indexes.
+* Parallelize file reads in a single level -  Currently MultiGet can parallelize reads to the same SST file. We plan to enhance this by parallelizing reads across all files in a single LSM level, thus benefiting more workloads.
+* Deadline/timeouts - Users will be able to specify a deadline for a MultiGet request, and RocksDB will abort the request if the deadline is exceeded.
+* Limit cumulative value size - Users will be able to specify an upper limit on the total size of values read by MultiGet, in order to control memory overhead.
 
 ## Bloom Filter Improvements
 
