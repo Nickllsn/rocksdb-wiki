@@ -1,5 +1,7 @@
 # Release Number
-Release number consists of three part: <major_version>.<minor_version>.<patch_version>. An example would be 6.8.2.
+Release version has three parts: MAJOR.MINOR.PATCH. An example would be 6.8.2.
+
+See [RocksDB version macros](https://github.com/facebook/rocksdb/wiki/RocksDB-version-macros) for how to keep track with version you're using.
 
 There are not objective criteria to distinguish a major version and a minor version. All features and improvements can go to minor versions, and they are applicable to new options, option default changes or public API change if needed.
 
@@ -13,8 +15,9 @@ See [[RocksDB Compatibility Between Different Releases]].
 # Release Frequency
 Minor release is time-based. The target is to release one minor version every month.  
 
-# Release Branching
-Minor versions have their own releases cut from master. They are named like 6.8.fb. New bug fixes are backported to the branch. Releases will be tagged at commits in the release branch.
+# Release Branching and Tagging
+* The 'master' branch is used for code development. It should be somewhat stable and in usable state. It is not recommended for production use, though.
+* When we release, we cut-off the branch from master. For example, release 3.0 will have a branch 3.0.fb. Once the branch is stable enough (bug fixes go to both master and the branch), we create a release tag with a name 'v3.0.0'. While we develop version 3.1 in master branch, we maintain '3.0.fb' branch and push bug fixes there. We release 3.0.1, 3.0.2, etc. as tags on a '3.0.fb' branch with names 'v3.0.X'. Once we release 3.1, we stop maintaining '3.0.fb' branch. We don't have a concept of long term supported releases.
 
 Here is an example:
 ```
