@@ -5,6 +5,7 @@
 * [[Terminology|Terminology]]
 * [[Platform-Requirements| Requirements]]
 * [[RocksDB-Contribution-Guide|Contributors' Guide]]
+* [[Releases]]
 * [[RocksDB Compatibility Between Different Releases|Compatibility Between Releases]]
 * [[Basic-Operations | Basic Operations]]
 ** [[Iterator | Iterator]]
