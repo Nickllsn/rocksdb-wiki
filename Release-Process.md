@@ -41,5 +41,7 @@ All bug fixes go to release branches need to first to go master, and back port f
           3.1.0        3.1.1       3.1.2                              3.1.3
 ```
 
+Before an official release, release branch is used within Facebook servers for two weeks or more. We encourage other people to try out release branches before they are officially released too. When an official release is made, you can assume that it has been stably running in production for two weeks.
+
 # Maven Release
 (Under construction)
