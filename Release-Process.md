@@ -5,6 +5,9 @@ There are not objective criteria to distinguish a major version and a minor vers
 
 Only bug fixes go to patch releases. No option of public API change is will be made in patch releases within a minor version, unless they cannot be unavoidable to fix a critical bug.
 
+# Compatibility Between Releases
+See [[Compatibility Between Releases]].
+
 # Release Frequency
 (Under construction)
 
