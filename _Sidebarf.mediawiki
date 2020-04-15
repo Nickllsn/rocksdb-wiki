@@ -6,7 +6,6 @@
 * [[Platform-Requirements| Requirements]]
 * [[RocksDB-Contribution-Guide|Contributors' Guide]]
 * [[Release Process]]
-* [[RocksDB Compatibility Between Different Releases|Compatibility Between Releases]]
 * [[Basic-Operations | Basic Operations]]
 ** [[Iterator | Iterator]]
 ** [[Prefix-Seek | Prefix seek]]
