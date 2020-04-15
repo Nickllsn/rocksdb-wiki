@@ -13,7 +13,7 @@ Only bug fixes go to patch releases. No option of public API change is will be m
 See [[RocksDB Compatibility Between Different Releases]].
 
 # Release Frequency
-Minor release is time-based. The target is to release one minor version every month.  
+RocksDB has time-based periodic releases. We typically try to make a minor release once every month.
 
 # Release Branching and Tagging
 * The 'master' branch is used for code development. It should be somewhat stable and in usable state. It is not recommended for production use, though.
