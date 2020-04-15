@@ -11,7 +11,7 @@ Only bug fixes go to patch releases. No option of public API change is will be m
 See [[RocksDB Compatibility Between Different Releases]].
 
 # Release Frequency
-(Under construction)
+Minor release is time-based. The target is to release one minor version every month.  
 
 # Release Branching
 
