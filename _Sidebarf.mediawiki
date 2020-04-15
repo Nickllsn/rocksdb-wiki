@@ -5,7 +5,7 @@
 * [[Terminology|Terminology]]
 * [[Platform-Requirements| Requirements]]
 * [[RocksDB-Contribution-Guide|Contributors' Guide]]
-* [[Release Process]]
+* [[RocksDB-Release-Methodology|Release Methodology]]
 * [[Basic-Operations | Basic Operations]]
 ** [[Iterator | Iterator]]
 ** [[Prefix-Seek | Prefix seek]]
