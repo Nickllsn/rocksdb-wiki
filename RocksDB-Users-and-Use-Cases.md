@@ -10,8 +10,10 @@ At Facebook, we use RocksDB as storage engines in multiple data management servi
 5. Dragon -- a distributed graph query engine. https://code.facebook.com/posts/1737605303120405/dragon-a-distributed-graph-query-engine/
 6. Stylus -- a low-level stream processing framework writtenin C++.[1]
 7. LogDevice -- a distributed data store for logs [2]
+
 [1] https://research.facebook.com/publications/realtime-data-processing-at-facebook/
 [2] https://code.facebook.com/posts/357056558062811/logdevice-a-distributed-data-store-for-logs/
+
 8. Libra -- Blockchain https://libra.org
 
 ## LinkedIn
