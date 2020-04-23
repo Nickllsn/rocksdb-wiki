@@ -35,7 +35,7 @@ At read time, RocksDB uses the same format that was used when creating the SST f
 
 ```
 extern const FilterPolicy* NewBloomFilterPolicy(int bits_per_key,
-    bool use_block_based_builder = true);
+    bool use_block_based_builder = false);
 }
 ```
 
