@@ -34,8 +34,8 @@ Full filter limits the probe bits for a key to be all within the same CPU cache 
 At read time, RocksDB uses the same format that was used when creating the SST file. Users can specify the format for the newly created SST files by setting `filter_policy` in options. The helper function `NewBloomFilterPolicy` can be used to create both old block-based and new full filter (the default).
 
 ```
-extern const FilterPolicy* NewBloomFilterPolicy(int bits_per_key,
-    bool use_block_based_builder = false);
+extern const FilterPolicy* NewBloomFilterPolicy(
+    double bits_per_key, bool use_block_based_builder = false);
 }
 ```
 
