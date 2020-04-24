@@ -10,7 +10,7 @@ Out of box, RocksDB will use LRU-based block cache implementation with 8MB capac
     BlockBasedTableOptions table_options;
     table_options.block_cache = cache;
     Options options;
-    options.table_factory.reset(new BlockBasedTableFactory(table_options));
+    options.table_factory.reset(NewBlockBasedTableFactory(table_options));
 
 To set compressed block cache:
 
