@@ -160,7 +160,7 @@ This is a very simple step-by-step explanation of how I was able to build RocksD
 
 ## Step 1
 * `cd %home%\vcpkg\ports\rocksdb`, %home% is the path where you installed your vcpkg
-* `set(VCPKG_LIBRARY_LINKAGE static)` to the top of portfile.cmake and then running `vcpkg install rocksdb:x64-windows`. If you have installed rocksdb as a static library, run `vcpkg remove rocksdb:x64-window` before install command. The resultant static library can be found in `%home%\vcpkg\packages\rocksdb_x64-windows\lib\rocksdb.lib` rather than `%home%\vcpkg\packages\rocksdb_x64-windows\lib\rocksdb-shared.lib`.
+* `set(VCPKG_LIBRARY_LINKAGE static)` to the top of portfile.cmake and then running `vcpkg install rocksdb:x64-windows`. If you have installed rocksdb as a static library, run `vcpkg remove rocksdb:x64-windows` before install command. The resultant static library can be found in `%home%\vcpkg\packages\rocksdb_x64-windows\lib\rocksdb.lib` rather than `%home%\vcpkg\packages\rocksdb_x64-windows\lib\rocksdb-shared.lib`.
 
 ## Step 2
 * included Shlwapi.lib and Rpcrt4.lib as the input of your project linker manually.
