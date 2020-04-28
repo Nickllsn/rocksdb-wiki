@@ -29,7 +29,9 @@ Here is an example:
      +-----(*)----------(*)---------(*)---> branch: 3.1.fb
           3.1.0        3.1.1       3.1.2
 ```
-All bug fixes go to release branches need to first to go master, and back port from the newest release branch to older ones. Note that some release branches may have been cut but not yet releases, so don't forget to backport bugs to there too. For example, one a bug is found that needs to be backported to 3.1. Here is the order:
+All bug fixes go to release branches need to first to go master, and back port from the newest release branch to older ones. Note that some release branches may have been cut but not yet releases, so don't forget to backport bugs to there too. (Developer note: use cherry-pick for back-porting and no merges. Creating a pull request against the branch is strongly recommended for CI validation ([example](https://github.com/facebook/rocksdb/pull/6720)), but push to the branch from command line.)
+
+For example, a bug is fixed in master that needs to be backported to 3.1. Here is the order:
 ```
 -----+---------------------+-----------------------------------[fix]-> branch: master
      |                     |                                     |  
