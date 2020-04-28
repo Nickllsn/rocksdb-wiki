@@ -34,7 +34,7 @@ How this bloom filter is used depends on ReadOptions setting in read queries. Se
 
 # Configure reads while prefix bloom filters are set up
 ## How to ignore prefix bloom filters in read
-Users can only use use prefix bloom filter to read inside a specific prefix. If iterator is outside a prefix, the feature needs to be disabled for specific iterators to prevent wrong results:
+Users can only use prefix bloom filter to read inside a specific prefix. If iterator is outside a prefix, the feature needs to be disabled for specific iterators to prevent wrong results:
 ```cpp
 ReadOptions read_options;
 read_options.total_order_seek = true;
