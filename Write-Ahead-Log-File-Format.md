@@ -26,8 +26,9 @@ Log file consists of a sequence of variable length records. Records are grouped 
 
 ### Record Format
 
-The record layout format is as shown below.
+The record layout format is as shown below. There are two kinds of record format, Legacy and Recyclable:
 
+#### The Legacy Record Format
 ```
 +---------+-----------+-----------+--- ... ---+
 |CRC (4B) | Size (2B) | Type (1B) | Payload   |
@@ -42,9 +43,21 @@ Type = Type of record
 Payload = Byte stream as long as specified by the payload size
 ```
 
-#### Record Format Details
+#### The Recyclable Record Format
+
+```
++---------+-----------+-----------+----------------+--- ... ---+
+|CRC (4B) | Size (2B) | Type (1B) | Log number (4B)| Payload   |
++---------+-----------+-----------+----------------+--- ... ---+
+Same as above, with the addition of
+Log number = 32bit log file number, so that we can distinguish between
+records written by the most recent log writer vs a previous one.
+```
+
+#### Record Format Details For Legacy Format
 
 The log file contents are a sequence of 32KB blocks.  The only exception is that the tail of the file may contain a partial block.
+
 
 Each block consists of a sequence of records:
 
@@ -60,6 +73,9 @@ record :=
 A record never starts within the last six bytes of a block (since it won't fit).  Any leftover bytes here form the trailer, which must consist entirely of zero bytes and must be skipped by readers.
 
 > if exactly seven bytes are left in the current block, and a new non-zero length record is added, the writer must emit a FIRST record (which contains zero bytes of user data) to fill up the trailing seven bytes of the block and then emit all of the user data in subsequent blocks.
+
+
+
 
 More types may be added in the future.  Some Readers may skip record types they do not understand, others may report that some data was skipped.
 
