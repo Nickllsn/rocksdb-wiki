@@ -7,7 +7,7 @@ The most important options that affect memtable behavior are:
 * `db_write_buffer_size`: Total size of memtables across column families. This can be used to manage the total memory used by memtables.
 * `write_buffer_manager`: Instead of specifying a total size of memtables, user can provide their own write buffer manager to control the overall memtable memory usage. Overrides `db_write_buffer_size`.
 * `max_write_buffer_number`: The maximum number of memtables build up in memory, before they flush to SST files.
-* `max_write_buffer_size_to_maintain`: The amount of write history to maintain in memory, in bytes. This includes the current memtable size, sealed but unflushed memtables, and flushed memtables that are kept around. RocksDB will try to keep atleast this much history in memory - if dropping a flushed memtable would result in history falling below this threshold, it would not be dropped.
+* `max_write_buffer_size_to_maintain`: The amount of write history to maintain in memory, in bytes. This includes the current memtable size, sealed but unflushed memtables, and flushed memtables that are kept around. RocksDB will try to keep at least this much history in memory - if dropping a flushed memtable would result in history falling below this threshold, it would not be dropped.
 
 The default implementation of memtable is based on skiplist. Other than the default memtable implementation, users can use other types of memtable implementation, for example HashLinkList, HashSkipList or Vector, to speed-up some queries.
 
