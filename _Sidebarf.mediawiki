@@ -14,7 +14,7 @@
 ** [[SeekForPrev | SeekForPrev]]
 ** [[Tailing-Iterator | Tailing Iterator]]
 ** [[Compaction-Filter | Compaction Filter]]
-** [[Merge-Operator | Read-Modify-Write Operator]]
+** [[Merge-Operator | Read-Modify-Write (Merge) Operator]]
 ** [[Column-Families | Column Families]]
 ** [[Creating-and-Ingesting-SST-files | Creating and Ingesting SST files]]
 ** [[Single-Delete | Single Delete]]
@@ -105,7 +105,7 @@
 * '''Performance'''
 ** [[Performance-Benchmarks | Performance on Flash Storage]]
 ** [[RocksDB-In-Memory-Workload-Performance-Benchmarks | In Memory Workload Performance]]
-** [[Read-Modify-Write-Benchmarks | Read-Modify-Write Performance]]
+** [[Read-Modify-Write-Benchmarks | Read-Modify-Write (Merge) Performance]]
 ** [[Delete-A-Range-Of-Keys | Delete A Range Of Keys]]
 ** [[Write-Stalls | Write Stalls]]
 ** [[Pipelined-Write | Pipelined Write]]
