@@ -36,17 +36,17 @@ Whenever stall conditions are triggered, RocksDB will reduce write rate to `dela
 ## Non-blocking Writes
 If a write slowdown/stop is triggered, application threads that do Put/Merge/Delete etc. will block. If a slowdown is in effect, each write will sleep for sometime (typically 1ms) before proceeding. If writes are stalled, the thread can be blocked indefinitely. If blocking the thread is not desirable, applications can avoid it by setting ```no_slowdown = true``` in ```WriteOptions```. All writes with this option will be immediately returned with ```Status::Incomplete()``` if they could not be completed due to a slowdown/stall.
 
-Internally, RocksDB tries to batch write requests from different threads together before writing to the WAL in order to increase performance. However, writes with ```no_slowdown``` set will not be batched with writes taht don't have it, which might result in a slight performance hit.
+Internally, RocksDB tries to batch write requests from different threads together before writing to the WAL in order to increase performance. However, writes with ```no_slowdown``` set will not be batched with writes that don't have it, which might result in a slight performance hit.
 
 # Write Stall mitigation
-There are multiple options you can tune to mitigate write stalls. If you have some workload which can tolerant write stalls and some don't, you can set some writes to [[Low Priority Write]] to avoid stalling in those latency-critical writes.
+There are multiple options you can tune to mitigate write stalls. If you have some workload which can tolerate write stalls and some don't, you can set some writes to [[Low Priority Write]] to avoid stalling in those latency-critical writes.
 
 If write stalls are triggered by pending flushes, you can try:
 
 * Increase `max_background_flushes` to have more flush threads.
 * Increase `max_write_buffer_number` to have smaller memtable to flush.
 
-If write stalls are triggered by too many level-0 files or too many pending compaction bytes, compaction is not fast enough to catch up with writes. Note that anything reduce write amplification will reduce the bytes need to write by compactions, thus speeds up compaction.Options to try:
+If write stalls are triggered by too many level-0 files or too many pending compaction bytes, compaction is not fast enough to catch up with writes. Note that anything reduce write amplification will reduce the bytes need to write by compactions, thus speeds up compaction. Options to try:
 
 * Increase `max_background_compactions` to have more compaction threads.
 * Increase `write_buffer_size` to have large memtable, to reduce write amplification.
