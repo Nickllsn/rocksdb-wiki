@@ -31,7 +31,7 @@ Stalls may be triggered for the following reasons:
 
     > Stopping writes because of estimated pending compaction bytes 1000000000
 
-Whenever stall conditions are triggered, RocksDB will reduce write rate to `delayed_write_rate`, and could possiblely reduce write rate to even lower than `delayed_write_rate` if estimated pending compaction bytes accumulates. One thing worth to note is that slowdown/stop triggers and pending compaction bytes limit are per-column family, and write stalls apply to the whole DB, which means if one column family triggers write stall, the whole DB will be stalled.
+Whenever stall conditions are triggered, RocksDB will reduce write rate to `delayed_write_rate`, and could possibly reduce write rate to even lower than `delayed_write_rate` if estimated pending compaction bytes accumulates. One thing worth to note is that slowdown/stop triggers and pending compaction bytes limit are per-column family, and write stalls apply to the whole DB, which means if one column family triggers write stall, the whole DB will be stalled.
 
 ## Non-blocking Writes
 If a write slowdown/stop is triggered, application threads that do Put/Merge/Delete etc. will block. If a slowdown is in effect, each write will sleep for sometime (typically 1ms) before proceeding. If writes are stalled, the thread can be blocked indefinitely. If blocking the thread is not desirable, applications can avoid it by setting ```no_slowdown = true``` in ```WriteOptions```. All writes with this option will be immediately returned with ```Status::Incomplete()``` if they could not be completed due to a slowdown/stall.
