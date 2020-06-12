@@ -28,7 +28,7 @@ rocksdb::SetPerfLevel(rocksdb::PerfLevel::kDisable);
 ```
 Note that the same perf level is applied to both of Perf Context and IO Stats Context.
 
-You can also call rocksdb::get_perf_context->ToString() and rocksdb::get_iostats_context->ToString() for a human-readable report.
+You can also call rocksdb::get_perf_context()->ToString() and rocksdb::get_iostats_context->ToString() for a human-readable report.
 
 ## Profile Levels And Costs
 As always, there are trade-offs between statistics quantity and overhead, so we have designed several profile levels to choose from:
