@@ -22,7 +22,7 @@ RocksDB releases are done in github. For Java users, Maven Artifacts are also up
 ## Contributing to RocksDB
 You are welcome to send pull requests to contribute to RocksDB code base! Check [[RocksDB-Contribution-Guide]] for guideline.
 
-## Toubleshooting and asking for help
+## Troubleshooting and asking for help
 Follow [[RocksDB Troubleshooting Guide]] for the guidelines.
 
 ## Blog 
