@@ -53,3 +53,4 @@ Without support of concurrent insert to memtables, concurrent writes to RocksDB 
 | Concurrent Insert | Support | Not support | Not support | Not support|
 | Insert with Hint | Support (in case there are no concurrent insert) | Not support | Not support | Not support |
 
+You can not change the Memconfig everytime after the columns created.
