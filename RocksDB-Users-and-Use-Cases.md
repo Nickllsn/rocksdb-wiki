@@ -100,3 +100,7 @@ Crux is a document database that uses RocksDB for local EAV index storage to ena
 
 ## Nebula Graph
 Nebula Graph is a distributed, scalable, lightning-fast, open source graph database capable of hosting super large scale graphs with dozens of billions of vertices (nodes) and trillions of edges, with milliseconds of latency.
+
+## Apache Hadoop Ozone
+Ozone is a scalable, redundant, and distributed object store for Hadoop. Apart from scaling to billions of objects of varying sizes, Ozone can function effectively in containerized environments such as Kubernetes and YARN.
+https://blog.cloudera.com/apache-hadoop-ozone-object-store-architecture/
