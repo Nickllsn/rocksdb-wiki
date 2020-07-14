@@ -73,7 +73,7 @@ InternalKey(user_key="Key4", seqno=5,  Type=Put)    | Value = "KEY4_VAL1"
 This is a wrapper around `MemtableRep::Iterator`, Every memtable representation implements its own Iterator to expose the keys/values in the memtable as a sorted stream.
 
 ## BlockIter
-> Implementation: [table/block.h](https://github.com/facebook/rocksdb/blob/master/table/block.h)
+> Implementation: [table/block.h](https://github.com/facebook/rocksdb/blob/master/table/block_based/block.h)
 
 > Interface: [InternalIterator](https://github.com/facebook/rocksdb/blob/master/table/internal_iterator.h)
 
