@@ -45,6 +45,7 @@
 ** [[FIFO-compaction-style | FIFO compaction style]]
 ** [[Manual Compaction]]
 ** [[Sub-Compaction]]
+** [[Choose-Level-Compaction-Files | Choose Level Compaction Files]]
 ** [[Managing Disk Space Utilization]]
 * '''SST File Formats'''
 ** [[Rocksdb-BlockBasedTable-Format | Block-based Table Format]]
@@ -87,7 +88,6 @@
 ** [[How-we-keep-track-of-live-SST-files | How we keep track of live SST files]]
 ** [[Indexing-SST-Files-for-Better-Lookup-Performance | How we index SST]]
 ** [[Merge-Operator-Implementation | Merge Operator Implementation]]
-** [[Choose-Level-Compaction-Files | Choose Level Compaction Files]]
 ** [[RocksDB Repairer | RocksDB Repairer]]
 ** [[Two-Phase-Commit-Implementation | Two Phase Commit]]
 ** [[Iterator-Implementation | Iterator's Implementation]]
