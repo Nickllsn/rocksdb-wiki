@@ -9,6 +9,8 @@ All of the benchmarks are run on the same AWS instance. Here are the details of 
 * Kernel version: Linux 4.14.177-139.253.amzn2.x86_64
 * File System: XFS with discard enabled
 
+To understand the performance of the SSD card, we ran an fio test and observed 510K IOPS of 4KB reads (See [[Performance Benchmarks#fio test results]] for outputs).
+
 All tests were executed against by executing benchmark.sh with the following parameters (unless otherwise specified):
 NUM_KEYS=900000000 NUM_THREADS=32 CACHE_SIZE=6442450944
 For long-running tests, the tests were executed with a duration of 5400 seconds (DURATION=5400)
@@ -133,6 +135,42 @@ These tests were executed against different versions of RocksDB, by checking out
 | 6.3.6 | 100168 | 31.8 | 0.1 | 0.0 | 0.9 | 0 | .1 | 319.5 | 411.3 | 499.2 | 769 | 1248 | 2787 | 140911608 | 
 | 6.9.2 | 101023 | 31.8 | 0.1 | 0.0 | 6.0 | 0 | 1.1 | 316.8 | 412.5 | 499.7 | 763 | 1239 | 3900 | 139423196 | 
 
+# Appedix
+## fio test results
+```
+fio --name=randread --ioengine=libaio --iodepth=16 --rw=randread --bs=4k --direct=0 --size=512M --numjobs=4 --runtime=300 --group_reporting
+randread: (g=0): rw=randread, bs=4K-4K/4K-4K/4K-4K, ioengine=libaio, iodepth=16
+...
+fio-2.14
+Starting 4 processes
+Jobs: 4 (f=4): [r(4)] [100.0% done] [156.5MB/0KB/0KB /s] [39.1K/0/0 iops] [eta 00m:00s]
+randread: (groupid=0, jobs=4): err= 0: pid=23040: Fri Jun 12 15:19:20 2020
+  read : io=2048.0MB, bw=158240KB/s, iops=39559, runt= 13253msec
+    slat (usec): min=30, max=3447, avg=98.53, stdev=15.11
+    clat (usec): min=2, max=7527, avg=1502.53, stdev=79.72
+     lat (usec): min=91, max=7619, avg=1601.06, stdev=82.68
+    clat percentiles (usec):
+     |  1.00th=[ 1400],  5.00th=[ 1416], 10.00th=[ 1432], 20.00th=[ 1464],
+     | 30.00th=[ 1464], 40.00th=[ 1480], 50.00th=[ 1496], 60.00th=[ 1512],
+     | 70.00th=[ 1528], 80.00th=[ 1544], 90.00th=[ 1576], 95.00th=[ 1592],
+     | 99.00th=[ 1640], 99.50th=[ 1656], 99.90th=[ 1704], 99.95th=[ 1720],
+     | 99.99th=[ 6432]
+    lat (usec) : 4=0.01%, 100=0.01%, 250=0.01%, 500=0.01%, 750=0.01%
+    lat (usec) : 1000=0.01%
+    lat (msec) : 2=99.98%, 4=0.01%, 10=0.01%
+  cpu          : usr=1.95%, sys=7.94%, ctx=524328, majf=0, minf=94
+  IO depths    : 1=0.1%, 2=0.1%, 4=0.1%, 8=0.1%, 16=100.0%, 32=0.0%, >=64=0.0%
+     submit    : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
+     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.1%, 32=0.0%, 64=0.0%, >=64=0.0%
+     issued    : total=r=524288/w=0/d=0, short=r=0/w=0/d=0, drop=r=0/w=0/d=0
+     latency   : target=0, window=0, percentile=100.00%, depth=16
+
+Run status group 0 (all jobs):
+   READ: io=2048.0MB, aggrb=158239KB/s, minb=158239KB/s, maxb=158239KB/s, mint=13253msec, maxt=13253msec
+
+Disk stats (read/write):
+  nvme1n1: ios=522259/0, merge=0/0, ticks=46504/0, in_queue=36060, util=99.12%
+```
 	
 # Previous Results
 * July 2018: [[Performance Benchmark 201807]]
