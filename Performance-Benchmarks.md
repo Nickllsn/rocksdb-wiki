@@ -9,7 +9,7 @@ All of the benchmarks are run on the same AWS instance. Here are the details of 
 * Kernel version: Linux 4.14.177-139.253.amzn2.x86_64
 * File System: XFS with discard enabled
 
-To understand the performance of the SSD card, we ran an [fio](https://fio.readthedocs.io/en/latest/) test and observed 120K IOPS of 4KB reads (See [[Performance Benchmarks#fio test results]] for outputs).
+To understand the performance of the SSD card, we ran an [fio](https://fio.readthedocs.io/en/latest/) test and observed 117K IOPS of 4KB reads (See [[Performance Benchmarks#fio test results]] for outputs).
 
 All tests were executed against by executing benchmark.sh with the following parameters (unless otherwise specified):
 NUM_KEYS=900000000 NUM_THREADS=32 CACHE_SIZE=6442450944
@@ -138,38 +138,51 @@ These tests were executed against different versions of RocksDB, by checking out
 # Appedix
 ## fio test results
 ```
-fio --name=randread --ioengine=libaio --iodepth=16 --rw=randread --bs=4k --direct=0 --size=512M --numjobs=4 --runtime=300 --group_reporting
-randread: (g=0): rw=randread, bs=4K-4K/4K-4K/4K-4K, ioengine=libaio, iodepth=16
+]$ fio --randrepeat=1 --ioengine=libaio --direct=1 --gtod_reduce=1 --name=test --filename=/data/test_file --bs=4k --iodepth=64 --size=4G --readwrite=randread --numjobs=4
+test: (g=0): rw=randread, bs=4K-4K/4K-4K/4K-4K, ioengine=libaio, iodepth=64
 ...
 fio-2.14
 Starting 4 processes
-Jobs: 4 (f=4): [r(4)] [100.0% done] [156.5MB/0KB/0KB /s] [39.1K/0/0 iops] [eta 00m:00s]
-randread: (groupid=0, jobs=4): err= 0: pid=23040: Fri Jun 12 15:19:20 2020
-  read : io=2048.0MB, bw=158240KB/s, iops=39559, runt= 13253msec
-    slat (usec): min=30, max=3447, avg=98.53, stdev=15.11
-    clat (usec): min=2, max=7527, avg=1502.53, stdev=79.72
-     lat (usec): min=91, max=7619, avg=1601.06, stdev=82.68
-    clat percentiles (usec):
-     |  1.00th=[ 1400],  5.00th=[ 1416], 10.00th=[ 1432], 20.00th=[ 1464],
-     | 30.00th=[ 1464], 40.00th=[ 1480], 50.00th=[ 1496], 60.00th=[ 1512],
-     | 70.00th=[ 1528], 80.00th=[ 1544], 90.00th=[ 1576], 95.00th=[ 1592],
-     | 99.00th=[ 1640], 99.50th=[ 1656], 99.90th=[ 1704], 99.95th=[ 1720],
-     | 99.99th=[ 6432]
-    lat (usec) : 4=0.01%, 100=0.01%, 250=0.01%, 500=0.01%, 750=0.01%
-    lat (usec) : 1000=0.01%
-    lat (msec) : 2=99.98%, 4=0.01%, 10=0.01%
-  cpu          : usr=1.95%, sys=7.94%, ctx=524328, majf=0, minf=94
-  IO depths    : 1=0.1%, 2=0.1%, 4=0.1%, 8=0.1%, 16=100.0%, 32=0.0%, >=64=0.0%
+Jobs: 4 (f=0): [f(4)] [100.0% done] [455.4MB/0KB/0KB /s] [117K/0/0 iops] [eta 00m:00s]
+test: (groupid=0, jobs=1): err= 0: pid=27669: Fri Jul 24 01:27:43 2020
+  read : io=4096.0MB, bw=120315KB/s, iops=30078, runt= 34861msec
+  cpu          : usr=4.60%, sys=12.07%, ctx=393445, majf=0, minf=75
+  IO depths    : 1=0.1%, 2=0.1%, 4=0.1%, 8=0.1%, 16=0.1%, 32=0.1%, >=64=100.0%
      submit    : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
-     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.1%, 32=0.0%, 64=0.0%, >=64=0.0%
-     issued    : total=r=524288/w=0/d=0, short=r=0/w=0/d=0, drop=r=0/w=0/d=0
-     latency   : target=0, window=0, percentile=100.00%, depth=16
+     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.1%, >=64=0.0%
+     issued    : total=r=1048576/w=0/d=0, short=r=0/w=0/d=0, drop=r=0/w=0/d=0
+     latency   : target=0, window=0, percentile=100.00%, depth=64
+test: (groupid=0, jobs=1): err= 0: pid=27670: Fri Jul 24 01:27:43 2020
+  read : io=4096.0MB, bw=120287KB/s, iops=30071, runt= 34869msec
+  cpu          : usr=4.85%, sys=11.64%, ctx=398605, majf=0, minf=73
+  IO depths    : 1=0.1%, 2=0.1%, 4=0.1%, 8=0.1%, 16=0.1%, 32=0.1%, >=64=100.0%
+     submit    : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
+     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.1%, >=64=0.0%
+     issued    : total=r=1048576/w=0/d=0, short=r=0/w=0/d=0, drop=r=0/w=0/d=0
+     latency   : target=0, window=0, percentile=100.00%, depth=64
+test: (groupid=0, jobs=1): err= 0: pid=27671: Fri Jul 24 01:27:43 2020
+  read : io=4096.0MB, bw=120181KB/s, iops=30045, runt= 34900msec
+  cpu          : usr=4.93%, sys=11.62%, ctx=398444, majf=0, minf=74
+  IO depths    : 1=0.1%, 2=0.1%, 4=0.1%, 8=0.1%, 16=0.1%, 32=0.1%, >=64=100.0%
+     submit    : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
+     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.1%, >=64=0.0%
+     issued    : total=r=1048576/w=0/d=0, short=r=0/w=0/d=0, drop=r=0/w=0/d=0
+     latency   : target=0, window=0, percentile=100.00%, depth=64
+test: (groupid=0, jobs=1): err= 0: pid=27672: Fri Jul 24 01:27:43 2020
+  read : io=4096.0MB, bw=120160KB/s, iops=30039, runt= 34906msec
+  cpu          : usr=4.67%, sys=11.94%, ctx=399657, majf=0, minf=75
+  IO depths    : 1=0.1%, 2=0.1%, 4=0.1%, 8=0.1%, 16=0.1%, 32=0.1%, >=64=100.0%
+     submit    : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
+     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.1%, >=64=0.0%
+     issued    : total=r=1048576/w=0/d=0, short=r=0/w=0/d=0, drop=r=0/w=0/d=0
+     latency   : target=0, window=0, percentile=100.00%, depth=64
 
 Run status group 0 (all jobs):
-   READ: io=2048.0MB, aggrb=158239KB/s, minb=158239KB/s, maxb=158239KB/s, mint=13253msec, maxt=13253msec
+   READ: io=16384MB, aggrb=480639KB/s, minb=120159KB/s, maxb=120315KB/s, mint=34861msec, maxt=34906msec
 
 Disk stats (read/write):
-  nvme1n1: ios=522259/0, merge=0/0, ticks=46504/0, in_queue=36060, util=99.12%
+  nvme1n1: ios=4178811/8033, merge=0/3, ticks=8836624/17596, in_queue=8987620, util=100.00%
+
 ```
 	
 # Previous Results
