@@ -138,39 +138,37 @@ These tests were executed against different versions of RocksDB, by checking out
 # Appedix
 ## fio test results
 ```
-]$ fio --randrepeat=1 --ioengine=libaio --direct=1 --gtod_reduce=1 --name=test --filename=/data/test_file --bs=4k --iodepth=64 --size=4G --readwrite=randread --numjobs=4
-test: (g=0): rw=randread, bs=4K-4K/4K-4K/4K-4K, ioengine=libaio, iodepth=64
+]$ fio --randrepeat=1 --ioengine=sync --direct=1 --gtod_reduce=1 --name=test --filename=/data/test_file --bs=4k --iodepth=64 --size=4G --readwrite=randread --numjobs=32 --group_reporting
+test: (g=0): rw=randread, bs=4K-4K/4K-4K/4K-4K, ioengine=sync, iodepth=64
 ...
 fio-2.14
-Starting 4 processes
-Jobs: 4 (f=0): [f(4)] [100.0% done] [455.4MB/0KB/0KB /s] [117K/0/0 iops] [eta 00m:00s]
-test: (groupid=0, jobs=1): err= 0: pid=27669: Fri Jul 24 01:27:43 2020
-  read : io=4096.0MB, bw=120315KB/s, iops=30078, runt= 34861msec
-  cpu          : usr=4.60%, sys=12.07%, ctx=393445, majf=0, minf=75
-  IO depths    : 1=0.1%, 2=0.1%, 4=0.1%, 8=0.1%, 16=0.1%, 32=0.1%, >=64=100.0%
+Starting 32 processes
+Jobs: 3 (f=3): [_(3),r(1),_(1),E(1),_(10),r(1),_(13),r(1),E(1)] [100.0% done] [445.3MB/0KB/0KB /s] [114K/0/0 iops] [eta 00m:00s]
+test: (groupid=0, jobs=32): err= 0: pid=28042: Fri Jul 24 01:36:19 2020
+  read : io=131072MB, bw=469326KB/s, iops=117331, runt=285980msec
+  cpu          : usr=1.29%, sys=3.26%, ctx=33585114, majf=0, minf=297
+  IO depths    : 1=100.0%, 2=0.0%, 4=0.0%, 8=0.0%, 16=0.0%, 32=0.0%, >=64=0.0%
      submit    : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
-     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.1%, >=64=0.0%
-     issued    : total=r=1048576/w=0/d=0, short=r=0/w=0/d=0, drop=r=0/w=0/d=0
+     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
+     issued    : total=r=33554432/w=0/d=0, short=r=0/w=0/d=0, drop=r=0/w=0/d=0
      latency   : target=0, window=0, percentile=100.00%, depth=64
-test: (groupid=0, jobs=1): err= 0: pid=27670: Fri Jul 24 01:27:43 2020
-  read : io=4096.0MB, bw=120287KB/s, iops=30071, runt= 34869msec
-  cpu          : usr=4.85%, sys=11.64%, ctx=398605, majf=0, minf=73
-  IO depths    : 1=0.1%, 2=0.1%, 4=0.1%, 8=0.1%, 16=0.1%, 32=0.1%, >=64=100.0%
-     submit    : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
-     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.1%, >=64=0.0%
-     issued    : total=r=1048576/w=0/d=0, short=r=0/w=0/d=0, drop=r=0/w=0/d=0
-     latency   : target=0, window=0, percentile=100.00%, depth=64
-test: (groupid=0, jobs=1): err= 0: pid=27671: Fri Jul 24 01:27:43 2020
-  read : io=4096.0MB, bw=120181KB/s, iops=30045, runt= 34900msec
-  cpu          : usr=4.93%, sys=11.62%, ctx=398444, majf=0, minf=74
-  IO depths    : 1=0.1%, 2=0.1%, 4=0.1%, 8=0.1%, 16=0.1%, 32=0.1%, >=64=100.0%
-     submit    : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
-     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.1%, >=64=0.0%
-     issued    : total=r=1048576/w=0/d=0, short=r=0/w=0/d=0, drop=r=0/w=0/d=0
-     latency   : target=0, window=0, percentile=100.00%, depth=64
-test: (groupid=0, jobs=1): err= 0: pid=27672: Fri Jul 24 01:27:43 2020
-  read : io=4096.0MB, bw=120160KB/s, iops=30039, runt= 34906msec
-  cpu          : usr=4.67%, sys=11.94%, ctx=399657, majf=0, minf=75
+
+Run status group 0 (all jobs):
+   READ: io=131072MB, aggrb=469325KB/s, minb=469325KB/s, maxb=469325KB/s, mint=285980msec, maxt=285980msec
+
+Disk stats (read/write):
+  nvme1n1: ios=33654742/61713, merge=0/40, ticks=8723764/89064, in_queue=8788592, util=100.00%
+
+
+
+]$ fio --randrepeat=1 --ioengine=libaio --direct=1 --gtod_reduce=1 --name=test --filename=/data/test_file --bs=4k --iodepth=64 --size=4G --readwrite=randread
+test: (g=0): rw=randread, bs=4K-4K/4K-4K/4K-4K, ioengine=libaio, iodepth=64
+fio-2.14
+Starting 1 process
+Jobs: 1 (f=1): [r(1)] [100.0% done] [456.3MB/0KB/0KB /s] [117K/0/0 iops] [eta 00m:00s]
+test: (groupid=0, jobs=1): err= 0: pid=28385: Fri Jul 24 01:36:56 2020
+  read : io=4096.0MB, bw=547416KB/s, iops=136854, runt=  7662msec
+  cpu          : usr=22.20%, sys=48.81%, ctx=144112, majf=0, minf=73
   IO depths    : 1=0.1%, 2=0.1%, 4=0.1%, 8=0.1%, 16=0.1%, 32=0.1%, >=64=100.0%
      submit    : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
      complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.1%, >=64=0.0%
@@ -178,10 +176,10 @@ test: (groupid=0, jobs=1): err= 0: pid=27672: Fri Jul 24 01:27:43 2020
      latency   : target=0, window=0, percentile=100.00%, depth=64
 
 Run status group 0 (all jobs):
-   READ: io=16384MB, aggrb=480639KB/s, minb=120159KB/s, maxb=120315KB/s, mint=34861msec, maxt=34906msec
+   READ: io=4096.0MB, aggrb=547416KB/s, minb=547416KB/s, maxb=547416KB/s, mint=7662msec, maxt=7662msec
 
 Disk stats (read/write):
-  nvme1n1: ios=4178811/8033, merge=0/3, ticks=8836624/17596, in_queue=8987620, util=100.00%
+  nvme1n1: ios=1050868/1904, merge=0/1, ticks=374836/2900, in_queue=370532, util=98.70%
 
 ```
 	
