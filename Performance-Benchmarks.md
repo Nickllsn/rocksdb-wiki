@@ -7,6 +7,7 @@ All of the benchmarks are run on the same AWS instance. Here are the details of 
 
 * Instance type: m5d.2xlarge 8 CPU, 32 GB Memory, 1 x 300 NVMe SSD.
 * Kernel version: Linux 4.14.177-139.253.amzn2.x86_64
+* File System: XFS with discard enabled
 
 All tests were executed against by executing benchmark.sh with the following parameters (unless otherwise specified):
 NUM_KEYS=900000000 NUM_THREADS=32 CACHE_SIZE=6442450944
