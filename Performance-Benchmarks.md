@@ -9,7 +9,7 @@ All of the benchmarks are run on the same AWS instance. Here are the details of 
 * Kernel version: Linux 4.14.177-139.253.amzn2.x86_64
 * File System: XFS with discard enabled
 
-To understand the performance of the SSD card, we ran an [fio](https://fio.readthedocs.io/en/latest/) test and observed 510K IOPS of 4KB reads (See [[Performance Benchmarks#fio test results]] for outputs).
+To understand the performance of the SSD card, we ran an [fio](https://fio.readthedocs.io/en/latest/) test and observed 120K IOPS of 4KB reads (See [[Performance Benchmarks#fio test results]] for outputs).
 
 All tests were executed against by executing benchmark.sh with the following parameters (unless otherwise specified):
 NUM_KEYS=900000000 NUM_THREADS=32 CACHE_SIZE=6442450944
