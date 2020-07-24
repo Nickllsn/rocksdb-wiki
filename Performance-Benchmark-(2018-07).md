@@ -1,4 +1,4 @@
-**This is an archived page. See [[Performance Benchmarks]] for latest benchmark results.**
+**This is an archived page. Visit [[Performance Benchmarks]] for latest benchmark results.**
 
 ***
 
