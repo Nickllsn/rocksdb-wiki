@@ -52,5 +52,3 @@ Without support of concurrent insert to memtables, concurrent writes to RocksDB 
 | MemTable Flush                        | Fast with constant extra memory       | Slow with high temporary memory usage                                                        | Slow with high temporary memory usage                                                              | Slow with constant extra memory |
 | Concurrent Insert | Support | Not support | Not support | Not support|
 | Insert with Hint | Support (in case there are no concurrent insert) | Not support | Not support | Not support |
-
-You can not change the Memconfig everytime after the columns created.
