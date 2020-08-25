@@ -85,8 +85,7 @@ Notice: This builder/reader interface only works for full and partitioned filter
 
 ### Partitioned Bloom Filter
 
-It is a storage format for full filters. It partitions the filter block into multiple smaller blocks to alleviate the load on block cache.
-Read [here](https://github.com/facebook/rocksdb/wiki/Partitioned-Index-Filters).
+Partitioned filters use the same filter block format as full filters, but use many filter blocks per SST file partitioned by key range. This feature increases the average CPU cost of an SST Bloom query because of key range partitioning, but (with cache_index_and_filter_blocks=true) greatly reduces worst-case data loaded into the block cache for a single small-data op. This can mitigate and smooth a block cache thrashing "cliff" and improve tail latencies. Read [here](https://github.com/facebook/rocksdb/wiki/Partitioned-Index-Filters).
 
 ### The math
 
