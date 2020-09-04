@@ -386,7 +386,7 @@ You can also read more about memtables [here](https://github.com/facebook/rocksd
 
 ## Performance
 
-Start with [[Set Up Options]]. For more information about RocksDB performance, see the "Performance" section in the sidebar in the right side.
+Start with [[Setup Options and Basic Tuning]]. For more information about RocksDB performance, see the "Performance" section in the sidebar in the right side.
 
 
 ## Block size
