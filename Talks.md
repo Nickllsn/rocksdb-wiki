@@ -36,7 +36,7 @@
 * [RocksOS: Plug-in RocksDB Into ObjectStore](https://www.youtube.com/watch?v=jwXNr3nqSqA) (Praveen Rao @ Microsoft)
 
 ### 2016.06 6th RocksDB Meetup [video](http://www.heavybit.com/library/blog/improving-rocksdbs-write-scalability-counting-things-at-smyte/)
-* [Improving RocksDB’s Write Scalability](https://github.com/facebook/rocksdb/blob/gh-pages/talks/rocksdb_write_scalability.pdf) (Nathan Bronson @ Facebook)
+* [Improving RocksDB’s Write Scalability](https://github.com/facebook/rocksdb/blob/gh-pages-old/talks/rocksdb_write_scalability.pdf) (Nathan Bronson @ Facebook)
 * Counting with Domain Specific Databases (Yunjing Xu @ Smyte)
 
 ### 2016.04 Percona Live
@@ -63,13 +63,13 @@
 * [The Journey From Faster To Better](https://scs.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=f4e0eb37-ae18-468f-9248-cb73edad3e56) (Mark Callaghan & Igor Canadi @ Facebook)
  
 ### 2015.09.29 HPTS
-* [RocksDB: Challenges of LSM-Trees in Practice](https://github.com/facebook/rocksdb/blob/gh-pages/talks/2015-09-29-HPTS-Siying-RocksDB.pdf) (Siying Dong @ Facebook)
+* [RocksDB: Challenges of LSM-Trees in Practice](https://github.com/facebook/rocksdb/blob/gh-pages-old/talks/2015-09-29-HPTS-Siying-RocksDB.pdf) (Siying Dong @ Facebook)
 
 ### 2015.09.23 Percona Live Europe
 * [RocksDB storage engine for MySQL and MongoDB](http://www.slideshare.net/IgorCanadi/rocksdb-storage-engine-for-mysql-and-mongodb) (Igor Canadi @ Facebook)
 
 ### 2015.07.02 4th RocksDB Meetup
-* [Transactions on RocksDB](https://github.com/facebook/rocksdb/blob/gh-pages/talks/2015-07-02-RocksDB-Meetup-Anthony-Transactions.pdf) (Anthony Giardullo @ Facebok)
+* [Transactions on RocksDB](https://github.com/facebook/rocksdb/blob/gh-pages-old/talks/2015-07-02-RocksDB-Meetup-Anthony-Transactions.pdf) (Anthony Giardullo @ Facebok)
 
 ### 2015.05.20 XLDB
 * [Lightning Talk "MySQL + RocksDB for better storage efficiency than InnoDB"](https://www.youtube.com/watch?v=Wbq6E71l97A) (Siying Dong @ Facebook)
@@ -80,13 +80,13 @@
 * [RocksDB usage at LinkedIn](https://www.youtube.com/watch?v=plqVp_OnSzg) (Ankit Gupta and Naveen Somasundaram @ LinkedIn)
 
 ### 2014.08.05 Flash Memory Summit
-* [RocksDB](https://github.com/facebook/rocksdb/raw/gh-pages/talks/2014-08-05-Flash-Memory-Summit-Siying-RocksDB.pdf) (Siying Dong @ Facebook)
+* [RocksDB](https://github.com/facebook/rocksdb/raw/gh-pages-old/talks/2014-08-05-Flash-Memory-Summit-Siying-RocksDB.pdf) (Siying Dong @ Facebook)
 
 ### 2014.03.27 1st RocksDB Meetup
-* [Supporting a 1PB In-Memory Workload](https://github.com/facebook/rocksdb/raw/gh-pages/talks/2014-03-27-RocksDB-Meetup-Haobo-RocksDB-In-Memory.pdf) (Haobo Xu @ Facebook)
-* [Column Families in RocksDB](https://github.com/facebook/rocksdb/raw/gh-pages/talks/2014-03-27-RocksDB-Meetup-Igor-Column-Families.pdf) (Igor Canadi @ Facebook)
-* ["Lockless" Get() in RocksDB](https://github.com/facebook/rocksdb/raw/gh-pages/talks/2014-03-27-RocksDB-Meetup-Lei-Lockless-Get.pdf) (Lei Jin @ Facebook)
-* [Prefix Hashing in RocksDB](https://github.com/facebook/rocksdb/raw/gh-pages/talks/2014-03-27-RocksDB-Meetup-Siying-Prefix-Hash.pdf) (Siying Dong @ Facebook)
+* [Supporting a 1PB In-Memory Workload](https://github.com/facebook/rocksdb/raw/gh-pages-old/talks/2014-03-27-RocksDB-Meetup-Haobo-RocksDB-In-Memory.pdf) (Haobo Xu @ Facebook)
+* [Column Families in RocksDB](https://github.com/facebook/rocksdb/raw/gh-pages-old/talks/2014-03-27-RocksDB-Meetup-Igor-Column-Families.pdf) (Igor Canadi @ Facebook)
+* ["Lockless" Get() in RocksDB](https://github.com/facebook/rocksdb/raw/gh-pages-old/talks/2014-03-27-RocksDB-Meetup-Lei-Lockless-Get.pdf) (Lei Jin @ Facebook)
+* [Prefix Hashing in RocksDB](https://github.com/facebook/rocksdb/raw/gh-pages-old/talks/2014-03-27-RocksDB-Meetup-Siying-Prefix-Hash.pdf) (Siying Dong @ Facebook)
 
 ### 2013.11.14 Open Source RocksDB
 * [The History of RocksDB](https://www.youtube.com/watch?v=V_C-T5S-w8g) (Dhruba Borthakur @ Facebook)
