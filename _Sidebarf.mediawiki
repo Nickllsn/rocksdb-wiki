@@ -50,6 +50,7 @@
 * '''SST File Formats'''
 ** [[Rocksdb-BlockBasedTable-Format | Block-based Table Format]]
 ** [[PlainTable-Format | PlainTable Format]]
+** [[CuckooTable Format]]
 ** [[Index Block Format]]
 ** [[Rocksdb-Bloom-Filter | Bloom Filter]]
 ** [[Data-Block-Hash-Index | Data Block Hash Index]]
