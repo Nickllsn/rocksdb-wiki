@@ -2,33 +2,19 @@
 EventListener class contains a set of call-back functions that will be called when a specific RocksDB event happens such as completing a flush or compaction job.  Such callback APIs can be used as a building block for developing custom features such as stats-collector or external compaction algorithm.  Available EventListener callbacks can be found in [include/rocksdb/listener.h](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/listener.h).
 
 ## How to use it?
-In ColumnFamilyOptions, there's a variable called `listeners`, which allows developers to add custom EventListener to listen to the events of a specific rocksdb instance or a column family of a rocksdb instance.
+In DBOptions, there's a variable called `listeners`, which allows developers to add custom EventListener to listen to the events of a specific rocksdb instance.
 
     // A vector of EventListeners which call-back functions will be called
     // when specific RocksDB event happens.
     std::vector<std::shared_ptr<EventListener>> listeners;
 
-To listen to a rocksdb instance or a column family of a rocksdb instance, it can be done by simply adding a custom EventListener to `ColumnFamilyOptions::listeners` and use that options to open a DB:
+To listen to a rocksdb instance, it can be done by simply adding a custom EventListener to `DBOptions::listeners` and use that options to open a DB:
 
-    // listen to a column family of a rocksdb instance
-    ColumnFamilyOptions cf_options;
+    // listen to a rocksdb instance
+    DBOptions db_options;
     ...
-    cf_options.listeners.emplace_back(new MyListener());
+    db_options.listeners.emplace_back(new MyListener());
 
-To listen to multiple column families of a rocksdb instance, one can either use a separate Listener instance for each column family,
-
-    // one listener for each column family
-    for (size_t i = 0; i < cf_options.size(); ++i) {
-      cf_options[i].listeners.emplace_back(new MyListener());
-    }
-
-or use same Listener instance for all column families:
-
-    // one same listener for all column families.
-    EventListener my_listener = new MyListener();
-    for (size_t i = 0; i < cf_options.size(); ++i) {
-      cf_options[i].listeners.emplace_back(my_listener);
-    }
 
 Note that in either case, unless specially specified in the documentation, all EventListener call-backs must be implemented in a thread-safe way even when an EventListener only listens to a single column family (For example, imagine the case where `OnCompactionCompleted()` could be called by multiple threads at the same time as a single column family might complete more than one compaction jobs at the same time.
 
