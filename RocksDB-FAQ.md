@@ -339,7 +339,7 @@ A: Data is synced when you issue a sync write (write with WriteOptions.sync=true
 A: Use GetIntProperty(cf_handle, “rocksdb.estimate-num-keys") to obtain an estimated number of keys stored in a column family, or use GetAggregatedIntProperty(“rocksdb.estimate-num-keys", &num_keys) to obtain an estimated number of keys stored in the whole RocksDB database.
 
 
-**Q: Why GetIntProperty can only returns an estimated number of keys in a RocksDB database?**
+**Q: Why GetIntProperty can only return an estimated number of keys in a RocksDB database?**
 
 A: Obtaining an accurate number of keys in any LSM databases like RocksDB is a challenging problem as they have duplicate keys and deletion entries (i.e., tombstones) that will require a full compaction in order to get an accurate number of keys.  In addition, if the RocksDB database contains merge operators, it will also make the estimated number of keys less accurate.
 
