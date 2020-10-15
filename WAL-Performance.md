@@ -5,7 +5,7 @@ Users who want to even reduce the CPU of latency introduced by writing to OS pag
 
 Users can call DB::SyncWAL() to force fsync WAL files. The function will not block writes being executed in other threads.
 
-In this mod, the WAL write is not crash safe.
+In this mode, the WAL write is not crash safe.
 
 # Sync Mode
 When `WriteOptions.sync = true`, the WAL file is fsync'ed before returning to the user.
