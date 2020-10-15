@@ -316,7 +316,7 @@ A: No,  RocksDB returns rocksdb::Status to indicate any error. However, RocksDB 
 
 **Q: How RocksDB handles read or write I/O errors?**
 
-A:  If the I/O errors happen in the foreground operations such as Get() and Write(), then RocksDB will return rocksdb::IOError status.  If the error happens in background threads and options.paranoid_checks=true, we will switched to the read-only mode. All the writes will be rejected with the status code representing the background error.
+A:  If the I/O errors happen in the foreground operations such as Get() and Write(), then RocksDB will return rocksdb::IOError status.  If the error happens in background threads and options.paranoid_checks=true, we will switch to the read-only mode. All the writes will be rejected with the status code representing the background error.
 
 **Q: How to distinguish type of exceptions thrown by RocksJava?**
 
