@@ -12,7 +12,7 @@ Writer provides an abstraction for appending log records to a log file. The medi
 
 ## Log File Format
 
-Log file consists of a sequence of variable length records. Records are grouped by kBlockSize. If a certain record cannot fit into the leftover space, then the leftover space is padded with empty (null) data. The writer writes and the reader reads in chunks of kBlockSize.
+Log file consists of a sequence of variable length records. Records are grouped by `kBlockSize`(32k). If a certain record cannot fit into the leftover space, then the leftover space is padded with empty (null) data. The writer writes and the reader reads in chunks of `kBlockSize`.
 
 ```
        +-----+-------------+--+----+----------+------+-- ... ----+
