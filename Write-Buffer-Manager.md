@@ -15,6 +15,7 @@ A memory limit is given when creating the write buffer manager object. RocksDB w
 In version 5.6 or higher, a flush will be triggered on one column family of the DB you are inserting to, 
 1. If mutable memtable size exceeds about 90% of the limit,
 2. If the total memory is over the limit, more aggressive flush may also be triggered only if the mutable memtable size also exceeds 50% of the limit. Both checks are needed because if already more than half memory is being flushed, triggering more flush may not help.
+
 Before version 5.6, a flush will be triggered if the total mutable memtable size exceeds the limit.
 
 In version 5.6 or higher, the total memory is counted as total memory allocated in the arena, even if some of that may not yet be used by memtable. In earlier versions, the memory is counted as memory actually used by memtables.
