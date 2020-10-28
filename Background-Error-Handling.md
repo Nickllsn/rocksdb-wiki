@@ -1,4 +1,4 @@
-Currently in RocksDB, any error during a write operation (write to WAL, Memtable Flush, background compaction etc) causes the database instance to go into read-only mode by default and further user writes are not accepted. The variable ```ErrorHandler::bg_error_``` is set to the failure ```Status```. The ```DBOptions::paranoid_checks``` option controls how aggressively RocksDB will check and flag errors. The default value of this option is true. The table below shows the various scenarios where errors are considered and potentially affect database operations.
+Currently in RocksDB, an error during a write operation (write to WAL, Memtable Flush, background compaction etc) may cause the database instance to go into read-only mode and further user writes may not be accepted. The variable ```ErrorHandler::bg_error_``` is set to the failure ```Status```. The ```DBOptions::paranoid_checks``` option controls how aggressively RocksDB will check and flag errors. The default value of this option is true. The table below shows the various scenarios where errors are considered and potentially affect database operations.
 
 | Error Reason | When bg_error_ is set |
 -----------------|-----------------------
@@ -12,7 +12,7 @@ Currently in RocksDB, any error during a write operation (write to WAL, Memtable
 | Write (```BackgroundErrorReason::kWriteCallback```) | DBOptions::paranoid_checks is true |
 
 # Detection
-Once the database instance goes into read-only mode, the following foreground operations will return the error status on all subsequent calls -
+If the database instance goes into read-only mode, the following foreground operations will return the error status on all subsequent calls -
 * ```DB::Write```, ```DB::Put```, ```DB::Delete```, ```DB::SingleDelete```, ```DB::DeleteRange```, ```DB::Merge```
 * ```DB::IngestExternalFile```
 * ```DB::CompactFiles```
@@ -20,7 +20,7 @@ Once the database instance goes into read-only mode, the following foreground op
 * ```DB::Flush```
 
 The returned ```Status``` will indicate the error code, sub-code as well as severity. The severity of the error can be determined by calling ```Status::severity()```. There are 4 severity levels and they are defined as follows -
-1. ```Status::Severity::kSoftError``` - Errors of this severity do not prevent writes to the DB, but it does mean that the DB is in a degraded mode. Background compactions may not be able to run in a timely manner.
+1. ```Status::Severity::kSoftError``` - Errors of this severity do not prevent writes to the DB, but it does mean that the DB is in a degraded mode. Background compactions and flush may not be able to run in a timely manner.
 2. ```Status::Severity::kHardError``` - The DB is in read-only mode, but it can be transitioned back to read-write mode once the cause of the error has been addressed.
 3. ```Status::Severity::kFatalError``` - The DB is in read-only mode. The only way to recover is to close the DB, remedy the underlying cause of the error, and then re-open the DB.
 4. ```Status::Severity::kUnrecoverableError``` - This is the highest severity and indicates a corruption in the database. It may be possible to close and re-open the DB, but the contents of the database may no longer be correct.  
@@ -31,4 +31,12 @@ In addition to the above, a notification callback ```EventListener::OnBackground
 There are 3 possible ways to recover from a background error without shutting down the database -
 1. The ```EventListener::OnBackgroundError``` callback can override the error status if it determines that its not serious enough to stop further writes to the DB. It can do so by setting the ```bg_error``` parameter. Doing so can be risky, as RocksDB may not be able to guarantee the consistency of the DB. Check the ```BackgorundErrorReason``` and severity of the error before overriding it.
 2. Call ```DB::Resume()``` to manually resume the DB and put it in read-write mode. This function will flush memtables for all the column families, clear the error, purge any obsolete files, and restart background flush and compaction operations. 
-3. Automatic recovery from background errors. This is done by polling the system to ensure the underlying error condition is resolved, and then following the same steps as ```DB::Resume()``` to restore write capability. Notification callbacks ```EventListener::OnErrorRecoveryBegin``` and ```EventListener::OnErrorRecoveryCompleted``` are called at the start and end of the recovery process respectively, to inform the user of the status. At present, the automatic recovery is only supported for ENOSPC error from the filesystem. If the error happens during WAL sync, recovery is done only if 2PC is not in use. In the future, we will add more cases.
+3. Automatic recovery from background errors. This is done by polling the system to ensure the underlying error condition is resolved, and then following the same steps as ```DB::Resume()``` to restore write capability. Notification callbacks ```EventListener::OnErrorRecoveryBegin``` and ```EventListener::OnErrorRecoveryCompleted``` are called at the start and end of the recovery process respectively, to inform the user of the status. The retry behavior can be controlled by setting ```max_bgerror_resume_count``` and ```bgerror_resume_retry_interval``` in ```DBOptions```. 
+
+# Auto Recovery Situations
+At present, the automatic recovery is supported in the following scenarios -
+1. ENOSPC error from the filesystem
+2. IO errors reported by the ```FileSystem``` as retryable (typically transient errors such as network outages). When WAL is not in use, the database will continue to buffer writes in the memtable (i.e the database remains in read-write mode). Writes may eventually stall once ```max_write_buffer_number``` memtables are accumulated.
+3. Errors during WAL sync, recovery is done only if 2PC is not in use.
+
+We may add more cases in the future.
