@@ -27,10 +27,10 @@ Since in RocksDB 4.3 or later, each RocksDB instance will automatically store it
 
 First, we call LoadLatestOptions() to load the latest set of options used by the target RocksDB database:
 
+    ConfigOptions cfg_opts;
     DBOptions loaded_db_opt;
     std::vector<ColumnFamilyDescriptor> loaded_cf_descs;
-    LoadLatestOptions(path_to_db, Env::Default(), &loaded_db_opt,
-                      &loaded_cf_descs);
+    LoadLatestOptions(cfg_opts, path_to_db, &loaded_db_opt, &loaded_cf_descs);
 
 ## Unsupported Options
 
@@ -43,14 +43,11 @@ Since C++ does not have reflection, the following user-defined functions and poi
     * comparator
     * merge_operator
     * compaction_filter
-    * cache in BlockBasedTableOptions
-    * table_factory other than BlockBasedTableFactory
 
 For those un-supported user-defined functions, developers will need to specify them manually.  In this example, we initialize Cache in BlockBasedTableOptions and CompactionFilter:
 
     for (size_t i = 0; i < loaded_cf_descs.size(); ++i) {
-      auto* loaded_bbt_opt = reinterpret_cast<BlockBasedTableOptions*>(
-          loaded_cf_descs[0].options.table_factory->GetOptions());
+      auto* loaded_bbt_opt = loaded_cf_descs[0].options.table_factory->GetOptions<BlockBasedTableOptions>());
       loaded_bbt_opt->block_cache = cache;
     }
 
@@ -58,15 +55,14 @@ For those un-supported user-defined functions, developers will need to specify t
 
 Now we perform sanity check to make sure the set of options is safe to open the target database:
 
-    Status s = CheckOptionsCompatibility(
-        kDBPath, Env::Default(), db_options, loaded_cf_descs);
+    Status s = CheckOptionsCompatibility(cfg_opts, kDBPath, db_options, loaded_cf_descs);
 
 If the return value indicates OK status, we can proceed and use the loaded set of options to open the target RocksDB database:
 
     s = DB::Open(loaded_db_opt, kDBPath, loaded_cf_descs, &handles, &db);
 
 ## Ignoring unknown options
-In cases where an options file of a newer version is used with an older RocksDB version (say, when downgrading due to a bug), the older RocksDB version might not know about some newer options. `ignore_unknown_options` flag can be used to handle such cases. `ignore_unknown_options` has been added as an argument to `LoadLatestOptions`, `LoadOptionsFromFile`, `CheckOptionsCompatibility`, `GetDBOptionsFromMap`, `GetColumnFamilyOptionsFromMap`, `GetBlockBasedTableOptionsFromMap` and `GetPlainTableOptionsFromMap`. By default it is set to `false`.
+In cases where an options file of a newer version is used with an older RocksDB version (say, when downgrading due to a bug), the older RocksDB version might not know about some newer options. `ignore_unknown_options` flag can be used to handle such cases. By setting the `ConfigOptions.ignore_unknown_options=true`, unknown options will be ignored. By default it is set to `false`.
 
 # RocksDB Options File Format
 RocksDB options file is a text file that follows the [INI file format](https://en.wikipedia.org/wiki/INI_file).  Each RocksDB options file has one Version section, one DBOptions section, and one CFOptions and TableOptions section for each column family.  Below is an example RocksDB options file.  A complete example can be found in [examples/rocksdb_option_file_example.ini](https://github.com/facebook/rocksdb/blob/master/examples/rocksdb_option_file_example.ini):
