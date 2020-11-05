@@ -37,6 +37,7 @@ Arguments can be passed to the crash test which will overwrite the default one. 
 To have it run continuously, it is recommended that different favors of builds are used. For example, we run normal build, ASAN, TSAN and UBSAN continuously.
 
 If you want to run crash tests in release mode, you need to set the DEBUG_LEVEL environment to be 0.
+
 If you want to provide the test directory, you need to set the TEST_TMPDIR environment with the test directory path.
 
 # Basic Workflow 
