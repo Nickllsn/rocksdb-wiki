@@ -56,3 +56,12 @@ The Customizable base class provides reflection-like functionality via the `Cast
    auto bbtf = table_factory->CastAs<BlockBasedTableFactory>();
 This example will set `bbtf` to the `BlockBasedTableFactory`.  Of the table_factory was not block-based, `bbtf` would be set to `nullptr`.
 
+## The Process for Customization
+
+The following steps outline a rough process for making an Interface and its Instances fit into the `Customizable` methodology.
+
+1. The basic hierarchy is established.  The Interface class is changed to inherit from `Customizable` and implements the `Type` and `CreateFromString` methods.  The Instance classes have a `Name` method added to them.
+2. Change the `OptionTypeInfo` that creates this object to use the appropriate `OptionTypeInfo Customizable` constructor;
+3. For each of the Instance classes, create an `OptionsTypeMap` and register any options as necessary
+4. Add the appropriate tests
+ 
