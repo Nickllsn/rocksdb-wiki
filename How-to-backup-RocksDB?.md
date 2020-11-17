@@ -66,7 +66,8 @@ Restoring is also easy:
         BackupEngineReadOnly* backup_engine;
         Status s = BackupEngineReadOnly::Open(Env::Default(), BackupableDBOptions("/tmp/rocksdb_backup"), &backup_engine);
         assert(s.ok());
-        backup_engine->RestoreDBFromBackup(1, "/tmp/rocksdb", "/tmp/rocksdb");
+        s = backup_engine->RestoreDBFromBackup(1, "/tmp/rocksdb", "/tmp/rocksdb");
+        assert(s.ok());
         delete backup_engine;
     }
 ```
