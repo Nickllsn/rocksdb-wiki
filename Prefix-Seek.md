@@ -6,7 +6,7 @@ Prefix seek is a feature for mitigating these overheads for some use cases. The 
 Whether prefix seek can improve performance is workload dependent. It's more likely to be effective for very short iterator queries than longer ones. 
 
 # Defining a "prefix"
-"Prefix" is defined by options.prefix_extractor, which is a shared_pointer of a SliceTransform instance. By calling SliceTransform.Transform() against a key, we extract a Slice representing a substring of the Slice, usually the prefix part. In this wiki page, we use "prefix" to refer to the output of options.prefix_extractor.Transform() of a key. You can use fixed length prefix transformer, by calling NewFixedPrefixTransform(prefix_len), a capped length prefix transformer, by calling NewCappedPrefixTransform(prefix_len), or you can implement your own prefix transformer in the way you want and pass it to options.prefix_extractor. Prefix extractor is related to comparator. A prefix extractor needs to be used with a comparator where keys with the same prefix are close to each others in the total order defined by the comparator.
+"Prefix" is defined by options.prefix_extractor, which is a shared_pointer of a `SliceTransform` instance. By calling `SliceTransform.Transform()` against a key, we extract a `Slice` representing a substring of the `Slice`, usually the prefix part. In this wiki page, we use "prefix" to refer to the output of `options.prefix_extractor.Transform()` of a key. You can use fixed length prefix transformer, by calling `NewFixedPrefixTransform(prefix_len)`, a capped length prefix transformer, by calling `NewCappedPrefixTransform(prefix_len)`, or you can implement your own prefix transformer in the way you want and pass it to `options.prefix_extractor`. Prefix extractor is related to comparator. A prefix extractor needs to be used with a comparator where keys with the same prefix are close to each others in the total order defined by the comparator.
 
 The recommendation is to use capped prefix transform with bytewise or reverse bytewise comparators when possible. It will maximize features supported with relatively good performance.
 
@@ -87,8 +87,8 @@ iter->Seek("foo2");
 ```
 This feature has some limitations:
 * It only supports fixed and capped prefix extractor
-* The comparator needs to implement IsSameLengthImmediateSuccessor(). The built-in byte-wise and reverse byte-wise comparators have it implemented.
-* Right now only Seek() can automatically take advantage of the feature by comparing seek key with iterator upper bound. SeekForPrev() never uses prefix bloom filter.
+* The comparator needs to implement `IsSameLengthImmediateSuccessor()`. The built-in byte-wise and reverse byte-wise comparators have it implemented.
+* Right now only `Seek()` can automatically take advantage of the feature by comparing seek key with iterator upper bound. `SeekForPrev()` never uses prefix bloom filter.
 * Some extra CPU is used to determine qualification of prefix bloom filter in each SST file to query.
 
 ## Manual prefix iterating
