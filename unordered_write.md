@@ -42,7 +42,7 @@ If the user can tolerate the relaxed guarantee they can enjoy the higher through
 
 ## unordered_write: Implementation
 
-* If unordered_write is true, the writes are first redirected to `WriteImplWALOnly()` on the primary write queue where it:
+* If `unordered_write` is true, the writes are first redirected to `WriteImplWALOnly()` on the primary write queue where it:
     * groups the write threads
     * if a threshold is reached that requires memtable flush
         * wait on switch_cv_ until `pending_memtable_writes_.load() == 0`
