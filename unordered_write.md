@@ -108,4 +108,4 @@ Note: this is an upper-bound on the improvement as it improves only the bottlene
 
 *Q:* Is memtable size accurately enforced in unordered_writes?
 
-*A:* Not as much as before. From the moment that the threshold is reached until we wait for in-flight writes to finish, the memtable size could increase beyond the threshold. Unordered Writes: The Design
+*A:* Not as much as before. From the moment that the threshold is reached until we wait for in-flight writes to finish, the memtable size could increase beyond the threshold. 
