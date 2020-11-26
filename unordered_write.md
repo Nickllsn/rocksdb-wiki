@@ -1,5 +1,5 @@
 # Unordered Writes
-This document summarizes the design of `DBOptions.unordered_write` feature, and explains how WritePrepared transactions do still provide ordering in presence of `unordered_write=true`. The feature offers 40-130% higher write throughput compared to vanilla rocksdb. 
+This document summarizes the design of `DBOptions.unordered_write` feature, and explains how WritePrepared transactions still provides ordering in presence of `unordered_write=true`. The feature offers 40-130% higher write throughput compared to vanilla rocksdb. 
 
 ## Background
 
