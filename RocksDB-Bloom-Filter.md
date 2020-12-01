@@ -3,6 +3,7 @@ For any arbitrary set of keys, an algorithm may be applied to create a bit array
 
 In RocksDB, when the filter policy is set, every newly created SST file will contain a Bloom filter, which is used to determine if the file may contain the key we're looking for. The filter is essentially a bit array. Multiple hash functions are applied to the given key, each specifying a bit in the array that will be set to 1. At read time also the same hash functions are applied on the search key, the bits are checked, i.e., probe, and the key definitely does not exist if at least one of the probes return 0.
 
+### Configuration basics
 The example of setting up a bloom filter:
 
 ```
@@ -11,6 +12,16 @@ The example of setting up a bloom filter:
   my_cf_options.table_factory.reset(
       rocksdb::NewBlockBasedTableFactory(table_options));
 ```
+
+This generates filters using about 10 bits of space per key, which works well for many workloads, though the bits per key is continuously configurable from 1 to 20 or more. The benefit of a higher setting is reducing I/O, CPU, and block cache churn associated with DB::Get, or Seek with [prefix Bloom](https://github.com/facebook/rocksdb/wiki/Prefix-Seek#configure-prefix-bloom-filter). The benefit of a lower setting is reducing Bloom filter space, almost all of which will live in memory as well as on disk. An important thing to keep in mind when configuring Bloom filter space is diminishing returns (or non-linearity; more details in below sections):
+
+* 1.5 bits per key (50% false positive rate) is 50% as effective as 100 bits per key
+* 2.9 bits per key (25% false positive rate) is 75% as effective as 100 bits per key
+* 4.9 bits per key (10% false positive rate) is 90% as effective as 100 bits per key
+* 9.9 bits per key (1% false positive rate) is 99% as effective as 100 bits per key
+* 15.5 bits per key (0.1% false positive rate) is 99.9% as effective as 100 bits per key
+
+There is a small CPU overhead associated with using Bloom filters at all, largely independent of bits-per-key setting, but for most workloads, the savings far exceed the cost. If the question is whether to enable Bloom filters or not and memory pressure is a concern, it's better to compare NewBloomFilterPolicy(3) to no filter policy, than to compare NewBloomFilterPolicy(10) to no filter policy. (We should not assume outright that it's worth tripling Bloom space for 1/3rd more benefit.)
 
 ### Life Cycle
 When configured in RocksDB, each SST file is created with a Bloom filter, embedded in the SST file itself. Bloom filters are generally constructed for files in all levels in the same way, except that the last level can be skipped by setting `optimize_filters_for_hits`, and overriding `FilterPolicy::GetBuilderWithContext` [offers customizability](https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter#customize-your-own-filterpolicy).
