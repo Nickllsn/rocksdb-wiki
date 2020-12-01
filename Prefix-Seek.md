@@ -3,6 +3,8 @@ Normally, when an iterator seek is executed, RocksDB needs to place the position
 
 Prefix seek is a feature for mitigating these overheads for some use cases. The basic idea is that, if users know the iterating will be within one key prefix, the common prefix can be used to reduce costs. The most commonly used prefix iterating technique is prefix bloom filter. If many sorted runs don't contain any entry for this prefix, it can be filtered out by a bloom filter, and some I/Os and CPU for the sorted run can be ignored.
 
+A motivating use case for prefix seek is representing multi-maps, such as [secondary indexes in MyRocks](https://github.com/facebook/mysql-5.6/wiki/MyRocks-record-format#secondary-index-c), where the RocksDB prefix is the key for the multimap and a RocksDB iterator finds all the entries associated with that prefix (multimap key).
+
 Whether prefix seek can improve performance is workload dependent. It's more likely to be effective for very short iterator queries than longer ones. 
 
 # Defining a "prefix"
