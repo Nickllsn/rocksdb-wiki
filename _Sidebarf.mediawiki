@@ -81,6 +81,7 @@
 ** [[Third-party-language-bindings | Third-party language bindings]]
 ** [[RocksDB-Trace,-Replay,-Analyzer,-and-Workload-Generation | RocksDB Trace, Replay, Analyzer, and Workload Generation]]
 ** [[Block-cache-analysis-and-simulation-tools | Block cache analysis and simulation tools]]
+** [[IO-Tracer-and-Parser | IO Tracer and Parser]]
 * '''Implementation Details'''
 ** [[Delete Stale Files]]
 ** [[Partitioned-Index-Filters | Partitioned Index/Filters]]
