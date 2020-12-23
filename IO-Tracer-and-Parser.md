@@ -4,9 +4,9 @@ On Posix systems we can use existing tracing mechanism(strace etc.). But on stor
 
 ### Table of Contents
 * **[Quick Start](#quick-start)**<br>
-* **[IO Trace Format](#trace-format)**<br>
+* **[IO Trace Format](#io-trace-format)**<br>
+* **[Usage](#usage)**<br>
 * **[IO Tracer Parser](#io-tracer-parser)**<br>
-
 
 # IO Trace Format
 IO trace record contains following information:
