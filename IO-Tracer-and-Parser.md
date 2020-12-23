@@ -1,12 +1,14 @@
 [In Progress]
 
-On Posix systems we can use existing tracing mechanism(strace etc.). But on storage systems where we cannot use existing tracing tools, we added a mechanism to trace IO operations to understand IO behavior of RocksDB while accessing data on the storage.
+On Posix systems we can use existing tracing mechanism(strace, blktrace etc.) to understand the system calls, IO requests. But on storage systems where we cannot use existing tracing tools, we added a mechanism to trace IO operations to understand IO behavior of RocksDB while accessing data on the storage.
 
 ### Table of Contents
-* **[Quick Start](#quick-start)**<br>
 * **[IO Trace Format](#io-trace-format)**<br>
 * **[Usage](#usage)**<br>
+* **[Implementation](#implementation)**<br>
 * **[IO Tracer Parser](#io-tracer-parser)**<br>
+* **[Planned Work](#planned-work)**<br>
+
 
 # IO Trace Format
 IO trace record contains following information:
@@ -46,10 +48,25 @@ DB::Open(options, dbname);
 db->StartIOTrace(env, trace_opt, std::move(trace_writer));
 
 /*Your call of RocksDB APIs */
+DB::Put();
 
 /*End IO tracing*/
 db->EndIOTrace();
 ```
+If you call DB::Put then io_tracer will record all the FileSystem APIs called during DB::Put.
+
+# Implementation
+* Added tracing wrappers like ```FileSystemTracingWrapper``` extends ```FileSystemWrapper```, ```FSRandomRWFileTracingWrapper``` extends ```FSRandomRWFileWrapper```
+, etc that calls the underlying FileSystem APIs and log the tracing.
+* In FileSystemTracingWrapper APIs (for eg ```FileSystemTracingWrapper::Close()```):
+  * Call underlying ```FileSystem::Close()```,
+  * Create IOTraceRecord,
+  * Call ```IOTracer::WriteIOOp``` to dump the trace in trace file.
+* Added new classes ```FileSystemPtr```, etc. that overloads -> operator. It returns the appropriate f/s pointer based on
+tracing is enabled/disabled to avoid tracing overhead.
+*  Details can be found in:
+   * https://github.com/facebook/rocksdb/blob/master/env/file_system_tracer.h
+   * https://github.com/facebook/rocksdb/blob/master/trace_replay/io_tracer.h
 
 # IO Tracer Parser
 The trace file generated from IO tracing is in binary format. So parser can be used to read that binary trace file
@@ -57,3 +74,8 @@ The trace file generated from IO tracing is in binary format. So parser can be u
 ./io_tracer_parser -io_trace_file trace_file
 ```
 Implementation details can be found in https://github.com/facebook/rocksdb/tree/master/tools/io_tracer_parser_tool.h
+
+# Planned Work
+* Include File name with each operation in trace format
+* Trace DB::Open
+* Include more information in trace format
