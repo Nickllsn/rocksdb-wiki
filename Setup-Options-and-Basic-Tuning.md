@@ -68,7 +68,7 @@ To learn more about compression, See [[Compression]].
 ## Bloom Filters
 You should only enable this if it suits your Query patterns; If you have many point lookup operations (i.e. `Get()`), then a Bloom Filter can help speed up those operations, conversely if most of your operations are range scans (e.g. `Iterator()`) then the Bloom Filter will not help.
 
-The Bloom Filter uses a number of bits for each key, a good value is `10`, which yields a filter with ~1% false positive rate.
+The Bloom Filter uses a number of bits for each key, a good value is `10`, which yields a filter with ~1% false positive rate. The [Bloom Filter Wiki page](https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter) lists expected false positive rates for lower number of bits per key.
 
 If `Get()` is a common operation for your queries, you can configure the Bloom Filter, for example with 10 bits per key:
 
