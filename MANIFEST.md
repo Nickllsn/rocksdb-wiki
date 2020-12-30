@@ -2,17 +2,17 @@
 
 RocksDB is file system and storage medium agnostic. File system operations are not atomic, and are susceptible to inconsistencies in the event of system failure. Even with journaling turned on, file systems do not guarantee consistency on unclean restart. POSIX file system does not support atomic batching of operations either. Hence, it is not possible to rely on metadata embedded in RocksDB datastore files to reconstruct the last consistent state of the RocksDB on restart. 
 
-RocksDB has a built-in mechanism to overcome these limitations of POSIX file system by keeping a transactional log of RocksDB state changes called the MANIFEST. MANIFEST is used to restore RocksDB to the latest known consistent state on a restart.    
+RocksDB has a built-in mechanism to overcome these limitations of POSIX file system by keeping a transactional log of RocksDB state changes using Version Edit Records in the Manifest log files. MANIFEST is used to restore RocksDB to the latest known consistent state on a restart.    
 
 ## Terminology
 
-* _MANIFEST_ refers to the system that keeps track of RocksDB state changes in a transactional log
-* _Manifest log_ refers to an individual log file that contains RocksDB state snapshot/edits
-* _CURRENT_ refers to the latest manifest log 
+* _**MANIFEST**_ refers to the system that keeps track of RocksDB state changes in a transactional log
+* _**Manifest log**_ refers to an individual log file that contains RocksDB state snapshot/edits
+* _**CURRENT**_ refers to the latest manifest log 
 
 ## How does it work ?
 
-MANIFEST is a transactional log of the RocksDB state changes. MANIFEST consists of - manifest log files and latest manifest file pointer. Manifest logs are rolling log files named MANIFEST-(seq number). The sequence number is always increasing. CURRENT is a special file that identifies the latest manifest log file.
+MANIFEST is a transactional log of the RocksDB state changes. MANIFEST consists of - manifest log files and pointer to the latest manifest file (CURRENT). Manifest logs are rolling log files named MANIFEST-(seq number). The sequence number is always increasing. CURRENT is a special file that points to the latest manifest log file.
 
 On system (re)start, the latest manifest log contains the consistent state of RocksDB. Any subsequent change to RocksDB state is logged to the manifest log file. When a manifest log file exceeds a certain size, a new manifest log file is created with the snapshot of the RocksDB state. The latest manifest file pointer is updated and the file system is synced. Upon successful update to CURRENT file, the redundant manifest logs are purged. 
 
@@ -24,7 +24,7 @@ MANIFEST-<seq no> = Contains snapshot of RocksDB state and subsequent modificati
 
 ## Version Edit
 
-A certain state of RocksDB at any given time is referred to as a version (aka snapshot). Any modification to the version is considered a version edit. A version (or RocksDB state snapshot) is constructed by joining a sequence of version-edits. Essentially, a manifest log file is a sequence of version edits.
+A certain state of RocksDB at any given time is referred to as a **Version** (aka snapshot). Any modification to the Version is considered a **Version Edit**. A Version (or RocksDB state snapshot) is constructed by joining a sequence of version-edits. Essentially, a manifest log file is a sequence of version-edits.
 
 ```
 version-edit      = Any RocksDB state change
@@ -35,7 +35,7 @@ manifest-log-file = { version, version-edit* }
 
 ## Version Edit Layout
 
-Manifest log is a sequence of version edit records. The version edit record type is identified by the edit identification number. 
+Manifest log is a sequence of Version Edit records. The Version Edit record type is identified by the **edit identification number**. 
 
 We use the following datatypes for encoding/decoding.
 
@@ -58,7 +58,7 @@ String - Length prefixed string data
 
 ### Version Edit Record Format
 
-Version edit records have the following format. The decoder identifies the record type using the record identification number.
+Version Edit records have the following format. The decoder identifies the record type using the **record identification number**.
 ```
 +-------------+------ ......... ----------+
 | Record ID   | Variable size record data |
@@ -217,14 +217,14 @@ Drop all column family
 
 Record as part of an atomic group (since RocksDB 5.16):
 
-There are cases in which 'all-or-nothing', multi-column-family version change is desirable. For example, [atomic flush](https://github.com/facebook/rocksdb/wiki/Atomic-flush) ensures either all or none of the column families get flushed successfully, [multiple column families external SST ingestion](https://github.com/facebook/rocksdb/wiki/Creating-and-Ingesting-SST-files) guarantees that either all or none of the column families ingest SSTs successfully. Since writing multiple version edits is not atomic, we need to take extra measure to achieve atomicity (not necessarily ***instantaneity*** from the user's perspective). Therefore we introduce a new record field `kInAtomicGroup` to indicate that this record is part of a group of version edits that follow the 'all-or-none' property. The format is as follows.
+There are cases in which 'all-or-nothing', multi-column-family version change is desirable. For example, [atomic flush](https://github.com/facebook/rocksdb/wiki/Atomic-flush) ensures either all or none of the column families get flushed successfully, [multiple column families external SST ingestion](https://github.com/facebook/rocksdb/wiki/Creating-and-Ingesting-SST-files) guarantees that either all or none of the column families ingest SSTs successfully. Since writing multiple version edits is not atomic, we need to take extra measure to achieve atomicity (not necessarily ***instantaneity*** from the user's perspective). Therefore we introduce a new record field `kInAtomicGroup` to indicate that this record is part of a group of Version Edits that follow the 'all-or-none' property. The format is as follows.
 ```
 +-----------------+--------------------------------------------+
-| kInAtomicGroup  | #remaining version edits in the same group |
+| kInAtomicGroup  | #remaining Version Edits in the same group |
 +-----------------+--------------------------------------------+
 |<--- Var32 ----->|<----------------- Var32 ------------------>|
 ```
-During recovery, RocksDB buffers version edits of an atomic group without applying them until the last version edit of the atomic group is decoded successfully from the MANIFEST file. Then RocksDB applies all the version edits in this atomic group. RocksDB never applies partial atomic groups.
+During recovery, RocksDB buffers Version Edits of an atomic group without applying them until the last Version Edit of the atomic group is decoded successfully from the MANIFEST file. Then RocksDB applies all the Version Edits in this atomic group. RocksDB never applies partial atomic groups.
 
 ### Version Edit ignorable record types
 We reserved a special bit in record type. If the bit is set, it can be safely ignored. And the safely ignorable record has a standard general format:
@@ -234,11 +234,11 @@ We reserved a special bit in record type. If the bit is set, it can be safely ig
 +--------------------------+----------------+
 <- Var32->|<--  var32   -->|<---   n       >|
 ```
-This is introduced in 6.0 and no customized ignoreable record created yet.
+This is introduced in 6.0 and no customized ignorable record created yet.
 
-The following types of version edits fall into the ignorable category.
+The following types of Version Edits fall into the ignorable category.
 
-DB ID edit record: introduced since RocksDB 6.5. If options.write_dbid_to_manifest is true, then RocksDB writes the DB ID edit record to the MANIFEST file, besides storing in the IDENTITY file.
+DB ID edit record: introduced since RocksDB 6.5. If `options.write_dbid_to_manifest` is true, then RocksDB writes the DB ID edit record to the MANIFEST file, besides storing in the IDENTITY file.
 ```
 +-----------+------------+
 |   kDbId   |    db id   |
