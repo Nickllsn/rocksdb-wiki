@@ -125,17 +125,20 @@ A: If each key space is reasonably large, it's a good idea to put them in differ
 
 **Q: Is the performance of iterator `Next()` the same as `Prev()`?**
 
-A: The performance of reversed iterating is usually much worse than forward iterating. There are various reasons for that: 1. delta encoding in data blocks is more friendly to `Next()`; 2. the skip list used in the memtable is single-direction, so `Prev()` is another binary search; 3. the internal key order is optimized for `Next()`.
+A: The performance of reversed iteration is usually much worse than forward iteration. There are various reasons for that:
+1. delta encoding in data blocks is more friendly to `Next()`
+2. the skip list used in the memtable is single-direction, so `Prev()` is another binary search
+3. the internal key order is optimized for `Next()`.
 
-**Q: If I want to retrieve 10 keys from rocksdb, is it better to batch them and use MultiGet() versus issuing 10 individual Get() calls?**
+**Q: If I want to retrieve 10 keys from RocksDB, is it better to batch them and use `MultiGet()` versus issuing 10 individual `Get()` calls?**
 
-A: The performance is similar. MultiGet() reads from the same consistent view, but it is not faster.
+A: The performance is similar. `MultiGet()` reads from the same consistent view, but it is not faster.
 
 **Q: If I have multiple column families and call the DB functions without a column family handle, what the result will be?**
 
 A: It will operate only the default column family.
 
-**Q: Can I reuse ReadOptions, WriteOptions, etc, across multiple threads?**
+**Q: Can I reuse `ReadOptions`, `WriteOptions`, etc, across multiple threads?**
 
 A: As long as they are const, you are free to reuse them.
 
@@ -146,7 +149,7 @@ A: No, you can't cancel one specific compaction.
 
 **Q: Can I close the DB when a manual compaction is in progress?**
 
-A: No, it's not safe to do that. However, you call CancelAllBackgroundWork(db, true) in another thread to abort the running compactions, so that you can close the DB sooner. Since 6.5, you can also speed it up using DB::DisableManualCompaction().
+A: No, it's not safe to do that. However, you call `CancelAllBackgroundWork(db, true)` in another thread to abort the running compactions, so that you can close the DB sooner. Since 6.5, you can also speed it up using `DB::DisableManualCompaction()`.
 
 **Q: Is it safe to directly copy an open RocksDB instance?**
 
@@ -155,7 +158,7 @@ A: No, unless the RocksDB instance is opened in read-only mode.
 
 **Q: Does RocksDB support replication?**
 
-A: No, RocksDB does not directly support replication.  However, it offers some APIs that can be used as building blocks to support replication.  For instance, GetUpdatesSince() allows developers to iterate though all updates since a specific point in time. 
+A: No, RocksDB does not directly support replication.  However, it offers some APIs that can be used as building blocks to support replication.  For instance, `GetUpdatesSince()` allows developers to iterate though all updates since a specific point in time. 
 https://github.com/facebook/rocksdb/blob/4.4.fb/include/rocksdb/db.h#L676-L687
 
 **Q: Does RocksDB support group commit?**
@@ -176,7 +179,7 @@ A: No, they can be freed, unless you set `ReadOptions.pin_data = true` and your 
 
 **Q: Can I programmatically read data from an SST file?**
 
-A: We don't support it right now. But you can dump the data using sst_dump. Since version 6.5, you'll be able to do it using SstFileReader.
+A: We don't support it right now. But you can dump the data using `sst_dump`. Since version 6.5, you'll be able to do it using SstFileReader.
 
 **Q: RocksDB repair: when can I use it? Best-practices?**
 
@@ -189,7 +192,7 @@ A: 8MB. That's too low for most use cases, so it's likely that you need to set y
 
 **Q: Are bloom filter blocks of SST files always loaded to memory, or can they be loaded from disk?**
 
-A: The behavior is configurable.  When BlockBaseTableOptions::cache_index_and_filter_blocks is set to true, then bloom filters and index block will be loaded into a LRU cache only when related Get() requests are issued.  In the other case where cache_index_and_filter_blocks is set to false, then RocksDB will try to keep the index block and bloom filter in memory up to DBOptions::max_open_files number of SST files.
+A: The behavior is configurable.  When `BlockBaseTableOptions::cache_index_and_filter_blocks` is set to true, then bloom filters and index block will be loaded into a LRU cache only when related `Get()` requests are issued.  In the other case where `cache_index_and_filter_blocks` is set to false, then RocksDB will try to keep the index block and bloom filter in memory up to `DBOptions::max_open_files` number of SST files.
 
 **Q: Is it safe to configure different prefix extractor for different column family?**
 
@@ -199,36 +202,36 @@ A: Yes.
 
 A: No.  Once you've specified a prefix extractor, you cannot change it.  However, you can disable it by specifying a null value.
 
-**Q: How to configure rocksdb to use multiple disks?**
+**Q: How to configure RocksDB to use multiple disks?**
 
-A:  You can create a single filesystem (ext3, xfs, etc) on multiple disks. Then you can run rocksdb on that single file system.
+A:  You can create a single filesystem (ext3, xfs, etc.) on multiple disks. Then, you can run RocksDB on that single file system.
 Some tips when using disks:
 
-* if using RAID then don't use a too small RAID stripe size (64kb is too small, 1MB would be excellent). 
-* consider enabling compaction readahead by specifying ColumnFamilyOptions::compaction_readahead_size to at least 2MB.
-* if workload is write-heavy then have enough compaction threads to keep the disks busy
-* consider enabling async write behind for compaction
+* If RAID is used, use larger RAID stripe size (64kb is too small, 1MB would be excellent). 
+* Consider enabling compaction read-ahead by specifying `ColumnFamilyOptions::compaction_readahead_size` to at least 2MB.
+* If workload is write-heavy, have enough compaction threads to keep the disks busy
+* Consider enabling async write behind for compaction
 
 **Q: Can I open RocksDB with a different compression type and still read old data?**
 
-A:  Yes, since rocksdb stored the compression information in each SST file and performs decompression accordingly,  you can change the compression and the db will still be able to read existing files.  In addition, you can also specify a different compression for the last level by specifying ColumnFamilyOptions::bottommost_compression.
+A:  Yes, since RocksDB stored the compression information in each SST file and performs decompression accordingly, you can change the compression and the db will still be able to read existing files. In addition, you can also specify a different compression for the last level by specifying `ColumnFamilyOptions::bottommost_compression`.
 
 **Q: Can I put log files and sst files in different directories? How about information logs?**
 
-A: Yes.  WAL files can be placed in a separate directory by specifying DBOptions::wal_dir, information logs can as well be written in a separate directory by using DBOptions::db_log_dir.
+A: Yes.  WAL files can be placed in a separate directory by specifying `DBOptions::wal_dir`, information logs can as well be written in a separate directory by using `DBOptions::db_log_dir`.
 
-**Q: If I use non-default comparators or merge operators, can I still use ldb tool?**
+**Q: If I use non-default comparators or merge operators, can I still use `ldb` tool?**
 
-A: You cannot use the regular ldb tool in this case.  However, you can build your custom ldb tool by passing your own options using this function rocksdb::LDBTool::Run(argc, argv, options) and compile it.
+A: You cannot use the regular `ldb` tool in this case.  However, you can build your custom `ldb` tool by passing your own options using this function `rocksdb::LDBTool::Run(argc, argv, options)` and compile it.
 
 **Q: What will happen if I open RocksDB with a different compaction style?**
 
-A: When opening a rocksdb database with a different compaction style or compaction settings, one of the following scenarios will happen:
+A: When opening a RocksDB database with a different compaction style or compaction settings, one of the following scenarios will happen:
 
 1. The database will refuse to open if the new configuration is incompatible with the current LSM layout.
-2. If the new configuration is compatible with the current LSM layout, then rocksdb will continue and open the database.  However, in order to make the new options take full effect, it might require a full compaction.
+2. If the new configuration is compatible with the current LSM layout, then RocksDB will continue and open the database.  However, in order to make the new options take full effect, it might require a full compaction.
 
-Consider to use the migration helper function OptionChangeMigration(), which will compact the files to satisfy the new compaction style if needed.
+Consider to use the migration helper function `OptionChangeMigration()`, which will compact the files to satisfy the new compaction style if needed.
 
 **Q: Does RocksDB have columns? If it doesn't have column, why there are column families?**
 
@@ -236,15 +239,15 @@ A: No, RocksDB doesn't have columns. See https://github.com/facebook/rocksdb/wik
 
 **Q: How to estimate space can be reclaimed If I issue a full manual compaction?**
 
-A: There is no easy way to predict it accurately, especially when there is a compaction filter. If the database size is steady, DB property "rocksdb.estimate-live-data-size" is the best estimation.
+A: There is no easy way to predict it accurately, especially when there is a compaction filter. If the database size is steady, DB property `rocksdb.estimate-live-data-size` is the best estimation.
 
 **Q: What's the difference between a snapshot, a checkpoint and a backup?**
 
 A: Snapshot is a logical concept. Users can query data using program interface, but underlying compactions still rewrite existing files.
 
-A checkpoint will create a physical mirror of all the database files using the same Env. This operation is very cheap if the file system hard-link can be used to create mirrored files.
+A checkpoint will create a physical mirror of all the database files using the same `Env`. This operation is very cheap if the file system hard-link can be used to create mirrored files.
 
-A backup can move the physical database files to another Env (like HDFS). The backup engine also supports incremental copy between different backups.
+A backup can move the physical database files to another `Env` (like HDFS). The backup engine also supports incremental copy between different backups.
 
 **Q: Which compression type should I use?**
 
@@ -254,11 +257,11 @@ A: Start with LZ4 (Snappy if LZ4 is not available) for all levels for good perfo
 
 A: Even if there is no need to clear out-of-date data, compaction is needed to ensure read performance.
 
-**Q: After a write following option.disableWAL=true, I write another record with options.sync=true, will it persist the previous write too?**
+**Q: After a write following `option.disableWAL=true`, I write another record with `options.sync=true`, will it persist the previous write too?**
 
-A: No. After the program crashes, writes with option.disableWAL=true will be lost, if they are not flushed to SST files.
+A: No. After the program crashes, writes with `option.disableWAL=true` will be lost, if they are not flushed to SST files.
 
-**Q: What is options.target_file_size_multiplier useful for?**
+**Q: What is `options.target_file_size_multiplier` useful for?**
 
 A: It's a rarely used feature. For example, you can use it to reduce the number of the SST files.
 
@@ -268,13 +271,13 @@ A: Try to use the rate limiter: https://github.com/facebook/rocksdb/blob/v4.9/in
 
 **Q: Can I change the compaction filter without reopening the DB?**
 
-A: It's not supported. However, you can achieve it by implementing your CompactionFilterFactory which returns different compaction filters.
+A: It's not supported. However, you can achieve it by implementing your `CompactionFilterFactory` which returns different compaction filters.
 
 **Q: How many column families can  a single db support?**
 
 A: Users should be able to run at least thousands of column families without seeing any error. However, too many column families don't usually perform well. We don't recommend users to use more than a few hundreds of column families.
 
-**Q: Can I reuse DBOptions or ColumnFamilyOptions to open multiple DBs or column families?**
+**Q: Can I reuse `DBOptions` or `ColumnFamilyOptions` to open multiple DBs or column families?**
 
 A: Yes. Internally, RocksDB always makes a copy to those options, so you can freely change them and reuse these objects.
 
@@ -283,7 +286,7 @@ A: Yes. Internally, RocksDB always makes a copy to those options, so you can fre
 ## Portability
 **Q: Can I run RocksDB and store the data on HDFS?**
 
-A: Yes, by using the Env returned by NewHdfsEnv(), RocksDB will store data on HDFS.  However, the file lock is currently not supported in HDFS Env.
+A: Yes, by using the Env returned by `NewHdfsEnv()`, RocksDB will store data on HDFS.  However, the file lock is currently not supported in HDFS Env.
 
 **Q: Does RocksJava support all the features?**
 
@@ -296,9 +299,9 @@ A: We are working toward making RocksJava feature compatible.  However, you're m
 
 A: Yes, via the [BackupEngine](https://github.com/facebook/rocksdb/wiki/How-to-backup-RocksDB%3F) or [[Checkpoints]].
 
-**Q: Does BackupableDB create a point-in-time snapshot of the database?**
+**Q: Does `BackupableDB` create a point-in-time snapshot of the database?**
 
-A: Yes when BackupOptions::backup_log_files = true or flush_before_backup is set to true when calling CreateNewBackup().
+A: Yes when `BackupOptions::backup_log_files = true` or `flush_before_backup = true` when calling `CreateNewBackup()`.
 
 **Q: Does the backup process affect accesses to the database in the mean while?**
 
@@ -306,37 +309,37 @@ A: No, you can keep reading and writing to the database at the same time.
 
 **Q: How can I configure RocksDB to backup to HDFS?**
 
-A: Use BackupableDB and set backup_env to the return value of NewHdfsEnv().
+A: Use `BackupableDB` and set backup_env to the return value of `NewHdfsEnv()`.
 
 ## Failure Handling
 
 **Q: Does RocksDB throw exceptions?**
 
-A: No,  RocksDB returns rocksdb::Status to indicate any error. However, RocksDB does not catch exceptions thrown by STL or other dependencies.  For instance, so it's possible that you will see std::bad_malloc when memory allocation fails, or similar exceptions in other situations.  
+A: No,  RocksDB returns `rocksdb::Status` to indicate any error. However, RocksDB does not catch exceptions thrown by STL or other dependencies.  For instance, so it's possible that you will see `std::bad_malloc` when memory allocation fails, or similar exceptions in other situations.  
 
 **Q: How RocksDB handles read or write I/O errors?**
 
-A:  If the I/O errors happen in the foreground operations such as Get() and Write(), then RocksDB will return rocksdb::IOError status.  If the error happens in background threads and options.paranoid_checks=true, we will switch to the read-only mode. All the writes will be rejected with the status code representing the background error.
+A:  If the I/O errors happen in the foreground operations such as `Get()` and `Write()`, then RocksDB will return `rocksdb::IOError` status.  If the error happens in background threads and `options.paranoid_checks=true`, we will switch to the read-only mode. All the writes will be rejected with the status code representing the background error.
 
 **Q: How to distinguish type of exceptions thrown by RocksJava?**
 
-A: Yes, RocksJava throws RocksDBException for every RocksDB related exceptions.
+A: Yes, RocksJava throws `RocksDBException` for every RocksDB related exceptions.
 
 
 ## Failure Recovery
 
 **Q: If my process crashes, can it corrupt the database?**
 
-A: No, but data in the un-flushed mem-tables might be lost if [[Write Ahead Log]] (WAL) is disabled.
+A: No, but data in the un-flushed memtables might be lost if [[Write Ahead Log]] (WAL) is disabled.
 
 
 **Q: If my machine crashes and rebooted, will RocksDB preserve the data?**
 
-A: Data is synced when you issue a sync write (write with WriteOptions.sync=true), call DB::SyncWAL(), or when memtables are flushed.
+A: Data is synced when you issue a sync write (write with `WriteOptions.sync=true`), call `DB::SyncWAL()`, or when memtables are flushed.
 
 **Q: How to know the number of keys stored in a RocksDB database?**
 
-A: Use GetIntProperty(cf_handle, “rocksdb.estimate-num-keys") to obtain an estimated number of keys stored in a column family, or use GetAggregatedIntProperty(“rocksdb.estimate-num-keys", &num_keys) to obtain an estimated number of keys stored in the whole RocksDB database.
+A: Use `GetIntProperty(cf_handle, "rocksdb.estimate-num-keys")` to obtain an estimated number of keys stored in a column family, or use `GetAggregatedIntProperty(“rocksdb.estimate-num-keys", &num_keys)` to obtain an estimated number of keys stored in the whole RocksDB database.
 
 
 **Q: Why GetIntProperty can only return an estimated number of keys in a RocksDB database?**
@@ -356,13 +359,13 @@ These resources will be released when the iterator is deleted.
 
 **Q: How to estimate total size of index and filter blocks in a DB?**
 
-A: For an offline DB, "sst_dump --show_properties --command=none" will show you the index and filter size for a specific sst file. You can sum them up for all DB. For a running DB, you can fetch from DB property "kAggregatedTableProperties". Or calling DB::GetPropertiesOfAllTables() and sum up the index and filter block size of individual files.
+A: For an offline DB, `"sst_dump --show_properties --command=none"` will show you the index and filter size for a specific sst file. You can sum them up for all DB. For a running DB, you can fetch from DB property `kAggregatedTableProperties`. Or calling `DB::GetPropertiesOfAllTables()` and sum up the index and filter block size of individual files.
 
-**Q: Can rocksdb tell us the total number of keys in the database? Or the total number of keys within a range?**
+**Q: Can RocksDB tell us the total number of keys in the database? Or the total number of keys within a range?**
 
-A: RocksDB can estimate number of keys through DB property “rocksdb.estimate-num-keys”. Note this estimation can be far off when there are merge operators, existing keys overwritten, or deleting non-existing keys.
+A: RocksDB can estimate number of keys through DB property `“rocksdb.estimate-num-keys”`. Note this estimation can be far off when there are merge operators, existing keys overwritten, or deleting non-existing keys.
 
-The best way to estimate total number of keys within a range is to first estimate size of a range by calling DB::GetApproximateSizes(), and then estimate number of keys from that.
+The best way to estimate total number of keys within a range is to first estimate size of a range by calling `DB::GetApproximateSizes()`, and then estimate number of keys from that.
 
 ## Others
 
