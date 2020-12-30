@@ -1,8 +1,11 @@
 The purpose of this guide is to provide you with enough information so you can tune RocksDB for your workload and your system configuration. 
 
-RocksDB is very flexible, which is both good and bad. You can tune it for variety of workloads and storage technologies. Inside of Facebook we use the same code base for in-memory workload, flash devices and spinning disks. However, flexibility is not always user-friendly. We introduced a huge number of tuning options that may be confusing. We hope this guide will help you squeeze the last drop of performance out of your system and fully utilize your resources.
+## Basic Tuning Suggestions
+RocksDB is flexible and highly configurable. On the other hand, LSM-tree is naturally adaptive and RocksDB improved its self-adaptivity through the years. If you have a normal application on SSD, we don't recommend you to fine tune RocksDB at all. We recommend users to [[Setup Options and Basic Tuning]] and no need to tune it unless you see an obvious performance problem. One one hand, the typical configuration suggested on the page, or even out-of-the-box configuration usually works reasonable for normal workloads. On the other hand, fine tuned RocksDB instances are offer prone to bigger performance regression when workload or hardware is changed. Users would usually need to continuously tune RocksDB to keep the performance level.
 
-We assume you have basic knowledge of how a Log-structured merge-tree (LSM) works. There are already plenty of great resources on LSM, no need to write one more.
+When you need to fine tune RocksDB, we recommend you to to understand basic RocksDB design (there are bunch of [[Talks]] and some [[Publication]] for that), especially how RocksDB's LSM-tree is implemented and [[Compaction]] before starting to do it.
+
+While understanding toolbox of changing RocksDB behavior is important, it might be more important to figure out performance bottleneck by looking at RocksDB's stats. Start with understanding how current system works, and look for options that can address the bottleneck.
 
 ## Amplification factors
 Tuning RocksDB is often a trade off between three amplification factors: write amplification, read amplification and space amplification. 
