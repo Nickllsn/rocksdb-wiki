@@ -45,6 +45,9 @@ Planned:
 
 ## Improving Testing
 
+### Fuzz Testing
+https://github.com/facebook/rocksdb/tree/master/fuzz
+
 ## Adaptive Compaction
 
 ## Improving RocksDB Backups
