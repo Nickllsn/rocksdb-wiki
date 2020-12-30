@@ -105,7 +105,7 @@ A: The main differences will be backup, atomic writes and performance of writes.
 
 **Q: Is RocksDB really “lockless” in reads?**
 
-A: Reads might hold mutex in the following situations:
+Reads might hold mutex in the following situations:
 * access the sharded block cache 
 * access table cache if options.max_open_files != -1
 * if a read happens just after flush or compaction finishes, it may briefly hold the global mutex to fetch the latest metadata of the LSM tree.
