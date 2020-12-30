@@ -135,7 +135,7 @@ If you have called `SetSnapshot()`, you can read using the same snapshot that wa
 
 ### Tuning / Memory Usage
 
-Internally, Transactions need to keep track of which keys have been written recently.  The existing in-memory write buffers are re-used for this purpose.  Transactions will still obey the existing **`max_write_buffer_number`** option when deciding how many write buffers to keep in memory.  In addition, using transactions will not affect flushes or compactions.
+Internally, Transactions need to keep track of which keys have been written recently.  The existing in-memory write buffers are re-used for this purpose.  Transactions will still obey the existing `max_write_buffer_number` option when deciding how many write buffers to keep in memory.  In addition, using transactions will not affect flushes or compactions.
 
 It is possible that switching to using a `[Optimistic]TransactionDB` will use more memory than was used previously.  If you have set a very large value for `max_write_buffer_number`, a typical RocksDB instance will could never come close to this maximum memory limit.  However, an `[Optimistic]TransactionDB` will try to use as many write buffers as allowed.  But, this can be tuned by either reducing `max_write_buffer_number` or by setting `max_write_buffer_size_to_maintain`. See [[memtable|memtable]] for more details about `max_write_buffer_size_to_maintain`.
 
