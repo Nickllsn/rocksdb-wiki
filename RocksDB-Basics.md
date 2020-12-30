@@ -25,7 +25,7 @@ The three basic constructs of RocksDB are **memtable**, **sstfile** and **logfil
 
 The default format of sstfile is described in more details [here](https://github.com/facebook/rocksdb/wiki/Rocksdb-BlockBasedTable-Format).
 
-![](https://user-images.githubusercontent.com/62277872/103378664-eb1d1180-4a97-11eb-82cc-010fe0fc9e40.png)
+![](https://user-images.githubusercontent.com/62277872/103378871-a80f6e00-4a98-11eb-8a9c-06fb736b1da1.png)
 
 ## 4. Features
 
