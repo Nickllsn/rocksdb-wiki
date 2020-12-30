@@ -106,10 +106,10 @@ A: The main differences will be backup, atomic writes and performance of writes.
 **Q: Is RocksDB really “lockless” in reads?**
 
 A: Reads might hold mutex in the following situations:
-* access the sharded block cache 
-* access table cache if `options.max_open_files != -1`
-* if a read happens just after flush or compaction finishes, it may briefly hold the global mutex to fetch the latest metadata of the LSM tree.
-* the memory allocators RocksDB relies on (e.g. jemalloc), may sometimes hold locks. These locks are only held rarely, or in fine granularity.
+1. access the sharded block cache 
+2. access table cache if `options.max_open_files != -1`
+3. if a read happens just after flush or compaction finishes, it may briefly hold the global mutex to fetch the latest metadata of the LSM tree.
+4. the memory allocators RocksDB relies on (e.g. jemalloc), may sometimes hold locks. These locks are only held rarely, or in fine granularity.
 
 **Q: If I update multiple keys, should I issue multiple `Put()`, or put them in one write batch and issue `Write()`?**
 
