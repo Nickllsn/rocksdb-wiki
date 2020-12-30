@@ -75,6 +75,11 @@ If `Get()` is a common operation for your queries, you can configure the Bloom F
 ```c++
 table_options.filter_policy.reset(NewBloomFilterPolicy(10, false));
 ```
+We also recommend 
+```c++
+table_options.optimize_filters_for_memory = true;
+```
+for some memory saving.
 
 To learn more about Bloom Filters, see: [Bloom Filter](https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter).
 
