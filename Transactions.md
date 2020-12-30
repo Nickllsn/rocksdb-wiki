@@ -99,7 +99,8 @@ Default behavior:
 	// Write to key1 IN transaction
 	s = txn->Put(“key1”, “value1”);
 	s = txn->Commit();
-	// There is no conflict since the write to key1 outside of the transaction happened before it was written in this transaction.
+	// There is no conflict since the write to key1 outside of the transaction
+	// happened before it was written in this transaction.
 
 Using `SetSnapshot()`:
 
