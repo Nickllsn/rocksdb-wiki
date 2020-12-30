@@ -82,13 +82,13 @@ A: block_size is for size before compression.
 
 A: There are limitations in `options.prefix_extractor`. If prefix iterating is used, doesn't support `Prev()` or `SeekToLast()`, and many operations don't support `SeekToFirst()` either. A common mistake is to seek the last key of a prefix by calling `Seek()`, followed by `Prev()`. This is, however, not supported. Currently there is no way to find the last key of prefix with prefix iterating. Also, you can't continue iterating keys after finishing the prefix you seek to. In places where those operations are needed, you can try to set `ReadOptions.total_order_seek = true` to disable prefix iterating.
 
-**Q: If issue a Put() or Write() with WriteOptions.sync=true, does it mean all previous writes are persistent too?**
+**Q: If `Put()` or `Write()` is called with `WriteOptions.sync=true`, does it mean all previous writes are persistent too?**
 
-A: Yes, but only for all previous writes with WriteOptions.disableWAL=false.
+A: Yes, but only for all previous writes with `WriteOptions.disableWAL=false`.
 
-**Q: I disabled write-ahead-log and rely on DB::Flush() to persist the data. It works well for single family. Can I do the same if I have multiple column families?**
+**Q: I disabled write-ahead-log and rely on `DB::Flush()` to persist the data. It works well for single family. Can I do the same if I have multiple column families?**
 
-A: Yes. set option.atomic_flush=true support atomic flush multi column families.
+A: Yes. Set `option.atomic_flush=true` to enable atomic flush across multiple column families.
 
 **Q: What's the best way to delete a range of keys?**
 
@@ -96,7 +96,8 @@ A: See https://github.com/facebook/rocksdb/wiki/Delete-A-Range-Of-Keys .
 
 **Q: What are column families used for?**
 
-A: The most common reasons of using column families: (1) use different compaction setting, comparators, compression types, merge operators, or compaction filters in different parts of data; (2) drop a column family to delete its data; (3) one column family to store metadata and another one to store the data.
+A: The most common reasons of using column families: 
+(1) use different compaction setting, comparators, compression types, merge operators, or compaction filters in different parts of data; (2) drop a column family to delete its data; (3) one column family to store metadata and another one to store the data.
 
 **Q: What's the difference between storing data in multiple column family and in multiple rocksdb database?**
 
@@ -108,8 +109,7 @@ A: Reads might hold mutex in the following situations:
 (1) access the sharded block cache 
 (2) access table cache if options.max_open_files != -1
 (3) if a read happens just after flush or compaction finishes, it may briefly hold the global mutex to fetch the latest metadata of the LSM tree.
-(4) the memory allocators RocksDB relies on (e.g. jemalloc), may sometimes hold locks
-These locks are only held rarely, or in fine granularity.
+(4) the memory allocators RocksDB relies on (e.g. jemalloc), may sometimes hold locks. These locks are only held rarely, or in fine granularity.
 
 **Q: If I update multiple keys, should I issue multiple Put(), or put them in one write batch and issue Write()?**
 
