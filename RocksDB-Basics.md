@@ -99,13 +99,13 @@ Some applications may want to process keys at compaction time. For example, a da
 A database may be opened in ReadOnly mode, in which the database guarantees that the application may not modify anything in the database. This results in much higher read performance because oft-traversed code paths avoid locks completely.
 
 #### Database Debug Logs
-By default, RocksDB writes detailed logs to a file named LOG*. These are mostly used for debugging and analyzing a running system. Users can choose different log levels. This LOG may be configured to roll at a specified periodicity. The logging interface is pluggable. Users can plug in a different logger.
+By default, RocksDB writes detailed logs to a file named LOG*. These are mostly used for debugging and analyzing a running system. Users can choose different log levels. This LOG may be configured to roll at a specified periodicity. The logging interface is pluggable. Users can plug in a different logger. See [[Logger]].
 
 #### Data Compression
 RocksDB supports lz4, zstd, snappy, zlib, and lz4_hc compression, as well as xpress under Windows. RocksDB may be configured to support different compression algorithms for data at the bottommost level, where `90%` of data lives. A typical installation might configure ZSTD (or Zlib if not available) for the bottom-most level and LZ4 (or Snappy if it is not available) for other levels. See [[Compression]].
 
 #### Full Backups and Replication
-RocksDB has provides a backup engine, `BackupableDB`. You can read more about it here: [How to backup RocksDB?](https://rocksdb.org/blog/2014/03/27/how-to-backup-rocksdb.html)
+RocksDB provides a backup engine, `BackupableDB`. You can read more about it here: [How to backup RocksDB?](https://rocksdb.org/blog/2014/03/27/how-to-backup-rocksdb.html)
 
 RocksDB itself is not a replicated, but it provides some helper functions to enable users to implement their replication system on top of RocksDB, see [[Replication Helpers]]
 
@@ -115,14 +115,14 @@ A common use-case for RocksDB is that applications inherently partition their da
 Similarly, multiple database instances may share the same block cache.
 
 #### Block Cache -- Compressed and Uncompressed Data
-RocksDB uses a LRU cache for blocks to serve reads. The block cache is partitioned into two individual caches: the first caches uncompressed blocks and the second caches compressed blocks in RAM. If a compressed block cache is configured, users may wish to enable direct I/O to prevent the OS page cache from doubly-caching the same compressed data.
+RocksDB uses a [LRU cache for blocks](https://github.com/facebook/rocksdb/wiki/Block-Cache) to serve reads. The block cache is partitioned into two individual caches: the first caches uncompressed blocks and the second caches compressed blocks in RAM. If a compressed block cache is configured, users may wish to enable direct I/O to prevent redundant caching of the same data in OS page cache.
 
 #### Table Cache
 The Table Cache is a construct that caches open file descriptors. These file descriptors are for __sstfiles__. An application can specify the maximum size of the Table Cache, or configure RocksDB to always keep all files open, to achieve better performance.
 
 #### I/O Control
 
-RocksDB allows users to configure I/O from and to SST files in different ways. Users can enable direct I/O so that RocksDB takes full control to the I/O and caching. An alternative is to leverage some options to allow users to hint about how I/O should be executed. They can suggest RocksDB to call fadvise in files to read, call periodic range sync in files being appended, or enable direct I/O. See [[IO]]
+RocksDB allows users to configure I/O from and to SST files in different ways. Users can enable direct I/O so that RocksDB takes full control to the I/O and caching. An alternative is to leverage some options to allow users to hint about how I/O should be executed. They can suggest RocksDB to call `fadvise` in files to read, call periodic range sync in files being appended, enable direct I/O, etc... See [[IO]] for more details.
 
 #### Stackable DB
 RocksDB has a built-in wrapper mechanism to add functionality as a layer above the code database kernel. This functionality is encapsulated by the `StackableDB` API. For example, the time-to-live functionality is implemented by a `StackableDB` and is not part of the core RocksDB API. This approach keeps the code modularized and clean.
