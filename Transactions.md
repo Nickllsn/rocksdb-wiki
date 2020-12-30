@@ -112,7 +112,8 @@ Using `SetSnapshot()`:
 	// Write to key1 IN transaction
 	s = txn->Put(“key1”, “value1”);
 	s = txn->Commit();
-	// Transaction will NOT commit since key1 was written outside of this transaction after SetSnapshot() was called (even though this write
+	// Transaction will NOT commit since key1 was written outside of this transaction 
+	// after SetSnapshot() was called (even though this write
 	// occurred before this key was written in this transaction).
 
 Note that in the `SetSnapshot()` case of the previous example, if this were a `TransactionDB`, the `Put()` would have failed. If this were an `OptimisticTransactionDB`, the `Commit()` would fail.	
@@ -155,7 +156,8 @@ In addition to `Rollback()`, Transactions can also be partially rolled back if `
 	s = txn->Put("B", "b");
 	txn->RollbackToSavePoint()
 	s = txn->Commit()
-	// Since RollbackToSavePoint() was called, this transaction will only write key A and not write key B.
+	// Since RollbackToSavePoint() was called, this transaction will 
+	// only write key A and not write key B.
 
 ## Under the hood
 
