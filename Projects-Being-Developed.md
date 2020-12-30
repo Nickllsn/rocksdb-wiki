@@ -58,6 +58,7 @@ There are some ongoing or planned projects there:
 * Seeking more compact index format
 * Make RocksDB more friendly to jemalloc to reduce fragmentation
 * Improve partitioned index to reduce the performance issues
+* Compress data in block cache. To make better use of DRAM for block cache, compressing it is a straight-forward idea. Compressed cache or relying on OS page cache can achieve some of them, but they don't work well when DRAM/SSD ratio is low. We need to look for a better solution to compress some data there.
 
 Including https://github.com/facebook/rocksdb/issues/6521
 
