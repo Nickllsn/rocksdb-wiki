@@ -8,7 +8,7 @@ A: 4.8.
 A: All the releases in https://github.com/facebook/rocksdb/releases are stable. For RocksJava, stable releases are available in https://oss.sonatype.org/#nexus-search;quick~rocksdb.
 
 ## Basic Read/Write
-**Q: Are basic operations Put(), Write(), Get() and NewIterator() thread safe?**
+**Q: Are basic operations `Put()`, `Write()`, `Get()` and `NewIterator()` thread safe?**
 
 A: Yes.
 
@@ -18,7 +18,7 @@ A: No. However, it can be opened using Secondary DB. If no write goes to the dat
 
 **Q: Does RocksDB support multi-process read access?**
 
-A: Yes, you can read it using secondary database. RocksDB can also support multi-process read only process without writing the database.  This can be done by opening the database with `DB::OpenForReadOnly()` call.
+A: Yes, you can read it using secondary database using `DB::OpenAsSecondary()`. RocksDB can also support multi-process read only process without writing the database.  This can be done by opening the database with `DB::OpenForReadOnly()` call.
 
 **Q: Is it safe to close RocksDB while another thread is issuing read, write or manual compaction requests?**
 
@@ -96,12 +96,18 @@ A: See https://github.com/facebook/rocksdb/wiki/Delete-A-Range-Of-Keys .
 
 **Q: What are column families used for?**
 
-A: The most common reasons of using column families: 
-(1) use different compaction setting, comparators, compression types, merge operators, or compaction filters in different parts of data; (2) drop a column family to delete its data; (3) one column family to store metadata and another one to store the data.
+A: The most common reasons of using column families:
+
+1. Use different compaction setting, comparators, compression types, merge operators, or compaction filters in different parts of data
+2. Drop a column family to delete its data
+3. One column family to store metadata and another one to store the data.
 
 **Q: What's the difference between storing data in multiple column family and in multiple rocksdb database?**
 
-A: The main differences will be backup, atomic writes and performance of writes. The advantage of using multiple databases: database is the unit of backup or checkpoint. It's easier to copy a database to another host than a column family. Advantages of using multiple column families: (1) write batches are atomic across multiple column families on one database. You can't achieve this using multiple RocksDB databases. (2) If you issue sync writes to WAL, too many databases may hurt the performance.
+A: The main differences will be backup, atomic writes and performance of writes. The advantage of using multiple databases: database is the unit of backup or checkpoint. It's easier to copy a database to another host than a column family. Advantages of using multiple column families:
+
+1. write batches are atomic across multiple column families on one database. You can't achieve this using multiple RocksDB databases
+2. If you issue sync writes to WAL, too many databases may hurt the performance.
 
 **Q: Is RocksDB really “lockless” in reads?**
 
