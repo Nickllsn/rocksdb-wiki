@@ -107,7 +107,7 @@ A: The main differences will be backup, atomic writes and performance of writes.
 
 A: Reads might hold mutex in the following situations:
 * access the sharded block cache 
-* access table cache if options.max_open_files != -1
+* access table cache if `options.max_open_files != -1`
 * if a read happens just after flush or compaction finishes, it may briefly hold the global mutex to fetch the latest metadata of the LSM tree.
 * the memory allocators RocksDB relies on (e.g. jemalloc), may sometimes hold locks. These locks are only held rarely, or in fine granularity.
 
@@ -119,13 +119,13 @@ A: Using `WriteBatch()` to batch more keys usually performs better than single `
 
 A: If it's a small or read-only database, just create an iterator and iterate all the keys. Otherwise consider to recreate iterators once a while, because an iterator will hold all the resources from being released. If you need to read from consistent view, create a snapshot and iterate using it.
 
-**Q: I have different key spaces. Should I separate them by prefixes, or use different column families?**
+**Q: I have different key spaces. Should I separate them using prefixes, or use different column families?**
 
 A: If each key space is reasonably large, it's a good idea to put them in different column families. If it can be small, then you should consider to pack multiple key spaces into one column family, to avoid the trouble of maintaining too many column families.
 
-**Q: Is the performance of iterator Next() the same as Prev()?**
+**Q: Is the performance of iterator `Next()` the same as `Prev()`?**
 
-A: The performance of reversed iterating is usually much worse than forward iterating. There are various reasons for that: 1. delta encoding in data blocks is more friendly to Next(); 2. the skip list used in the memtable is single-direction, so Prev() is another binary search; 3. the internal key order is optimized for Next().
+A: The performance of reversed iterating is usually much worse than forward iterating. There are various reasons for that: 1. delta encoding in data blocks is more friendly to `Next()`; 2. the skip list used in the memtable is single-direction, so `Prev()` is another binary search; 3. the internal key order is optimized for `Next()`.
 
 **Q: If I want to retrieve 10 keys from rocksdb, is it better to batch them and use MultiGet() versus issuing 10 individual Get() calls?**
 
