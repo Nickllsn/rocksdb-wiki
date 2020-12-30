@@ -49,6 +49,12 @@ Planned:
 
 ## Improving RocksDB Backups
 
+## Improving Memory Efficiency
+DRAM is identified as an opportunity to achieve higher memory efficiency. It is getting increasingly attractive for a host to operate on denser SSD drives, which forces a lower DRAM/SSD size ratio. For example, users may find it more cost effective to run on "Storage Optimized" EC2 host, whose DRAM/SSD ratio is usually 1:31 (Dec 2020). While RocksDB can functionally operate on such a ratio, RocksDB should push the performance limit to those set-ups.
+
+There are some ongoing or planned projects there:
+
+
 Including https://github.com/facebook/rocksdb/issues/6521
 
 
