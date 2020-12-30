@@ -107,7 +107,9 @@ options.compaction_pri = kMinOverlappingRatio;
 table_options.block_size = 16 * 1024;
 table_options.cache_index_and_filter_blocks = true;
 table_options.pin_l0_filter_and_index_blocks_in_cache = true;
+table_options.format_version = <the latest version>;
 ```
+Default format version usually lags behind the recommended version for compatibility reason. For new use cases, it's not a concern.
 
 Don't feel sad if you have existing services running with the defaults instead of these options. Whilst we believe that these are better than the default options, none of them is likely to bring significant improvements.
 
