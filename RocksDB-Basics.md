@@ -21,9 +21,9 @@ Newer versions of this software should be backward compatible, so that existing 
 
 RocksDB is a storage engine library of key-value store interface where keys and values are arbitrary byte streams. RocksDB organizes all data in sorted order and the common operations are `Get(key)`, `NewIterator()`, `Put(key, val)`, `Delete(key)`, and `SingleDelete(key)`.
 
-The three basic constructs of RocksDB are _**memtable**_, _**sstfile**_ and _**logfile**_. The [_**memtable**_](https://github.com/facebook/rocksdb/wiki/MemTable) is an in-memory data structure - new writes are inserted into the _memtable_ and are optionally written to the [_**logfile**_ (aka. Write Ahead Log(WAL))](https://github.com/facebook/rocksdb/wiki/Write-Ahead-Log). The _logfile_ is a sequentially-written file on storage. When the _memtable_ fills up, it is flushed to a _sstfile_ on storage and the corresponding _logfile_ can be safely deleted.  The data in an _sstfile_ is sorted to facilitate easy lookup of keys.
+The three basic constructs of RocksDB are **memtable**, **sstfile** and **logfile**. The [**memtable**](https://github.com/facebook/rocksdb/wiki/MemTable) is an in-memory data structure - new writes are inserted into the _memtable_ and are optionally written to the [**logfile** (aka. Write Ahead Log(WAL))](https://github.com/facebook/rocksdb/wiki/Write-Ahead-Log). The logfile is a sequentially-written file on storage. When the memtable fills up, it is flushed to a [**sstfile**](https://github.com/facebook/rocksdb/wiki/Rocksdb-BlockBasedTable-Format) on storage and the corresponding logfile can be safely deleted.  The data in an sstfile is sorted to facilitate easy lookup of keys.
 
-The format of a default _sstfile_ is described in more details [here](https://github.com/facebook/rocksdb/wiki/Rocksdb-BlockBasedTable-Format).
+The default format of sstfile is described in more details [here](https://github.com/facebook/rocksdb/wiki/Rocksdb-BlockBasedTable-Format).
 
 ## 4. Features
 
