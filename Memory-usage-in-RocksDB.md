@@ -7,6 +7,8 @@ Here we try to explain how RocksDB uses memory. There are a couple of components
 
 We will describe each of them in turn.
 
+For some ongoing projects that improve memory efficiency. See [[Improving Memory Efficiency|Projects-Being-Developed#improving-memory-efficiency]].
+
 ## Block cache
 
 Block cache is where RocksDB caches uncompressed data blocks. You can configure block cache's size by setting block_cache property of BlockBasedTableOptions:
@@ -29,6 +31,12 @@ In MongoRocks, you can get the size of block cache by calling
 ## Indexes and filter blocks
 
 Indexes and filter blocks can be big memory users and by default they don't count in memory you allocate for block cache. This can sometimes cause confusion for users: you allocate 10GB for block cache, but RocksDB is using 15GB of memory. The difference is usually explained by index and bloom filter blocks.
+
+We continuously make index and filter more compact. To take advantage of recent improvements, use more recent format version through `BlockBasedTableOptions.format_version`.  Some other newer features need to be explicitly enabled:
+* Set `BlockBasedTableOptions.optimize_filters_for_memory` for more jemalloc friendly bloom filter sizing. 
+* Also consider to use the new [Ribbon Filter](https://github.com/facebook/rocksdb/blob/003e72b2019c6727c3e89b1d0f85d8fd75f698ac/include/rocksdb/filter_policy.h#L219-L236)
+
+See [[RocksDB Bloom Filter]] for more information on bloom filters.
 
 Here's how you can roughly calculate and manage sizes of index and filter blocks:
 
