@@ -92,7 +92,7 @@ A: Yes. Set `option.atomic_flush=true` to enable atomic flush across multiple co
 
 **Q: What's the best way to delete a range of keys?**
 
-A: See https://github.com/facebook/rocksdb/wiki/Delete-A-Range-Of-Keys .
+A: See https://github.com/facebook/rocksdb/wiki/DeleteRange .
 
 **Q: What are column families used for?**
 
@@ -138,7 +138,7 @@ A: The performance of reversed iteration is usually much worse than forward iter
 
 **Q: If I want to retrieve 10 keys from RocksDB, is it better to batch them and use `MultiGet()` versus issuing 10 individual `Get()` calls?**
 
-A: The performance is similar. `MultiGet()` reads from the same consistent view, but it is not faster.
+A: There are potential performance benefits in using `MultiGet()`. See https://github.com/facebook/rocksdb/wiki/MultiGet-Performance .
 
 **Q: If I have multiple column families and call the DB functions without a column family handle, what the result will be?**
 
@@ -165,7 +165,7 @@ A: No, unless the RocksDB instance is opened in read-only mode.
 **Q: Does RocksDB support replication?**
 
 A: No, RocksDB does not directly support replication.  However, it offers some APIs that can be used as building blocks to support replication.  For instance, `GetUpdatesSince()` allows developers to iterate though all updates since a specific point in time. 
-https://github.com/facebook/rocksdb/blob/4.4.fb/include/rocksdb/db.h#L676-L687
+See https://github.com/facebook/rocksdb/wiki/Replication-Helpers
 
 **Q: Does RocksDB support group commit?**
 
@@ -173,7 +173,7 @@ A: Yes. Multiple write requests issued by multiple threads may be grouped togeth
 
 **Q: Is it possible to scan/iterate over keys only? If so, is that more efficient than loading keys and values?**
 
-A: No it is usually not more efficient. RocksDB's values are normally stored inline with keys. When a user iterate over the keys, the values are already loaded in memory, so skipping the value won't save much. In BlobDB, keys and large values are stored separately so it maybe beneficial to only iterate keys, but it is not supported yet. We may add the support in the future.
+A: No it is usually not more efficient. RocksDB's values are normally stored inline with keys. When a user iterates over the keys, the values are already loaded in memory, so skipping the value won't save much. In BlobDB, keys and large values are stored separately so it maybe beneficial to only iterate keys, but it is not supported yet. We may add the support in the future.
 
 **Q: Is the transaction object thread-safe?**
 
@@ -257,7 +257,7 @@ A backup can move the physical database files to another `Env` (like HDFS). The 
 
 **Q: Which compression type should I use?**
 
-A: Start with LZ4 (Snappy if LZ4 is not available) for all levels for good performance. If you want to further reduce data size, try to use Zlib in the last level.
+A: Start with LZ4 (or Snappy, if LZ4 is not available) for all levels for good performance. If you want to further reduce data size, try to use ZStandard (or Zlib, if ZStandard is not available) in the bottommost level. See https://github.com/facebook/rocksdb/wiki/Setup-Options-and-Basic-Tuning#compression
 
 **Q: Is compaction needed if no key is deleted or overwritten?**
 
@@ -273,7 +273,7 @@ A: It's a rarely used feature. For example, you can use it to reduce the number 
 
 **Q: I observed burst write I/Os. How can I eliminate that?**
 
-A: Try to use the rate limiter: https://github.com/facebook/rocksdb/blob/v4.9/include/rocksdb/options.h#L875-L879
+A: Try to use the rate limiter: See https://github.com/facebook/rocksdb/wiki/Rate-Limiter
 
 **Q: Can I change the compaction filter without reopening the DB?**
 
@@ -381,7 +381,7 @@ A: https://github.com/facebook/rocksdb/blob/master/USERS.md
 
 **Q: How should I implement multiple data shards/partitions.**
 
-A: You can start with using one RocksDB database per shard/partition.
+A: You can use one RocksDB database per shard/partition. Multiple RocksDB instances could be run as separate processes or within a single process. When multiple instances of RocksDB are used within the single process, some resources (like thread pool, block cache, etc..) could be shared between those RocksDB instances (See https://github.com/facebook/rocksdb/wiki/RocksDB-Basics#support-for-multiple-embedded-databases-in-the-same-process)  
 
 **Q: DB operations fail because of out-of-space. How can I unblock myself?**
 
