@@ -105,15 +105,15 @@ A: The main differences will be backup, atomic writes and performance of writes.
 
 **Q: Is RocksDB really “lockless” in reads?**
 
-Reads might hold mutex in the following situations:
+A: Reads might hold mutex in the following situations:
 * access the sharded block cache 
 * access table cache if options.max_open_files != -1
 * if a read happens just after flush or compaction finishes, it may briefly hold the global mutex to fetch the latest metadata of the LSM tree.
 * the memory allocators RocksDB relies on (e.g. jemalloc), may sometimes hold locks. These locks are only held rarely, or in fine granularity.
 
-**Q: If I update multiple keys, should I issue multiple Put(), or put them in one write batch and issue Write()?**
+**Q: If I update multiple keys, should I issue multiple `Put()`, or put them in one write batch and issue `Write()`?**
 
-A: Using write batch to batch more keys usually performs better than single Put().
+A: Using `WriteBatch()` to batch more keys usually performs better than single `Put()`.
 
 **Q: What's the best practice to iterate all the keys?**
 
