@@ -2,6 +2,11 @@ Sometimes users see high space utilization but hope to put more data to the same
 
 Block size, Compression algorithm, and Compaction affect a lot for space efficiency. Most configurations favoring space efficiency have side effects of degrading CPU, write amplification, or both. Optimal configurations heavily depend on workloads.
 
+## Compaction
+Compaction is the most effective way of reducing space. [[Leveled Compaction]] usually generates better space saving than [[Universal compaction style]]. Within leveled compaction, `options.max_bytes_for_level_multiplier` is the most effective option for space utilization, and for universal compaction, `options.CompactionOptionsUniversal.max_size_amplification_percent` is effective.
+
+Sometimes compaction leaves behind garbage for normal scheduling. Check `options.ttl` and `options.CompactionOptionsUniversal` for some finer control.
+
 ## Block Size
  Default RocksDB block size is 4KB before compression. We recommend to try 16KB for a good space saving. Bigger block size is more space efficient with compression, but needs more CPU time for decompression, especially when you need only part of the blocks, such as point lookups or short range scans. Check BLOCK_DECOMPRESS_TIME in Perf Context if you change block size and see how much extra CPU time is spent for decompression
 
