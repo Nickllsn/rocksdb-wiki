@@ -7,8 +7,26 @@ When you need to fine tune RocksDB, we recommend you to to understand basic Rock
 
 While understanding toolbox of changing RocksDB behavior is important, it might be more important to figure out performance bottleneck by looking at RocksDB's stats. Start with understanding how current system works, and look for options that can address the bottleneck.
 
-## Amplification factors
-Tuning RocksDB is often a trade off between three amplification factors: write amplification, read amplification and space amplification. 
+## RocksDB statistics
+
+To understand the bottlenecks of RocksDB, there are some tools that can help you:
+
+**statistics** -- Set this to `rocksdb::CreateDBStatistics()`. You can get human-readable RocksDB statistics any time by calling `options.statistics.ToString()`. See [[Statistics|Statistics]] for details.
+
+**Compaction and DB stats** -- RocksDB always keeps some stats about compaction and basic DB running status. That's the easiest way of finding the shape of the LSM-tree, and estimate read and write performance from there. See [[Compaction Stats and DB Status]] for details
+
+**Perf Context and IO Stats Context** [[Perf Context and IO Stats Context | Perf Context and IO Stats Context]] can help figure out counters within one specific query.
+
+## Possibilities of Performance Bottlenecks.
+### System Metrics
+Sometimes performance is limited due to a system metric is saturated, and the symptom is sometimes unexpected.
+* **Disk Write Bandwidth**. Usually RocksDB compactions try to write more than the SSD drive can take. The symptom could be write stalling by RocksDB (see compaction stats `Stalls` or statistics `STALL_MICROS`. Or it can cause reads to be slow, due to compaction backlog and LSM-tree structure skewed. Perf context for read queries can sometimes show that too many SST files are read for one single read. Start with tuning compaction if it happens.
+* **Disk Read IOPs". Start with checking compaction. Also try to improve block cache hit rate. Sometimes the issue can be caused by reading index, filter or large data blocks and there are different ways of dealing with them.
+* **CPU**. CPU is usually caused by read path but can also caused by compactions. Many options can be impact, e.g. compaction, compression, bloom filters, block size, etc.
+* **Space**. This technically is not a bottleneck. But when system metrics are not saturated, performance is good enough and we've already filled the SSD space to almost full, we say it is bottlenecked by space. If a user hopes to serve more data from the host, compaction and compression are major areas to tune.
+
+### Amplification factors
+The terminology we also use for tuning RocksDB compactions are amplification factors: write amplification, read amplification and space amplification. These amplification factors connect size of users' logical requests to requests RocksDB made to the underlying hardware. Sometimes it's obvious which factor should be optimize when tuning RocksDB, while sometimes it is not clear.
 
 **Write amplification** is the ratio of bytes written to storage versus bytes written to the database. 
 
@@ -21,16 +39,6 @@ High write amplification also decreases flash lifetime. There are two ways in wh
 **Space amplification** is the ratio of the size of database files on disk to data size. If you Put 10MB in the database and it uses 100MB on disk, then the space amplification is 10. You will usually want to set a hard limit on space amplification so you don't run out of disk space or memory.
 
 To learn more about the three amplification factors in context of different database algorithms, we strongly recommend [Mark Callaghan's talk at Highload](http://vimeo.com/album/2920922/video/98428203).
-
-## RocksDB statistics
-
-When debugging performance, there are some tools that can help you:
-
-**statistics** -- Set this to `rocksdb::CreateDBStatistics()`. You can get human-readable RocksDB statistics any time by calling `options.statistics.ToString()`. See [[Statistics|Statistics]] for details.
-
-**Compaction and DB stats** -- RocksDB always keeps some stats about compaction and basic DB running status. That's the easiest way of finding the shape of the LSM-tree, and estimate read and write performance from there. See [[Compaction Stats and DB Status]] for details
-
-**Perf Context and IO Stats Context** [[Perf Context and IO Stats Context | Perf Context and IO Stats Context]] can help figure out counters within one specific query.
 
 ## Parallelism options
 In LSM architecture, there are two background processes: flush and compaction. Both can execute concurrently via threads to take advantage of storage technology concurrency. Flush threads are in the HIGH priority pool, while compaction threads are in the LOW priority pool. To increase the number of threads in each pool call:
