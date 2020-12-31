@@ -19,7 +19,7 @@ To understand the bottlenecks of RocksDB, there are some tools that can help you
 
 ## Possibilities of Performance Bottlenecks.
 ### System Metrics
-Sometimes performance is limited due to a system metric is saturated, and the symptom is sometimes unexpected.
+Sometimes performance is limited due to a system metric is saturated, and the symptom is sometimes unexpected. Users who fine tune RocksDB should be capable of querying system metrics from operating systems and determine whether specific system metrics are of high usage.
 * **Disk Write Bandwidth**. Usually RocksDB compactions try to write more than the SSD drive can take. The symptom could be write stalling by RocksDB (see compaction stats `Stalls` or statistics `STALL_MICROS`. Or it can cause reads to be slow, due to compaction backlog and LSM-tree structure skewed. Perf context for read queries can sometimes show that too many SST files are read for one single read. Start with tuning compaction if it happens.
 * **Disk Read IOPs**. Start with checking compaction. Also try to improve block cache hit rate. Sometimes the issue can be caused by reading index, filter or large data blocks and there are different ways of dealing with them.
 * **CPU**. CPU is usually caused by read path but can also caused by compactions. Many options can be impact, e.g. compaction, compression, bloom filters, block size, etc.
