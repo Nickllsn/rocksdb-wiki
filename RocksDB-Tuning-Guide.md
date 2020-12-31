@@ -46,9 +46,9 @@ Often, the system metrics are not saturated, but still RocksDB isn't as fast as 
 * **Cannot Write Fast Enough** While writes are usually bottlenecked by write I/Os, in some cases, I/Os are not fast enough and RocksDB just can't write fast enough to WAL and memtable. Users can try unordered write, manual WAL flush and/or shard the same data to multiple DBs and write to them in parallel.
 * **Demand Lower Read Latency** Sometimes nothing is wrong but users just hope read latency is lower. Start with checking per query status though [[Perf Context]] to figure out it's CPU or I/O that caused time and try options accordingly.
 
-### Tuning Options
+## Tuning Options
 
-## Parallelism options
+### Parallelism options
 In LSM architecture, there are two background processes: flush and compaction. Both can execute concurrently via threads to take advantage of storage technology concurrency. Flush threads are in the HIGH priority pool, while compaction threads are in the LOW priority pool. To increase the number of threads in each pool call:
 
      options.env->SetBackgroundThreads(num_threads, Env::Priority::HIGH);
@@ -60,7 +60,7 @@ To benefit from more threads you might need to set these options to change the m
 
 **max_background_flushes** is the maximum number of concurrent flush operations. It is usually good enough to set this to 1.
 
-## General options
+### General options
 **filter_policy** -- If you're doing point lookups on an uncompacted DB, you definitely want to turn bloom filters on. We use bloom filters to avoid unnecessary disk reads. You should set filter_policy to `rocksdb::NewBloomFilterPolicy(bits_per_key)`. Default bits_per_key is 10, which yields ~1% false positive rate. Larger bits_per_key values will reduce false positive rate, but increase memory usage and space amplification.
 
 **block_cache** -- We usually recommend setting this to the result of the call `rocksdb::NewLRUCache(cache_capacity, shard_bits)`. Block cache caches uncompressed blocks. OS cache, on the other hand, caches compressed blocks (since that's the way they are stored in files). Thus, it makes sense to use both block_cache and OS cache. We need to lock accesses to block cache and sometimes we see RocksDB bottlenecked on block cache's mutex, especially when DB size is smaller than RAM. In that case, it makes sense to shard block cache by setting shard_bits to a bigger number. If shard_bits is 4, total number of shards will be 16.
@@ -73,7 +73,7 @@ To benefit from more threads you might need to set these options to change the m
 
 **block_size** -- RocksDB packs user data in blocks. When reading a key-value pair from a table file, an entire block is loaded into memory. Block size is 4KB by default. Each table file contains an index that lists offsets of all blocks. Increasing block_size means that the index contains fewer entries (since there are fewer blocks per file) and is thus smaller. Increasing block_size decreases memory usage and space amplification, but increases read amplification.
 
-## Sharing cache and thread pool
+### Sharing cache and thread pool
 Sometimes you may wish to run multiple RocksDB instances from the same process. RocksDB provides a way for those instances to share block cache and thread pool. To share block cache, assign a single cache object to all instances:
 
     first_instance_options.block_cache = second_instance_options.block_cache = rocksdb::NewLRUCache(1GB)
@@ -82,7 +82,7 @@ This will make both instances share a single block cache of total size 1GB.
 
 Thread pool is associated with Env object. When you construct Options, options.env is set to `Env::Default()`, which is best in most cases. Since all Options use the same static object `Env::Default()`, thread pool is shared by default. See [Parallelism options](#parallelism-options) to learn how to set number of threads in the thread pool. This way, you can set the maximum number of concurrent running compactions and flushes, even when running multiple RocksDB instances.
 
-## Flushing options
+### Flushing options
 All writes to RocksDB are first inserted into an in-memory data structure called memtable. Once the **active memtable** is full, we create a new one and mark the old one read-only. We call the read-only memtable **immutable**. At any point in time there is exactly one active memtable and zero or more immutable memtables. Immutable memtables are waiting to be flushed to storage. There are three options that control flushing behavior.
 
 **write_buffer_size** sets the size of a single memtable. Once memtable exceeds this size, it is marked immutable and a new one is created.
@@ -99,7 +99,7 @@ Example: options are:
 
 with a write rate of 16MB/s. In this case, a new memtable will be created every 32 seconds, and two memtables will be merged together and flushed every 64 seconds. Depending on the working set size, flush size will be between 512MB and 1GB. To prevent flushing from failing to keep up with the write rate, the memory used by memtables is capped at 5*512MB = 2.5GB. When that is reached, any further writes are blocked until the flush finishes and frees memory used by the memtables. 
 
-## Level Style Compaction
+### Level Style Compaction
 In Level style compaction, database files are organized into levels. Memtables are flushed to files in level 0, which contains the newest data. Higher levels contain older data. Files in level 0 may overlap, but files in level 1 and higher are non-overlapping. As a result, Get() usually needs to check each file from level 0, but for each successive level, no more than one file may contain the key. Each level is 10 times larger than the previous one (this multiplier is configurable). 
 
 A compaction may take a few files from level N and compact them with overlapping files from level N+1. Two compactions operating at different levels or at different key ranges are independent and may be executed concurrently. Compaction speed is directly proportional to max write rate. If compaction can't keep up with the write rate, the space used by the database will continue to grow. **It is important** to configure RocksDB in such a way that compactions may be executed with high concurrency and fully utilize storage.
@@ -126,7 +126,7 @@ Let's dive into options that control level compaction. We will start with more i
 
 **num_levels** -- It is safe for num_levels to be bigger than expected number of levels in the database. Some higher levels may be empty, but this will not impact performance in any way. Only change this option if you expect your number of levels will be greater than 7 (default).
 
-## Universal Compaction
+### Universal Compaction
 Write amplification of a level style compaction may be high in some cases. For write-heavy workloads, you may be bottlenecked on disk throughput. To optimize for those workloads, RocksDB introduced a new style of compaction that we call universal compaction, intended to decrease write amplification. However, it may increase read amplification and always increases space amplification. **Universal compaction has a size limitation. Please be careful when your DB (or column family) size is over 100GB.** Check [Universal Compaction](https://github.com/facebook/rocksdb/wiki/Universal-Compaction) for details.
 
 With universal compaction, a compaction process may temporarily increase size amplification by a factor of two. In other words, if you store 10GB in database, the compaction process may consume additional 10GB, in addition to space amplification. 
@@ -139,10 +139,10 @@ However, there are techniques to help reduce the temporary space doubling. If yo
 
 See [Universal Compaction](https://github.com/facebook/rocksdb/wiki/Universal-Compaction) page for more information on universal compaction.
 
-## Write stalls
+### Write stalls
 See [Write Stalls](https://github.com/facebook/rocksdb/wiki/Write-Stalls) page for more details.
 
-## Prefix databases
+### Prefix databases
 RocksDB keeps all data sorted and supports ordered iteration. However, some applications don't need the keys to be fully sorted. They are only interested in ordering keys with a common prefix.
 
 Those applications can benefit of configuring prefix_extractor for the database.
@@ -155,20 +155,20 @@ Those applications can benefit of configuring prefix_extractor for the database.
 For more details on (2) and (3), see [Custom memtable and table factories](https://github.com/facebook/rocksdb/wiki/Basic-Operations#memtable-and-table-factories). Please be aware that (1) is usually sufficient in reducing I/Os. (2) and (3) can reduce CPU costs in some use cases and usually with some costs of memory. You should only try it if CPU is your bottleneck and you run out of other easier tuning to save CPU, which is not common.
 Make sure to check comments about prefix_extractor in `include/rocksdb/options.h`.
 
-## Bloom filters
+### Bloom filters
 Bloom filters are probabilistic data structures that are used to test whether an element is part of a set. Bloom filters in RocksDB are controlled by an option *filter_policy*. When a user calls Get(key), there is a list of files that may contain the key. This is usually all files on Level 0 and one file from each Level bigger than 0. However, before we read each file, we first consult the bloom filters. Bloom filters will filter out reads for most files that do not contain the key. In most cases, Get() will do only one file read. Bloom filters are always kept in memory for open files, unless `BlockBasedTableOptions::cache_index_and_filter_blocks` is set to true. Number of open files is controlled by `max_open_files` option.
 
 There are two types of bloom filters: block-based and full filter.
 
-### Block-based filter (deprecated)
+#### Block-based filter (deprecated)
 Set up block based filter by calling: `options.filter_policy.reset(rocksdb::NewBloomFilterPolicy(10, true))`. Block-based bloom filter is built separately for each block. On a read we first consult an index, which returns the block of the key we're looking for. Now that we have a block, we consult the bloom filter for that block.
 
-### Full filter
+#### Full filter
 Set up full filter by calling: `options.filter_policy.reset(rocksdb::NewBloomFilterPolicy(10, false))`. Full filters are built per-file. There is only one bloom filter for a file. This means we can first consult the bloom filter without going to the index. In situations when key is not in the bloom filter, we saved one index lookup compared to block-based filter.
 
 Full filters could further be partitioned: [Partitioned Filters](https://github.com/facebook/rocksdb/wiki/Partitioned-Index-Filters)
 
-## Custom memtable and table format
+### Custom memtable and table format
 Advanced users may configure custom memtable and table format.
 
 **memtable_factory** -- Defines the memtable. Here's the list of memtables we support:
@@ -182,7 +182,7 @@ Advanced users may configure custom memtable and table format.
 1. Block based -- This is the default table. It is suited for storing data on disk and flash storage. It is addressed and loaded in block sized chunks (see block_size option). Thus the name block based.
 2. Plain Table -- Only makes sense with prefix_extractor. It is suited for storing data on memory (on tmpfs filesystem). It is byte-addressible.
 
-## Memory usage
+### Memory usage
 To learn more about how RocksDB uses memory, check out this wiki page: https://github.com/facebook/rocksdb/wiki/Memory-usage-in-RocksDB
 
 ## Difference of spinning disk
