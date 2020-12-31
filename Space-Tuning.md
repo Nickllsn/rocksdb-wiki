@@ -3,7 +3,7 @@ Sometimes users see high space utilization but hope to put more data to the same
 Block size, Compression algorithm, and Compaction affect a lot for space efficiency. Most configurations favoring space efficiency have side effects of degrading CPU, write amplification, or both. Optimal configurations heavily depend on workloads.
 
 ## Compaction
-Compaction is the most effective way of reducing space. [[Leveled Compaction]] usually generates better space saving than [[Universal compaction style]]. Within leveled compaction, `options.max_bytes_for_level_multiplier` is the most effective option for space utilization, and for universal compaction, `options.CompactionOptionsUniversal.max_size_amplification_percent` is effective.
+Compaction is the most effective way of reducing space. [[Leveled Compaction]] usually generates better space saving than [[Universal Compaction]]. Within leveled compaction, `options.max_bytes_for_level_multiplier` is the most effective option for space utilization, and for universal compaction, `options.CompactionOptionsUniversal.max_size_amplification_percent` is effective.
 
 Sometimes compaction leaves behind garbage for normal scheduling. Check `options.ttl` and `options.CompactionOptionsUniversal` for some finer control.
 
