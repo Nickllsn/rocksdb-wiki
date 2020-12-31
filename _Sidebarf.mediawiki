@@ -66,6 +66,7 @@
 * '''Logging and Monitoring'''
 ** [[Logger | Logger]]
 ** [[Statistics | Statistics]]
+** [[Compaction Stats and DB Status]]
 ** [[Perf-Context-and-IO-Stats-Context | Perf Context and IO Stats Context]]
 ** [[EventListener | EventListener]]
 * [[Known-Issues | Known Issues]]
