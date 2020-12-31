@@ -63,6 +63,15 @@ To benefit from more threads you might need to set these options to change the m
 
 **max_background_flushes** is the maximum number of concurrent flush operations. It is usually good enough to set this to 1.
 
+## Compaction Priority (only applicable to leveled compaction)
+compaction_pri=kMinOverlappingRatio is default in RocksDB, which is optimal for most use cases. We use it in both UDB and msgdb and write amp dropped by more than half, compared to previous default (https://fb.workplace.com/groups/MyRocks.Internal/permalink/1364925913556020/)
+
+## Trigger compaction on deletes
+When deleting lots of rows, some of the SST files might be filled with tombstones and affected range scan performance. We extended RocksDB’s compaction to track long close-by tombstones. If a key range with high density of tombstones is detected, it immediately triggers another compaction in order to compact them away. This helped to reduce range scan performance skews caused by scanning excessed number of tombstones. In RocksDB, CompactOnDeletionCollectorFactory is the right class to do that.
+
+## Periodic and TTL Compaction
+While compaction styles sometimes usually prioritize files with more deletes, there is no guarantee it. Another set of options can help with that. `options.ttl` specify a time bound where stale data will be removed from SST files. `options.periodic_compaction_seconds` makes sure a file goes through compaction filter every once a while, so that comapction filter can remove data accordingly.
+
 ### Flushing options
 All writes to RocksDB are first inserted into an in-memory data structure called memtable. Once the **active memtable** is full, we create a new one and mark the old one read-only. We call the read-only memtable **immutable**. At any point in time there is exactly one active memtable and zero or more immutable memtables. Immutable memtables are waiting to be flushed to storage. There are three options that control flushing behavior.
 
