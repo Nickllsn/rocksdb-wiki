@@ -1,5 +1,7 @@
 Currently in RocksDB, an error during a write operation (write to WAL, Memtable Flush, background compaction etc) may cause the database instance to go into read-only mode and further user writes may not be accepted. The variable ```ErrorHandler::bg_error_``` is set to the failure ```Status```. The ```DBOptions::paranoid_checks``` option controls how aggressively RocksDB will check and flag errors. The default value of this option is true. The table below shows the various scenarios where errors are considered and potentially affect database operations.
 
+When error occurs, ```ErrorHandler::SetBGError``` is called. If the error status is I/O related, failure ```IOStatus``` is passed in with more I/O related information. Auto recovery logic may be triggered.
+
 | Error Reason | When bg_error_ is set |
 -----------------|-----------------------
 | Sync WAL (```BackgroundErrorReason::kWriteCallback```) | Always |
@@ -38,5 +40,13 @@ At present, the automatic recovery is supported in the following scenarios -
 1. ENOSPC error from the filesystem
 2. IO errors reported by the ```FileSystem``` as retryable (typically transient errors such as network outages). When WAL is not in use, the database will continue to buffer writes in the memtable (i.e the database remains in read-write mode). Writes may eventually stall once ```max_write_buffer_number``` memtables are accumulated.
 3. Errors during WAL sync, recovery is done only if 2PC is not in use.
+
+Automatic recovery is applied in the following conditions -
+1. ```max_bgerror_resume_count``` is not 0
+2. The ```IOStatus``` is retryable I/O error.
+3. If the ```BackgorundErrorReason``` is compaction related, a new compaction is automatically rescheduled (it does not controlled by ```max_bgerror_resume_count```)
+4. If the ```BackgorundErrorReason``` is flush related (SST file write or Manifest write during flush) or WAL related.
+
+Note that, if the background error is compaction related or it happens during flush or manifest write when WAL is DISABLED, the ```bg_error_``` is mapped to ```Status::Severity::kSoftError```. In other cases, the ```bg_error_``` is mapped to ```Status::Severity::kHardError```.
 
 We may add more cases in the future.
