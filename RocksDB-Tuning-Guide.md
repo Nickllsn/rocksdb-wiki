@@ -30,8 +30,7 @@ When debugging performance, there are some tools that can help you:
 
 **Compaction and DB stats** -- RocksDB always keeps some stats about compaction and basic DB running status. That's the easiest way of finding the shape of the LSM-tree, and estimate read and write performance from there. See [[Compaction Stats and DB Status]] for details
 
-### Perf Context and IO Stats Context
-[[Perf Context and IO Stats Context | Perf Context and IO Stats Context]] can help figure out counters within one specific query.
+**Perf Context and IO Stats Context** [[Perf Context and IO Stats Context | Perf Context and IO Stats Context]] can help figure out counters within one specific query.
 
 ## Parallelism options
 In LSM architecture, there are two background processes: flush and compaction. Both can execute concurrently via threads to take advantage of storage technology concurrency. Flush threads are in the HIGH priority pool, while compaction threads are in the LOW priority pool. To increase the number of threads in each pool call:
