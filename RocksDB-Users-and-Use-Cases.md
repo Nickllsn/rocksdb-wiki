@@ -104,3 +104,6 @@ Nebula Graph is a distributed, scalable, lightning-fast, open source graph datab
 ## Apache Hadoop Ozone
 Ozone is a scalable, redundant, and distributed object store for Hadoop. Apart from scaling to billions of objects of varying sizes, Ozone can function effectively in containerized environments such as Kubernetes and YARN.
 https://blog.cloudera.com/apache-hadoop-ozone-object-store-architecture/
+
+## Apache Doris
+http://doris.apache.org/master/en/administrator-guide/operation/tablet-meta-tool.html
