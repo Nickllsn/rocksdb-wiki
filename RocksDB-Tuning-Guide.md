@@ -44,7 +44,7 @@ To learn more about the three amplification factors in context of different data
 Often, the system metrics are not saturated, but still RocksDB isn't as fast as users want. It could be due to different reasons. Here are some common scenarios:
 * **Compaction Isn't Fast Enough** Sometimes SSD is far from saturated but compaction still can't catch up. It's possible that RocksDB compaction doesn't try to maximize resource usage and is bounded by compaction parallelism configured. The default is usually low and there is often room to improve. See [[Parallelism options|RocksDB Tuning Guide#Parallelism options]].
 * **Cannot Write Fast Enough** While writes are usually bottlenecked by write I/Os, in some cases, I/Os are not fast enough and RocksDB just can't write fast enough to WAL and memtable. Users can try unordered write, manual WAL flush and/or shard the same data to multiple DBs and write to them in parallel.
-* **Demand Lower Read Latency** Sometimes nothing is wrong but users just hope read latency is lower. Start with checking per query status though [[Perf Context]] to figure out it's CPU or I/O that caused time and try options accordingly.
+* **Demand Lower Read Latency** Sometimes nothing is wrong but users just hope read latency is lower. Start with checking per query status though [[Perf Context and IO Stats Context]] to figure out it's CPU or I/O that caused time and try options accordingly.
 
 ## Tuning Flushes and Compactions
 Flush and compaction are important tuning for multiple bottlenecks and it is complicated. Check [[Compaction]] for how RocksDB compaction works.
