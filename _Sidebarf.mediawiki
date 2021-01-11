@@ -1,4 +1,4 @@
-'''Contents'''t
+'''Contents'''
 * [[Home | RocksDB Wiki]]
 * [[RocksDB-Basics | Overview]]
 * [[RocksDB FAQ | RocksDB FAQ]]
