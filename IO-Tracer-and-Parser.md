@@ -18,11 +18,11 @@ Required for all records:
 | File Operation     | string     | type of operation (Append, Read,...). |
 | Latency | unsigned long  | |
 | IO Status |      | IO Status of the file operation returned. |
+| File Name   | string          |  |
 
 Based on File Operation:
 | Column Name   |  Values     | Comment |
 | :------------- |:-------------|:-------------|
-| File Name   | string          |  | 
 | Length      | unsigned long   |  |
 | Offset      | unsigned long   |  |
 | File Size   | unsigned long   |  | 
@@ -74,6 +74,5 @@ The trace file generated from IO tracing is in binary format. So parser can be u
 Implementation details can be found in https://github.com/facebook/rocksdb/tree/master/tools/io_tracer_parser_tool.h
 
 # Planned Work
-* Include File name with each operation in trace format
 * Trace DB::Open
 * Include more information in trace format
