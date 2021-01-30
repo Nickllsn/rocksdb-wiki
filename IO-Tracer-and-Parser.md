@@ -18,7 +18,7 @@ Required for all records:
 | File Operation     | string     | type of operation (Append, Read,...). |
 | Latency | unsigned long  | |
 | IO Status |      | IO Status of the file operation returned. |
-| File Name   | string          |  |
+| File Name   | string          | File name is printed instead of full file path |
 
 Based on File Operation:
 | Column Name   |  Values     | Comment |
