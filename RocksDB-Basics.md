@@ -112,7 +112,7 @@ RocksDB itself is not a replicated, but it provides some helper functions to ena
 #### Support for Multiple Embedded Databases in the same process
 A common use-case for RocksDB is that applications inherently partition their data set into logical partitions or shards. This technique benefits application load balancing and fast recovery from faults. This means that a single server process should be able to operate multiple RocksDB databases simultaneously. This is done via an environment object named `Env`. Among other things, a thread pool is associated with an `Env`. If applications want to share a common thread pool (for background compactions) among multiple database instances, then it should use the same `Env` object for opening those databases.
 
-Similarly, multiple database instances may share the same block cache.
+Similarly, multiple database instances may share the same block cache or rate limiter.
 
 #### Block Cache -- Compressed and Uncompressed Data
 RocksDB uses a [LRU cache for blocks](https://github.com/facebook/rocksdb/wiki/Block-Cache) to serve reads. The block cache is partitioned into two individual caches: the first caches uncompressed blocks and the second caches compressed blocks in RAM. If a compressed block cache is configured, users may wish to enable direct I/O to prevent redundant caching of the same data in OS page cache.
