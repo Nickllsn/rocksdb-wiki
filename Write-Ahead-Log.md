@@ -4,7 +4,7 @@ Every update to RocksDB is written to two places: 1) an in-memory data structure
 
 ## Life Cycle of a WAL
 
-Let's use an example to illustrate the life cycle of a WAL. A RocksDB instace `db` is created with two [column families](https://github.com/facebook/rocksdb/wiki/Column-Families) "new_cf" and "default". Once the `db` is opened, a new WAL will be created on disk to persist all writes.
+Let's use an example to illustrate the life cycle of a WAL. A RocksDB instace `db` is created with two [column families](https://github.com/facebook/rocksdb/wiki/Column-Families) "new_cf" and "default". Once the `db` is opened, a new WAL will be created on disk to persist all writes(WAL is shared between all column families).
 ```
 DB* db;
 std::vector<ColumnFamilyDescriptor> column_families;
