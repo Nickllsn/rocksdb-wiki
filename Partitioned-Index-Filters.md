@@ -38,7 +38,7 @@ In this example, we have a DB of size 300G on SSD and emulate the small memory t
 - `index_type` = `IndexType::kTwoLevelIndexSearch`
   * This is to enable partitioned indexes.
 - `NewBloomFilterPolicy(BITS, false)`
-  * Use full filters.
+  * Use full filters instead of block-based filter.
 - `partition_filters` = `true`
   * This is to enable partitioned filters.
 - `metadata_block_size` = 4096
