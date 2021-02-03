@@ -20,9 +20,10 @@ Block cache is where RocksDB caches uncompressed data blocks. You can configure 
 
 If the data block is not found in block cache, RocksDB reads it from file using buffered IO. That means it also uses the OS's page cache for raw file blocks, usually containing compressed data. In a way, RocksDB's cache is two-tiered: block cache and page cache. Counter-intuitively, decreasing block cache size will not increase IO. The memory saved will likely be used for page cache, so even more data will be cached. However, CPU usage might grow because RocksDB needs to decompress pages it reads from page cache.
 
-To learn how much memory block cache is using, you can call a function GetUsage() on block cache object:
+To learn how much memory block cache is using, you can call a function GetUsage() on block cache object or call getProperty() on DB object:
 
     table_options.block_cache->GetUsage();
+    db->getProperty("rocksdb.block-cache-usage")
 
 In MongoRocks, you can get the size of block cache by calling
 
