@@ -98,6 +98,10 @@ Notice: This builder/reader interface only works for full and partitioned filter
 
 Partitioned filters use the same filter block format as full filters, but use many filter blocks per SST file partitioned by key range. This feature increases the average CPU cost of an SST Bloom query because of key range partitioning, but (with cache_index_and_filter_blocks=true) greatly reduces worst-case data loaded into the block cache for a single small-data op. This can mitigate and smooth a block cache thrashing "cliff" and improve tail latencies. Read [here](https://github.com/facebook/rocksdb/wiki/Partitioned-Index-Filters).
 
+### Reducing internal fragmentation
+
+A key cost of Bloom filters is the memory space they occupy, and that space can often be reduced by setting `BlockBasedTableOptions::optimize_filters_for_memory` to true. This works by adjusting the bits per key on a filter-by-filter basis to minimize memory internal fragmentation. For example, with setting 8 bits per key and 900 keys going into a filter, the memory allocator is likely to return 1024 bytes of space. (Jemalloc averages about 10% internal fragmentation based on its built-in allocation sizes.) Without `optimize_filters_for_memory`, we would only generate a ~900 byte filter. With `optimize_filters_for_memory`, we would use (most of) the extra 124 bytes to reduce the FP rate of the filter, requiring no additional space in memory. For convenience, the code targets the same overall FP rate with or without `optimize_filters_for_memory`, by remembering the balance of past decisions and gently favoring toward the overall target FP rate, rather than always "rounding up". See [table.h](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/table.h) for more detail.
+
 ### The math
 
 Refer e.g. to [the wikipedia article](https://en.wikipedia.org/wiki/Bloom_filter#Probability_of_false_positives) for standard false positive rate of a Bloom filter.
