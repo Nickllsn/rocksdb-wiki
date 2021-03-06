@@ -1,4 +1,4 @@
-_**NOTE:** Add entries in alphabetical order_
+_**NOTE for future edits:** Please maintain entries in alphabetical order_
 
 **2PC (Two-phase commit)** The pessimistic transactions could commit in two phases: first Prepare and then the actual Commit. See https://github.com/facebook/rocksdb/wiki/Two-Phase-Commit-Implementation
 
