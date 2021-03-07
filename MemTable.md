@@ -50,5 +50,5 @@ Without support of concurrent insert to memtables, concurrent writes to RocksDB 
 | Support totally ordered full db scan? | naturally                             | very costly (copy and sort to create a temporary totally-ordered view)                       | very costly (copy and sort to create a temporary totally-ordered view)                             | very costly (copy and sort to create a temporary totally-ordered view) |
 | Memory Overhead                       | Average (multiple pointers per entry) | High (Hash Buckets + Skip List Metadata for non-empty buckets + multiple pointers per entry) | Lower (Hash buckets + pointer per entry)                                                           | Low (pre-allocated space at the end of vector) |
 | MemTable Flush                        | Fast with constant extra memory       | Slow with high temporary memory usage                                                        | Slow with high temporary memory usage                                                              | Slow with constant extra memory |
-| Concurrent Insert | Support | Not support | Not support | Not support|
-| Insert with Hint | Support (in case there are no concurrent insert) | Not support | Not support | Not support |
+| Concurrent Insert | Supported | Not supported | Not supported | Not supported|
+| Insert with Hint | Supported (in case there are no concurrent insert) | Not supported | Not supported | Not supported |
