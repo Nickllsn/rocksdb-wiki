@@ -284,7 +284,7 @@ Use mmap read:
 
    options.allow_mmap_reads = true;
 
-Disable block cache, enable bloom fitlers and reduce the delta encoding restart interval:
+Disable block cache, enable bloom filters and reduce the delta encoding restart interval:
 
     BlockBasedTableOptions table_options;
     table_options.filter_policy.reset(NewBloomFilterPolicy(10, true));
