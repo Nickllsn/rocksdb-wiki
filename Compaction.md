@@ -87,7 +87,7 @@ Other options impacting performance of compactions and when they get triggered a
 
 Compaction can also be manually triggered. See [[Manual Compaction]]
 
-You can learn more about all of those options in <code>include/rocksdb/options.h</code> and <code>include/rocksdb/advanced_options.h</code>
+See <code>include/rocksdb/options.h</code> and <code>include/rocksdb/advanced_options.h</code> for detailed explanation of these options
 
 ##  Leveled style compaction
 
