@@ -113,6 +113,8 @@ If you're using Universal style compaction, there is an object <code>CompactionO
 
 <li> <code>CompactionOptionsUniversal::stop_style</code> - The algorithm used to stop picking files into a single compaction run. Can be <code>kCompactionStopStyleSimilarSize</code> (pick files of similar size) or <code>kCompactionStopStyleTotalSize</code> (total size of picked files > next file). Default: <code>kCompactionStopStyleTotalSize</code>
 
+<li> <code>CompactionOptionsUniversal::allow_trivial_move</code> - Option to optimize the universal multi level compaction by enabling trivial move for non overlapping files. Default: false.
+
 </ul>
 
 ## FIFO Compaction Style
