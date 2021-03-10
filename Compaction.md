@@ -61,7 +61,7 @@ The FIFOStyle Compaction drops oldest file when obsolete and can be used for cac
 Here we give overview of the options that impact behavior of Compactions:
 <ul>
 
-<li><code>AdvancedColumnFamilyOptions::compaction_style</code> - RocksDB currently supports two compaction algorithms - Universal style and Level style. This option switches between the two. Can be kCompactionStyleUniversal or kCompactionStyleLevel. If this is kCompactionStyleUniversal, then you can configure universal style parameters with <code>Options::compaction_options_universal</code>.
+<li><code>AdvancedColumnFamilyOptions::compaction_style</code> - RocksDB currently supports four compaction algorithms - Universal style,  Level style(default), FIFO and None (compaction has to be triggered manually by calling CompactRange() or CompactFiles()). Level compaction options are under `AdvancedColumnFamilyOptions`. Universal Compaction options can be set in `AdvancedColumnFamilyOptions::compaction_options_universal` and FIFO compaction options can be set in `AdvancedColumnFamilyOptions::compaction_options_fifo`
 
 <li><code>ColumnFamilyOptions::disable_auto_compactions</code> - Disable automatic compactions. Manual compactions can still be issued on this database.
 
