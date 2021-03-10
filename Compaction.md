@@ -111,9 +111,8 @@ If you're using Universal style compaction, there is an object <code>CompactionO
 
 <li> <code>CompactionOptionsUniversal::compression_size_percent</code> - If this option is set to be -1 (the default value), all the output files will follow compression type specified. If this option is not negative, we will try to make sure compressed size is just above this value. In normal cases, at least this percentage of data will be compressed. When we are compacting to a new file, here is the criteria whether it needs to be compressed: assuming here are the list of files sorted by generation time: [ A1...An B1...Bm C1...Ct ], where A1 is the newest and Ct is the oldest, and we are going to compact B1...Bm, we calculate the total size of all the files as total_size, as well as the total size of C1...Ct as total_C, the compaction output file will be compressed iff total_C / total_size < this percentage
 
-<li> <code>CompactionOptionsUniversal::stop_style</code> - The algorithm used to stop picking files into a single compaction run. Can be kCompactionStopStyleSimilarSize (pick files of similar size) or kCompactionStopStyleTotalSize (total size of picked files > next file).
+<li> <code>CompactionOptionsUniversal::stop_style</code> - The algorithm used to stop picking files into a single compaction run. Can be <code>kCompactionStopStyleSimilarSize</code> (pick files of similar size) or <code>kCompactionStopStyleTotalSize</code> (total size of picked files > next file). Default: <code>kCompactionStopStyleTotalSize</code>
 
-Default: kCompactionStopStyleTotalSize
 </ul>
 
 ## FIFO Compaction Style
