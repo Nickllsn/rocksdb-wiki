@@ -73,15 +73,17 @@ Here we give overview of the options that impact behavior of Compactions:
 Other options impacting performance of compactions and when they get triggered are:
 <ul>
 
-<li> <code>DBOptions::access_hint_on_compaction_start</code> - Specify the file access pattern once a compaction is started. It will be applied to all input files of a compaction. Default: NORMAL
+<li> <code>DBOptions::access_hint_on_compaction_start</code> (Default: NORMAL) - Specify the file access pattern once a compaction is started. It will be applied to all input files of a compaction. Other AccessHint settings - <code>NONE, SEQUENTIAL, WILLNEED </code>
 
-<li> <code>ColumnFamilyOptions::level0_file_num_compaction_trigger</code> - Number of files to trigger level-0 compaction. A negative value means that level-0 compaction will not be triggered by number of files at all.
+<li> <code>ColumnFamilyOptions::level0_file_num_compaction_trigger</code> (Default: 4) - Number of files to trigger level-0 compaction. A negative value means that level-0 compaction will not be triggered by number of files at all. 
 
-<li> <code>AdvancedColumnFamilyOptions::target_file_size_base</code> and <code>Options::target_file_size_multiplier</code> - Target file size for compaction. target_file_size_base is per-file size for level-1. Target file size for level L can be calculated by target_file_size_base * (target_file_size_multiplier ^ (L-1)) For example, if target_file_size_base is 2MB and target_file_size_multiplier is 10, then each file on level-1 will be 2MB, and each file on level 2 will be 20MB, and each file on level-3 will be 200MB. Default <code>target_file_size_base</code> is 64MB and default <code>target_file_size_multiplier</code> is 1.
+<li> <code>AdvancedColumnFamilyOptions::target_file_size_base</code> and <code>AdvancedColumnFamilyOptions::target_file_size_multiplier</code> - Target file size for compaction. target_file_size_base is per-file size for level-1. Target file size for level L can be calculated by target_file_size_base * (target_file_size_multiplier ^ (L-1)) For example, if target_file_size_base is 2MB and target_file_size_multiplier is 10, then each file on level-1 will be 2MB, and each file on level 2 will be 20MB, and each file on level-3 will be 200MB. Default <code>target_file_size_base</code> is 64MB and default <code>target_file_size_multiplier</code> is 1.
 
-<li> <code>AdvancedColumnFamilyOptions::max_compaction_bytes</code> - Maximum number of bytes in all compacted files. We avoid expanding the lower level file set of a compaction if it would make the total compaction cover more than this amount.
+<li> <code>AdvancedColumnFamilyOptions::max_compaction_bytes (Default: target_file_size_base * 25)</code>
+ - Maximum number of bytes in all compacted files. We avoid expanding the lower level file set of a compaction if it would make the total compaction cover more than this amount.
 
-<li> <code>DBOptions::max_background_compactions</code> - Maximum number of concurrent background jobs, submitted to the default LOW priority thread pool
+<li> <code>DBOptions::max_background_jobs </code> (Default: 2) - Maximum number of concurrent background jobs (compactions and flushes)
+
 <li> <code>DBOptions::compaction_readahead_size</code> - If non-zero, we perform bigger reads when doing compaction. If you're running RocksDB on spinning disks, you should set this to at least 2MB. We enforce it to be 2MB if you don't set it with direct I/O. 
 </ul>
 
