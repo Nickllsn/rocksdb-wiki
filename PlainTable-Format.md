@@ -13,7 +13,6 @@ Limitations:
 * `Iterator.Prev()` is not supported
 * Non-prefix-based `Seek()` is not supported
 * Table loading is slower for building indexes
-* Only support mmap mode.
 
 We have plan to reduce some of the limitations.
  
