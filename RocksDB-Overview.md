@@ -67,7 +67,7 @@ RocksDB uses a checksum to detect corruptions in storage. These checksums are fo
 RocksDB dynamically detects and utilizes CPU checksum offload support. 
 
 #### Multi-Threaded Compactions
-Compactions are needed to remove multiple copies of the same key that may occur if an application overwrites an existing key. Compactions also process deletions of keys. Compactions may occur in multiple threads if configured appropriately. 
+In the presence of ongoing writes, compactions are needed for space efficiency, read (query) efficiency, and timely data deletion. Compaction removes key-value bindings that have been deleted or overwritten, and re-organizes data for query efficiency. Compactions may occur in multiple threads if configured.
 
 The entire database is stored in a set of _sstfiles_. When a _memtable_ is full, its content is written out to a file in Level-0 (L0) of the LSM tree. RocksDB removes duplicate and overwritten keys in the memtable when it is flushed to a file in L0. In _compaction_, some files are periodically read in and merged to form larger files, often going into the next LSM level (such as L1, up to Lmax). 
 
