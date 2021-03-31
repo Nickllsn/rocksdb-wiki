@@ -83,6 +83,7 @@
 ** [[RocksDB-Trace,-Replay,-Analyzer,-and-Workload-Generation | RocksDB Trace, Replay, Analyzer, and Workload Generation]]
 ** [[Block-cache-analysis-and-simulation-tools | Block cache analysis and simulation tools]]
 ** [[IO-Tracer-and-Parser | IO Tracer and Parser]]
+** [[Write-Batch-With-Index | Write Batch With Index]]
 * '''Implementation Details'''
 ** [[Delete Stale Files]]
 ** [[Partitioned-Index-Filters | Partitioned Index/Filters]]
