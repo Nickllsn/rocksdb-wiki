@@ -62,7 +62,7 @@ Second, we implement it with the existing rocksdb support. Pseudo-code follows:
       virtual void Add(const string& key, uint64_t value) {
         uint64_t base;
         if (!Get(key, &base)) {
-          base = kDefaultValue;
+          base = kDefaultCount;
         }
         Set(key, base + value);
       }
