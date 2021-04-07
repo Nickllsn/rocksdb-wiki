@@ -5,3 +5,5 @@
 **Who’s afraid of uncorrectable bit errors? online recovery of flash errors with distributed redundancy**, Amy Tai, Andrew Kryczka, Shobhit O. Kanaujia, Kyle Jamieson, Michael J. Freedman, and Asaf Cidon. 2019. In Proceedings of the 2019 USENIX Conference on Usenix Annual Technical Conference (USENIX ATC ’19). USENIX Association, USA, 977–991, [link](https://www.usenix.org/system/files/atc19-tai.pdf).
 
 **Characterizing, Modeling, and Benchmarking RocksDB Key-Value Workloads at Facebook**, Zhichao Cao, Siying Dong, Sagar Vemuri, and David H.C. Du, 18th USENIX Conference on File and Storage Technologies (FAST20), USA, 209--223. [link](https://www.usenix.org/system/files/fast20-cao_zhichao.pdf).
+
+**Evolution of Development Priorities in Key-value Stores Serving Large-scale Applications: The RocksDB Experience**, Siying Dong, Andrew Kryczka, and Yanqin Jin, Facebook Inc.; Michael Stumm, University of Toronto, 19th USENIX Conference on File and Storage Technologies (FAST 21). [link](https://www.usenix.org/conference/fast21/presentation/dong)
