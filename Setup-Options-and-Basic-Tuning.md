@@ -96,7 +96,7 @@ If you are using flash storage and the `discard` flag, trimming will be employed
 The SST File Manager can be enabled, by setting the `db_options.sst_file_manager` option. Details of the SST File Manager can be seen here: [sst_file_manager_impl.h](https://github.com/facebook/rocksdb/blob/5.14.fb/util/sst_file_manager_impl.h#L28).
 
 ## Other General Options
-Below are a number of options, where we feel the values set achieve reasonable out-of-box performance for general workloads. We didn't change these options because of the concern of incompatibility or regression when users upgrade their existing RocksDB instance to a newer version. We suggest that users tart their new DB projects with these settings:
+Below are a number of options, where we feel the values set achieve reasonable out-of-box performance for general workloads. We didn't change these options because of the concern of incompatibility or regression when users upgrade their existing RocksDB instance to a newer version. We suggest that users start their new DB projects with these settings:
 
 ```c++
 cf_options.level_compaction_dynamic_level_bytes = true;
