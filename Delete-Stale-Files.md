@@ -50,6 +50,6 @@ In Two-Phase-Commit (2PC) case, there are two log entries for one write: one pre
    Prepare Tx5 Write (K5, V5)
 -------------- <= Memtable Flush   <<<< Point C
 ```
-In _Point A_, although the memtable is flushed, 001.log is not qualified to be deleted, because Tx2 and Tx3 are not commited yet. Similarly, in _Point B_, 0001.log still isn't qualified to be deleted, because Tx3 is not yet commited. Only in _Point C_, 001.log can be deleted. But 002.log still can't be deleted because of Tx4.
+In _Point A_, although the memtable is flushed, 001.log is not qualified to be deleted, because Tx2 and Tx3 are not commited yet. Similarly, in _Point B_, 001.log still isn't qualified to be deleted, because Tx3 is not yet commited. Only in _Point C_, 001.log can be deleted. But 002.log still can't be deleted because of Tx4.
 
 RocksDB use an intricate low-lock data structure to determine a log file is qualified to be deleted or not.
