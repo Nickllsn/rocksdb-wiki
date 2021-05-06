@@ -1,8 +1,10 @@
 ### Backup API
 
-`BackupEngine` is an object managing a directory of backed-up DBs, with functions to create, restore, delete, and inspect backup DBs. The on-disk format is specific to BackupEngine so that (a) files can be shared between backups, and (b) extra metadata can be associated with backups, for data integrity and other purposes. The C++ API is in `include/rocksdb/utilities/backupable_db.h` (unfortunate legacy name).
+`BackupEngine` is an object managing a directory of backed-up DBs, with functions to create, restore, delete, and inspect backup DBs. The on-disk format is specific to BackupEngine so that (a) files can be shared between backups even without hard links, and (b) extra metadata can be associated with backups, for data integrity and other purposes. The C++ API is in `include/rocksdb/utilities/backupable_db.h` (unfortunate legacy name).
 
 A key feature of BackupEngine is taking backups from one `FileSystem` abstraction to another, such as from a local filesystem to a remote filesystem that is not provided through an OS abstraction. Writes are bound by a configurable `RateLimiter` and can use many threads. Checksums are computed for added data integrity, with the best data integrity provided when the DB uses whole file checksums with `file_checksum_gen_factory`.
+
+BackupEngine is thread-safe (though hasn't always been so), though complex safety rules apply if accessing a backup directory from more than one BackupEngine object simultaneously. (See the aPI documentation.) `BackupEngineReadOnly` provides a safer abstraction when writing is not intended.
 
 ### Creating and verifying a backup
 
@@ -111,11 +113,11 @@ Also beware that performance is decided by reading from local db and copying to 
 
 ### Under the hood
 
-When you call `BackupEngine::CreateNewBackup()`, it does the following:
+Creating backups is built on [checkpoint](https://github.com/facebook/rocksdb/wiki/Checkpoints). When you call `BackupEngine::CreateNewBackup()`, it does the following:
 
 1. Disable file deletions
 2. Get live files (this includes table files, current, options and manifest file).
-3. Copy live files to the backup directory. Since table files are immutable and filenames unique, we don't copy a table file that is already present in the backup directory. For example, if there is a file `00050.sst` already backed up and `GetLiveFiles()` returns `00050.sst`, we will not copy that file to the backup directory. However, checksum is calculated for all files regardless if a file needs to be copied or not. If a file is already present, the calculated checksum is compared against previously calculated checksum to make sure nothing crazy happened between backups. If a mismatch is detected, backup is aborted and the system is restored back to the state before `BackupEngine::CreateNewBackup()` is called. One thing to note is that a backup abortion could mean a corruption from a file in backup directory or the corresponding live file in current DB. Options, manifest and current files are always copied to the private directory, since they are not immutable.
+3. Copy live files to the backup directory. Since table files are immutable and filenames unique, we don't copy a table file that is already present in the backup directory. Since version 6.12, we essentially have unique identifiers for SST files, using file numbers and DB session IDs in the SST file properties. Options, manifest and current files are always copied to the private directory, since they are not immutable.
 4. If `flush_before_backup` was set to false, we also need to copy log files to the backup directory. We call `GetSortedWalFiles()` and copy all live files to the backup directory.
 5. Re-enable file deletions
 
@@ -126,10 +128,6 @@ We can store user-defined metadata in the backups. Pass your metadata to `Backup
 We also backup and restore the options file now. After restore, you can load the options from db directory using `rocksdb::LoadLatestOptions()` or `rocksdb:: LoadOptionsFromFile()`. The limitation is that not everything in options object can be transformed to text in a file. You still need a few steps to manually set up [missing items](https://github.com/facebook/rocksdb/wiki/RocksDB-Options-File) in options after restore and load. Good news is that you need much less than previously.
 
 You need to instantiate some env and initialize `BackupableDBOptions::backup_env` for backup_target. Put your backup root directory in `BackupableDBOptions::backup_dir`. Under the directory the files will be organized in the structure mentioned above.
-
-`BackupableDBOptions::share_table_files` controls whether backups are done incrementally. If true, SST files will go under a "shared/" subdirectory. Conflicts can arise when different SST files use the same name (e.g., when multiple databases have the same target backup directory).
-
-`BackupableDBOptions::share_files_with_checksum` controls how shared files are identified. If true, shared SST files are identified using checksum, size, and seqnum. This prevents the conflicts mentioned above when multiple databases use a common target backup directory.
 
 `BackupableDBOptions::max_background_operations` controls the number of threads used for copying files during backup and restore. For distributed file systems like HDFS, it can be very beneficial to increase the copy parallelism.
 
