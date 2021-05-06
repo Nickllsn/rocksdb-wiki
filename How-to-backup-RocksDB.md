@@ -1,6 +1,8 @@
 ### Backup API
 
-For the C++ API, see `include/rocksdb/utilities/backupable_db.h`. The key abstraction is the backup engine, which exposes simple interfaces to create backups, get info about backups, and restore from backup. There are two distinct representations of backup engines: (1) `BackupEngine` for creating new backups, and (2) `BackupEngineReadOnly` for restoring from backup. Either one can be used to get info about backups.
+`BackupEngine` is an object managing a directory of backed-up DBs, with functions to create, restore, delete, and inspect backup DBs. The on-disk format is specific to BackupEngine so that (a) files can be shared between backups, and (b) extra metadata can be associated with backups, for data integrity and other purposes. The C++ API is in `include/rocksdb/utilities/backupable_db.h` (unfortunate legacy name).
+
+A key feature of BackupEngine is taking backups from one `FileSystem` abstraction to another, such as from a local filesystem to a remote filesystem that is not provided through an OS abstraction. Writes are bound by a configurable `RateLimiter` and can use many threads. Checksums are computed for added data integrity, with the best data integrity provided when the DB uses whole file checksums with `file_checksum_gen_factory`.
 
 ### Creating and verifying a backup
 
@@ -48,9 +50,9 @@ This simple example will create a couple backups in "/tmp/rocksdb_backup". Note 
 
 Backups are normally incremental (see `BackupableDBOptions::share_table_files`). You can create a new backup with `BackupEngine::CreateNewBackup()` and only the new data will be copied to backup directory (for more details on what gets copied, see [Under the hood](https://github.com/facebook/rocksdb/wiki/How-to-backup-RocksDB#under-the-hood)).
 
-Once you have some backups saved, you can issue `BackupEngine::GetBackupInfo()` call to get a list of all backups together with information on timestamp of the backup and the size (please note that sum of all backups' sizes is bigger than the actual size of the backup directory because some data is shared by multiple backups). Backups are identified by their always-increasing IDs.
+Once you have some backups saved, you can issue `BackupEngine::GetBackupInfo()` call to get a list of all backups together with information on timestamp and logical size of each backup. File details are optionally returned, from which sharing details can be determined. `GetBackupInfo()` even provides a way to open a backup in-place as a read-only DB, which could be useful for inspecting the exact state, etc. Backups are identified by simple increasing integer IDs, which can be saved in an output parameter when creating a new backup or taken from `GetBackupInfo()`.
 
-When `BackupEngine::VerifyBackups()` is called, it checks the file sizes in the backup directory against the original sizes of the corresponding files in the db directory. However, we do not verify checksums since it would require reading all the data. Note that the only valid use case for `BackupEngine::VerifyBackups()` is invoking it on a backup engine after that same engine was used for creating backup(s) because it uses state captured during backup time.
+When `BackupEngine::VerifyBackup()` is called, it checks the file sizes in the backup directory against the expected sizes recorded from the original DB directory. Checksum verification is optional but requires reading all the data. In either case, the purpose is to check for some sort of quiet failure during backup creation or accidental corruption afterward. `BackupEngine::Open()` essentially does a `VerifyBackup()`, without checksums, on each backup to determine whether to classify it as corrupt.
 
 ### Restoring a backup
 
@@ -76,13 +78,10 @@ This code will restore the first backup back to "/tmp/rocksdb". The first parame
 
 Checksum is calculated for any restored file and compared against the one stored during the backup time. If a checksum mismatch is detected, the restore process is aborted and `Status::Corruption` is returned.
 
-You must reopen any live databases to see the restored data.
-
 ### Backup directory structure
 
 ```
 /tmp/rocksdb_backup/
-├── LATEST_BACKUP
 ├── meta
 │   └── 1
 ├── private
@@ -94,15 +93,13 @@ You must reopen any live databases to see the restored data.
     └── 000007_1498774076_590.sst
 ```
 
-`LATEST_BACKUP` is a file containing the highest backup ID. In our example above, it contains "1". It was used to for getting latest backup number, but no longer needed since there're easier ways to get the number from META. The file will be removed in RocksDB 5.0.
-
 `meta` directory contains a "meta-file" describing each backup, where its name is the backup ID. For example, a meta-file contains a listing of all files belonging to that backup. The format is described fully in the implementation file (`utilities/backupable/backupable_db.cc`).
 
 `private` directory always contains non-SST files (options, current, manifest, and WALs). In case `Options::share_table_files` is unset, it also contains the SST files.
 
-`shared` directory (not shown) contains SST files when `Options::share_table_files` is set and `Options::share_files_with_checksum` is unset. In this directory, files are named using only by their name in the original DB. So, it should only be used to backup a single RocksDB instance; otherwise, filenames can conflict.
-
 `shared_checksum` directory contains SST files when both `Options::share_table_files` and `Options::share_files_with_checksum` are set. In this directory, files are named using their name in the original database, size, and checksum. These attributes uniquely identify files that can come from multiple RocksDB instances. 
+
+Deprecated: `shared` directory (not shown) contains SST files when `Options::share_table_files` is set and `Options::share_files_with_checksum` is false. In this directory, files are named using only by their name in the original DB. In the presence of restoring from a backup other than latest, this could lead to corruption even when backing up only a single DB.
 
 ### Backup performance
 
