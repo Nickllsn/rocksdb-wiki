@@ -31,7 +31,7 @@ Defined in [include/rocksdb/options.h](https://github.com/facebook/rocksdb/blob/
 ColumnFamilyHandle
 ```
 
-Column Families are handled and referenced with a `ColumnFamilyHandle`. Think of it as a open file descriptor. You need to delete all `ColumnFamilyHandle`s before you delete your DB pointer. One interesting thing: Even if `ColumnFamilyHandle` is pointing to a dropped Column Family, you can continue using it. The data is actually deleted only after you delete all outstanding `ColumnFamilyHandle`s.
+Column Families are handled and referenced with a `ColumnFamilyHandle`. Think of it as an open file descriptor. You need to delete all `ColumnFamilyHandle`s before you delete your DB pointer. One interesting thing: Even if `ColumnFamilyHandle` is pointing to a dropped Column Family, you can continue using it. The data is actually deleted only after you delete all outstanding `ColumnFamilyHandle`s.
 
 ```cpp
 DB::Open(const DBOptions& db_options, const std::string& name, const std::vector<ColumnFamilyDescriptor>& column_families, std::vector<ColumnFamilyHandle*>* handles, DB** dbptr);
