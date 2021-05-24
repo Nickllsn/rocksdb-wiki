@@ -4,44 +4,38 @@ The `Configurable` class provides the basic framework for managing the configura
 * Comparing to configured objects for equivalence (`AreEquivalent`);
 * Listing the configuration options for an object (`GetOptionsNames`);
 * Get the underlying options struct(s) for an object (`GetOptions`)
+* Initializing the object (`PrepareOptions`)
+* Validating the configured objects (`ValidateOptions`)
 
-These operations are typically provided by the `Configurable` class, simply by inheriting from the class and registering the associated options with the infrastructure.  To register an object with the `Configurable` infrastructure, an `OptionTypeInfo` map and associated options object must be registered.
+These operations are typically provided by the `Configurable` class by inheriting from the class and registering the associated options with the infrastructure.  To register an object with the `Configurable` infrastructure, an `OptionTypeInfo` map and associated options object must be registered.  This registration is almost always done in the constructor:
+`static std::unordered_map<std::string, OptionTypeInfo>
+    block_based_table_type_info = { /* Register all the Options */};
+BlockBasedTableFactory::BlockBasedTableFactory(
+    const BlockBasedTableOptions& _table_options)
+    : table_options_(_table_options) {
+  InitializeOptions();
+  RegisterOptions(&table_options_, &block_based_table_type_info);
+}
+`
+Most `Configurable` classes use a struct (e.g, `PlainTableOptions`, `BlockBasedTableOptions`) to store their configuration data.  An instance of this struct is a member of the `Configurable` class and contains the configuration data for that instance.  These structs should typically define a "static const char *kName()" method that defines their name/class with this configurable object (e.g. `BlockBasedTableOptions`)
 
-## The Instance Options struct
-Most `Configurable` classes use a struct (e.g, `PlainTableOptions`, `BlockBasedTableOptions`) to store their configuration data.  An instance of this "InstanceOptions" struct is a member of the `Configurable` class and contains the configuration data for that instance.
+Some objects may have multiple configuration objects, which can all be registered via calling `RegisterOptions` with the different option sets.
 
 In order to be retrieved via the `GetOptions` method, the InstanceOptions must define a method `static const char *kName()`.  This method should return the name of this struct (e.g, `BlockBasedTableOptions`).
+`struct BlockBasedTableOptions {
+  static const char* kName() { return "BlockTableOptions"; };
+  // The Table Properties
+};
+const auto new_bbto = options.table_factory->GetOptions<BlockBasedTableOptions>();`
+
+Using the kName methodology, the `BlockBasedTableOptions` was registered with the factory in the constructor and can be returned -- with type-checking -- via the `GetOptions` method.
+
 
 ## OptionTypeInfo and OptionTypeMap
 The `OptionTypeInfo` class associates a field in the InstanceOptions struct (via its offset), with how to configure that field.  The `OptionTypeInfo` contains the offset of the field within the struct, as well as its type (e.g, `kInt`, `kString`, etc).  The `OptionTypeFlags` provide additional information about how the infrastructure should treat this field.  For discussion on advanced `OptionTypes` (such as Structs, Pointers, Vectors, Enums), refer to the Advanced OptionTypes section below.
 
 A static map of names to `OptionTypeInfo` is used to associate an option name with the field (`OptionTypeInfo`) object.  The name will be how that option is referred to for configuration and option settings.  Within an object, names must be unique.
 
-## Registering Configuration Options
-
-The InstanceOptions object must be registered with the `Configurable` infrastructure.  This registration is done in the object constructor.  For example, the following code registers the `BlockBasedTableOptions` (`table_options_`) for this factory with its options settings (`block_based_table_type_info`): 
-
-    static std::unordered_map<std::string, OptionTypeInfo> block_based_table_type_info = {
-    #ifndef ROCKSDB_LITE
-    ....
-    {"block_align",
-          {offsetof(struct BlockBasedTableOptions, block_align),
-           OptionType::kBoolean, OptionVerificationType::kNormal,
-           OptionTypeFlags::kNone}},
-    ....
-    #endif // ROCKSDB_LITE
-    };
-
-    BlockBasedTableFactory::BlockBasedTableFactory(const BlockBasedTableOptions& opts)
-    : table_options_(_opts) {
-
-       ConfigurableHelper::RegisterOptions(*this, &table_options_,
-                                      &block_based_table_type_info);
-    }
-
-By performing this registration, the options for the `BlockBasedTableFactory` associated with `BlockBasedTableOptions` can be configured by the `Configurable` class.
-
-Some objects may have multiple configuration objects, which can all be registered via calling `RegisterOptions` with the different option sets.
 
 ## Advanced Configurable Methods
 
