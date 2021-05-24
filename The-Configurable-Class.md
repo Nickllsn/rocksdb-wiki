@@ -8,16 +8,14 @@ The `Configurable` class provides the basic framework for managing the configura
 * Validating the configured objects (`ValidateOptions`)
 
 These operations are typically provided by the `Configurable` class by inheriting from the class and registering the associated options with the infrastructure.  To register an object with the `Configurable` infrastructure, an `OptionTypeInfo` map and associated options object must be registered.  This registration is almost always done in the constructor:
-<pre>
-`static std::unordered_map<std::string, OptionTypeInfo>`
-    `block_based_table_type_info = { /* Register all the Options */};`
-`BlockBasedTableFactory::BlockBasedTableFactory(`
-    `const BlockBasedTableOptions& _table_options)`
-    `: table_options_(_table_options) {`
-  `InitializeOptions();`
-  `RegisterOptions(&table_options_, &block_based_table_type_info);`
-`}`
-</pre>
+```static std::unordered_map<std::string, OptionTypeInfo>
+    block_based_table_type_info = { /* Register all the Options */};
+BlockBasedTableFactory::BlockBasedTableFactory(
+    const BlockBasedTableOptions& _table_options)
+    : table_options_(_table_options) {
+  InitializeOptions();
+  RegisterOptions(&table_options_, &block_based_table_type_info);
+}```
 
 Most `Configurable` classes use a struct (e.g, `PlainTableOptions`, `BlockBasedTableOptions`) to store their configuration data.  An instance of this struct is a member of the `Configurable` class and contains the configuration data for that instance.  These structs should typically define a "static const char *kName()" method that defines their name/class with this configurable object (e.g. `BlockBasedTableOptions`)
 
