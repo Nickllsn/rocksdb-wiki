@@ -24,11 +24,13 @@ Most `Configurable` classes use a struct (e.g, `PlainTableOptions`, `BlockBasedT
 Some objects may have multiple configuration objects, which can all be registered via calling `RegisterOptions` with the different option sets.
 
 In order to be retrieved via the `GetOptions` method, the InstanceOptions must define a method `static const char *kName()`.  This method should return the name of this struct (e.g, `BlockBasedTableOptions`).
-`struct BlockBasedTableOptions {
+```
+struct BlockBasedTableOptions {
   static const char* kName() { return "BlockTableOptions"; };
   // The Table Properties
 };
-const auto new_bbto = options.table_factory->GetOptions<BlockBasedTableOptions>();`
+const auto new_bbto = options.table_factory->GetOptions<BlockBasedTableOptions>();
+```
 
 Using the kName methodology, the `BlockBasedTableOptions` was registered with the factory in the constructor and can be returned -- with type-checking -- via the `GetOptions` method.
 
