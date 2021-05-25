@@ -1,4 +1,14 @@
-# Before Contribution
+# Ways to Contribute
+Other than contributing code changes, there're lots of other ways to contribute to the RocksDB community. For example:
+* Add or update document, our github wiki is open for anyone to edit;
+* Answer questions on the [user group](https://groups.google.com/g/rocksdb), [stackoverflow](https://stackoverflow.com/questions/tagged/rocksdb), [facebook group](https://www.facebook.com/groups/rocksdb.dev/);
+* Report issue with detailed information, if possible attache a test with that;
+* Investigate and fix an issue; We would appreciate if you could help to reproduce the issue, which is typically the hardest part. If you're looking for an open issue to work on, here is the list of issues [up for grab](https://github.com/facebook/rocksdb/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc+label%3Aup-for-grabs+no%3Aassignee);
+* Review and test a PR. We have some PRs pending review, your reviewing or test can reduce the reviewing load on us;
+* Submit new feature request or implementation. We welcome any feature suggestions, for new feature implementation, please create an issue with the design proposal first. It can help to get more engagement and discussion before reviewing your implementation;
+* Help ongoing features development, here is list of [new features](https://github.com/facebook/rocksdb/wiki/Projects-Being-Developed) that's actively developing, help us to complete the feature development.
+
+# Before Code Contribution
 Before contributing to RocksDB, please make sure that you are able to sign CLA. Your change will not be merged unless you have proper CLA signed. See https://code.facebook.com/cla for more information.
 
 # Basic Development Workflow
@@ -10,7 +20,7 @@ As most open-source projects in github, RocksDB contributors work on their fork,
 
 ## Build Systems
 
-RocksDB uses gtest. The makefile used for _GNU make_ has some supports to help developers run all unit tests in parallel, which will be introduced below. If you use cmake, you might need find your way to run all the unit tests (you are welcome to contribute build system to make it easier).
+RocksDB uses gtest. The makefile used for _GNU make_ has some supports to help developers run all unit tests in parallel, which will be introduced below. If you use cmake, you can run the tests with `ctest`.
 
 ## Run Unit Tests In Parallel
 
