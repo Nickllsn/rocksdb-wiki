@@ -25,7 +25,7 @@ The final argument to `CreateFromString` returns the newly created object.  Depe
 
 The `ConfigOptions` parameter controls the behavior of the `CreateFromString` method.  For example, if `ignore_unknown_options=true', then errors will not be reported if the options.
 
-The `CreateFromString` method should support both "built-in" and "registered" objects.  The "built-in" types are built into RocksDB and are always available.  The "registered" types are factories registered with the ObjectRegistry known at run-time.  Helper methods are defined in `options/customizable_helper.h` to make it easier to write the `CreateFromString` factories.
+The `CreateFromString` method should support both "built-in" and "registered" objects.  The "built-in" types are built into RocksDB and are always available.  The "registered" types are factories registered with the `ObjectRegistry` at run-time.  Helper methods are defined in `rocksdb/utilities/customizable_util.h` to make it easier to write the `CreateFromString` factories.
 
 ### Instance Classes
 
@@ -53,11 +53,11 @@ The `Customizable` class provides a `GetId()` method.  By default, the `GetId()`
 
 The `IsInstanceOf` method can be used to tell if a given object is an instance of the input name.  Typically, this is equivalent to checking if the instance name is equivalent to the class name.  However, there may be some classes that are intermediary classes (like a `LRUCache` is an instance of a `ShardedCache` as well).  In this case, the intermediary class should implement `IsInstanceOf` to add itself to the check.
 
-The Customizable base class provides reflection-like functionality via the `CastAs<T>` method.  This method is useful if a specific implementation of the customizable is required.  For example:
+The Customizable base class provides reflection-like functionality via the `CheckCast<T>` method.  This method is useful if a specific implementation of the customizable is required.  For example:
 
     std::shared_ptr<TableFactory> table_factory;
     Status s = TableFactory::CreateFromString(ConfigOptions(), "BlockBasedTable", &table_factory);
-    auto bbtf = table_factory->CastAs<BlockBasedTableFactory>();
+    auto bbtf = table_factory->CheckCast<BlockBasedTableFactory>();
 
 This example will set `bbtf` to the `BlockBasedTableFactory`.  If the table_factory was not block-based, `bbtf` would be set to `nullptr`.
 
