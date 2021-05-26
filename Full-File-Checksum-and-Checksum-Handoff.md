@@ -1,11 +1,11 @@
-## Background and motivations
+## Full File Checksum Background and Motivations
 **SST integrity:** In current RocksDB, we calculate the checksum for block (e.g., data block) before they are flushed to file system and store the checksum in block trailer. When reading the blocks, the checksum is verified. It ensures the correctness of data block. However, to better protect the data in RocksDB, checksum for each SST file is needed, especially when the SST files are stored remotely or the SST file are moved or copied. File might be corrupted during the transmission or when it is stored in the storage.
 
 **SST identity:** If a wrong SST file is transferred to a RocksDB SST file directory, all block checksum will match, but it doesn't contain the data we want. This usually can be caught by file name and file size mismatch because the chance that two different SST files share the same size is very small, but it may not be a good assumption to make. A full file checksum
 
 SST file checksum can be used when: 1) SST files are copied to other places (e.g., backup, move, or replicate); 2) SST files are stored remotely, 3) ingesting external SST files to RocksDB, 4) verify the SST file when the whole file is read in DB (e.g., compaction). 
 
-## Design
+## Full File Checksum Design
 1. where to generate: SST file checksum is generated when a SST file is generated in RocksDB (1. flush Memtable 2. compaction) via writeable_file_writer.
 2. Flexibility
     1. options.file_checksum_gen_factory is for upper-layer applications to plugin a specific file checksum generator factory implementation. FileChecksumGenFactory creates a FileChecksumGenerator object for each SST file and it generates the file checksum for a certain file. The object IS NOT shared, so FileChecksumGenerator can store the intermediate data during checksum generating in the object and the implementation does not need to be thread safe. 
@@ -19,7 +19,7 @@ SST file checksum can be used when: 1) SST files are copied to other places (e.g
     2. we store the checksum function name and checksum value in MANIFEST for persistency
 5. Tools: Dump the checksum of all SST file from MANIFEST in a map (in ldb)
 
-## How to use
+## How to Use Full File Checksum
 In order to enable the full file checksum, user needs to initialize the Options.file_checksum_gen_factory. For example: 
 ```
 Options options;
@@ -72,8 +72,48 @@ In the current stage, we do not provide a public db interface to list or get the
 ```
 ./ldb --db=<db path> file_checksum_dump.
 ```
-## The Next Step
+## The Next Step of Full File Checksum
 We plan to work on following:
 1. Take advantage of SST file checksum with backup engine.
 2. Work with some use cases to apply the full file checksum.
 3. Implement WAL file checksum and store them in manifest too.
+
+## File Write Checksum Handoff Background
+In current RocksDB, we already have the full SST file checksum generated during Flush, Compaction, and SstFileWriter (see Full File Checksum wiki). Applications plugin the FileChecksumGenFactory to enable SST file checksum and it will create a file checksum generator for each SST file. For Flush and Compaction, the generated SST file checksum is stored in Manifest such that later on the applications can use it for file identity and integrity (e.g, move, copy, ingest) check or verification
+
+However, it might be too late to find the file corruption that happens before SST/WAL/Manifest write (e.g., bit flip or other CPU and Memory related corruption) after the file is stored for a long time. Therefore, we need a mechanism to achieve checksum handoff during file write, which passes the data verification information together with data. To enable checksum handoff, the underlying storage system needs to support the checksum verification.
+
+## File Write Checksum Handoff Design Details
+1. who generates the checksum: the checksum is generated for each piece of data that will be written to the storage layer that is at FileSystem/Env WritableFile::Append(). Currently, we only support crc32c as the checksum type. Note that, the checksum is calculated after the rate limiter.
+2. who brings the checksum information: A data structure called DataVerificationInfo is introduced to carry the checksum and potentially other data verification information with data.
+
+```
+// A data structure brings the data verification information, which is
+// used together with data being written to a file.
+struct DataVerificationInfo {
+  // checksum of the data being written.
+  Slice checksum;
+};
+```
+3. How it is passed to the lower layers: we introduce the new interface in File System and Env WritableFile class.
+```
+  virtual IOStatus Append(const Slice& data, const IOOptions& options,
+                          const DataVerificationInfo& /* verification_info */,
+                          IODebugContext* dbg)
+```
+To achieve the checksum verification, the user-customized storage layer should be able to re-calculate the crc32c checksum and compare it with the one in the DataVerificationInfo. For example, in a distributed file system, the wrap layer will receive the data and checksum information from WritableFile::Append. the client-side can do the verification or the server-side will do the check before data is persisted. Once the mismatch is found, the error code will be returned to RocksDB and RocksDB can handle it.
+4. The control mechanism: checksum handoff is turned off as default. Currently, we support three types of files: 1) SST file, 2) Manifest, 3) WAL. To enable checksum handoff for certain file type, add the file type to the options 
+```
+FileTypeSet checksum_handoff_file_types;
+```
+For example, if  we want to enable checksum handoff for WAL and Manifest. The following should be set:
+```
+Options options = CurrentOptions();
+    options.checksum_handoff_file_types.Add(FileType::kWalFile);
+    options.checksum_handoff_file_types.Add(FileType::kDescriptorFile);
+```
+5. Performance overhead: Checksum calculate and verification has CPU overhead. If the existing storage system already has the checksum calculation and verification mechanism, the checksum handoff may be able to move the calculation logic up to RocksDB and avoid the extra overhead. It depends on the storage layer implementation.
+
+## Future Work of File Write Checksum Handoff
+1. The file data (e.g., data block of SST file and log record of WAL and Manifest file) is created before WritableFileWrite::Append is calculated. After Append is called, the original data may be memcpy to a write buffer and may be segmented by the rate-limiter, which happens before the checksum is calculated. In the next step, we hope to generate the checksum earlier, and also, if we can effectively use the existing checksum in the SST file or WAL/Manifest file, it will save the CPU overhead.
+2. support other checksum types or user-customized checksum type for checksum handoff (similar to full file checksum plugin)
