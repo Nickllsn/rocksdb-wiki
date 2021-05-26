@@ -46,7 +46,7 @@ The <code>CompactRangeOptions</code> supports the following options -
 
 <li><code>CompactRangeOptions::target_path_id</code> Compaction outputs will be placed in options.db_paths[target_path_id] directory.
 
-<li><code>CompactRangeOptions::bottommost_level_compaction</code> When set to <code>BottommostLevelCompaction::kSkip</code>, or when set to <code>BottommostLevelCompaction::kIfHaveCompactionFilter</code> and a compaction filter is defined for the column family, the bottommost level files are not compacted.
+<li><code>CompactRangeOptions::bottommost_level_compaction</code> When set to <code>BottommostLevelCompaction::kSkip</code>, or when set to <code>BottommostLevelCompaction::kIfHaveCompactionFilter</code> (default) and a compaction filter is **not** defined for the column family, the bottommost level files are not compacted. <code>BottommostLevelCompaction::kForce</code> can force the compaction, which could also avoid trivial move to the bottommost level.
 </ul>
 
 ##  CompactFiles
