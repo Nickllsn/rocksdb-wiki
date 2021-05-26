@@ -1,0 +1,2 @@
+Trivial move is type of compaction that moves the SST file directly to the next level without changing the file. It happens when there's no overlap in the next level.
+![](https://github.com/facebook/rocksdb/blob/gh-pages-old/pictures/trivial_move.png)
