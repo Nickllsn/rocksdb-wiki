@@ -8,6 +8,10 @@ Over time, we will implement new functionality enabled by this separation -
 1. Richer error handling - A compliant FileSystem implementation can return information about an IO error, such as whether its transient/retryable, permanent data-loss, file scope or entire file system etc. in ```IOStatus```, which will allow RocksDB to do more intelligent error handling.
 2. Fail fast - For file systems that allow callers to provide a timeout for an IO, RocksDB can provide provide better SLAs for user reads by providing an option to specify a deadline, and failing a Get/MultiGet as soon as the deadline is exceeded. This is an ongoing project.
 
+### Remote Compaction
+One main benefit of Remote Storage is the DB can be accessed by multiple DB instances. Remote Compaction project utilizes that and enables the user to run background compaction job on a different host.
+The feature can be used by by setting [`DBOptions.CompactionService`](https://github.com/facebook/rocksdb/blob/2f1984dd459833a92e8bd9c193f11ea82092c314/include/rocksdb/options.h#L1250-L1257), which basically intercept the compaction. On the remote side, the user can call [`DB.OpenAndCompact()`](https://github.com/facebook/rocksdb/blob/3786181a90bd2daeff22bc0f20e0c06adca95bd2/include/rocksdb/db.h#L247) to run the compaction, then return the result to the primary host.
+
 ## User Defined Timestamps
 
 https://docs.google.com/document/d/1FcDjOM8-pJzCajCa9waQkox6DKJIWZAHm36buK4wfqs/edit#heading=h.uxub5284i1ti
