@@ -61,7 +61,7 @@
 ** [[Direct-IO | Direct I/O]]
 * [[Compression]]
 ** [[Dictionary-Compression | Dictionary Compression]]
-* [[Full-File-Checksum | Full File Checksum]]
+* [[Full-File-Checksum-and-Checksum-Handoff | Full File Checksum and Checksum Handoff]]
 * [[Background Error Handling]]
 * [[Allocating-Some-Indexes-and-Bloom-Filters-using-Huge-Page-TLB | Huge Page TLB Support]]
 * '''Logging and Monitoring'''
