@@ -1,74 +1,44 @@
-BlobDB is RocksDB's implementation of key-value separation, originally inspired by the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf). Large values (blobs) are stored in separate blob files, and only references to them are stored in RocksDB's LSM tree. By separating value storage from the LSM tree, BlobDB provides an alternative way of reducing write amplification, instead of tuning compactions. BlobDB is used in production at Facebook.
+BlobDB is essentially RocksDB for large-value use cases. The basic idea, which was proposed in the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf), is key-value separation: by storing large values in dedicated blob files and storing only small pointers to them in the LSM tree, we avoid copying the values over and over again during compaction, thus reducing write amplification. Note that there are two implementations in the codebase: the original one, which is essentially a layer on top of RocksDB, and the new one, which is integrated into the RocksDB core.
 
-### Use Cases and Limitations
+## Legacy implementation
 
-Historically, BlobDB has only supported use cases where blobs can be cleaned up based on TTL or in a FIFO manner. We have recently added initial support for garbage collection (which can clean up blobs that are no longer referenced by the LSM tree), however, its performance is not optimized. Also note that BlobDB does not currently provide the same consistency guarantees as RocksDB itself since the blobs do not pass through the WAL and are not considered during recovery, and blob files are not tracked. Moreover, certain features and APIs are currently not supported (note that the following list is non-exhaustive):
+The original BlobDB has its own API based on the `StackableDB` interface (`rocksdb::blob_db::BlobDB`). It is geared towards (primarily FIFO/TTL) use cases that can tolerate some data loss, since there is no recovery mechanism for blobs, and blob files are not tracked. With this implementation, blobs are extracted and immediately written to blob files by the BlobDB layer in the application thread. This requires synchronization, involves flushing blob files after each blob, and also means that expensive operations like compression are performed in the foreground thread. In addition to the above, this implementation is incompatible with many widely used RocksDB features, for example, `Merge`, column families, checkpoints, backup/restore, transactions etc. Note that the API for this version is not in the public header directory, it is not actively developed, and we expect it to be eventually deprecated. In the following sections, we focus on the new integrated BlobDB.
 
-* column families
-* compaction filters
-* the `Merge`, `MultiGet`, and `SingleDelete` APIs
-* backups
-* checkpoints
+## Integrated implementation
 
-We plan to work on gradually eliminating the above limitations.
+The new version can be used via the well-known `rocksdb::DB` API, and can be configured simply by using a few column family options (see below). It targets general use cases and has garbage collection capabilities in order to be able to clean up blobs whose keys have been overwritten or deleted. In addition, the new implementation extends RocksDB’s consistency guarantees and various write options (like using the WAL or synchronous writes) to blobs as well, and tracks blob files in the MANIFEST.
+
+Blob file building is offloaded to RocksDB’s background jobs, i.e. flushes and compactions. This means that similarly to SSTs, any given blob file is written by a single background thread, eliminating the need for locking, flushing, or performing compression in the application thread. Note that this approach is also a better fit for network-based file systems where small writes might be expensive and opens up the possibility of file format optimizations that involve buffering (like dictionary compression).
+
+In terms of read performance, the new implementation makes blob files a part of the [Version](https://github.com/facebook/rocksdb/wiki/Terminology), which has performance benefits like making the read-path essentially lock-free.
+
+When it comes to functionality, the new BlobDB is near feature parity with vanilla RocksDB: it supports all basic read/write APIs (with the exception of `Merge`), recovery, compression, atomic flush, column families, compaction filters, checkpoints, backup/restore, transactions, per-file checksums, and the SST file manager.
 
 ### API
-BlobDB was originally implemented as a wrapper on top of RocksDB using the `StackableDB` interface. This API is defined in `rocksdb/utilities/blob_db/blob_db.h`; note that this file is not part of the `include` directory, i.e. it is not exposed in the public API yet, and is not guaranteed to be stable. We have plans to integrate a significant part of the functionality into the RocksDB core both to address the above limitations and to improve usability.
 
-### Implementation Details
-#### Blob reference format
-BlobDB supports specifying a per-blob TTL, as well as storing values smaller than a threshold (see `BlobDBOptions::min_blob_size`) _inline_ in the LSM tree. This means there are four types of values: small value (stored inline) with no TTL, small value (stored inline) with TTL, large value (stored in blob file) with no TTL, and large value (stored in blob file) with TTL. The first type is stored as a plain old RocksDB value (`ValueType::kTypeValue`); the other three are stored as `ValueType::kTypeBlobIndex` and are serialized as follows (where `type` denotes the subtype):
+The new BlobDB can be configured (on a per-column family basis if needed) simply by using the following options:
 
-```
-kInlinedTTL:
-+------+------------+---------------+
-| type | expiration | value         |
-+------+------------+---------------+
-| char | varint64   | variable size |
-+------+------------+---------------+
+* `enable_blob_files`: set it to `true` to enable key-value separation.
+* `min_blob_size`: values at or above this threshold will be written to blob files during flush or compaction.
+* `blob_file_size`: the size limit for blob files.
+* `blob_compression_type`: the compression type to use for blob files. All blobs in the same file are compressed using the same algorithm.
+* `enable_blob_garbage_collection`: set this to `true` to make BlobDB actively relocate valid blobs from the oldest blob files as they are encountered during compaction.
+* `blob_garbage_collection_age_cutoff`: the threshold that the GC logic uses to determine which blob files should be considered “old.” For example, the default value of 0.25 signals to RocksDB that blobs residing in the oldest 25% of blob files should be relocated by GC. This parameter can be tuned to adjust the trade-off between write amplification and space amplification.
 
-kBlob:
-+------+-------------+----------+----------+-------------+
-| type | file number | offset   | size     | compression |
-+------+-------------+----------+----------+-------------+
-| char | varint64    | varint64 | varint64 | char        |
-+------+-------------+----------+----------+-------------+
+The above options are all dynamically adjustable via the `SetOptions` API; changing them will affect subsequent flushes and compactions but not ones that are already in progress.
 
-kBlobTTL:
-+------+------------+-------------+----------+----------+-------------+
-| type | expiration | file number | offset   | size     | compression |
-+------+------------+-------------+----------+----------+-------------+
-| char | varint64   | varint64    | varint64 | varint64 | char        |
-+------+------------+-------------+----------+----------+-------------+
-```
+In terms of compaction styles, we recommend using leveled compaction with BlobDB. The rationale behind universal compaction in general is to provide lower write amplification at the expense of higher read amplification; however, according to our benchmarks, BlobDB can provide very low write amp and good read performance with leveled compaction. Therefore, there is really no reason to take the hit in read performance that comes with universal compaction.
 
-#### Blob file format
-Blob files start with blob file header:
+In addition to the above, consider tuning the following non-BlobDB specific options:
 
-```
-+--------------+---------+---------+-------+-------------+-------------------+
-| magic number | version |  cf id  | flags | compression | expiration range  |
-+--------------+---------+---------+-------+-------------+-------------------+
-|   Fixed32    | Fixed32 | Fixed32 | char  |    char     | Fixed64 + Fixed64 |
-+--------------+---------+---------+-------+-------------+-------------------+
-```
+* `write_buffer_size`: this is the memtable size. You might want to increase it for large-value workloads to ensure that SST and blob files contain a decent number of keys.
+* `target_file_size_base`: the target size of SST files. Note that even when using BlobDB, it is important to have an LSM tree with a “nice” shape and multiple levels and files per level to prevent heavy compactions. Since BlobDB extracts and writes large values to blob files, it makes sense to make this parameter significantly smaller than the memtable size. One guideline is to set `blob_file_size` to the same value as `write_buffer_size` (adjusted for compression if needed) and make `target_file_size_base` proportionally smaller based on the ratio of key size to value size.
+* `max_bytes_for_level_base`: consider setting this to a multiple (e.g. 8x or 10x) of `target_file_size_base`.
 
-The header is followed by a series of blob file records:
+As mentioned above, BlobDB now also supports compaction filters. Key-value separation actually enables an optimization here: if the compaction filter of an application can make a decision about a key-value solely based on the key, it is unnecessary to read the value from the blob file. Applications can take advantage of this optimization by implementing the new `FilterBlobByKey` method of the `CompactionFilter` interface. This method gets called by RocksDB first whenever it encounters a key-value where the value is stored in a blob file. If this method returns a “final” decision like `kKeep`, `kRemove`, `kChangeValue`, or `kRemoveAndSkipUntil`, RocksDB will honor that decision; on the other hand, if the method returns `kUndetermined`, RocksDB will read the blob from the blob file and call `FilterV2` with the value in the usual fashion.
 
-```
-+------------+--------------+------------+------------+----------+---------+-----------+
-| key length | value length | expiration | header CRC | blob CRC |   key   |   value   |
-+------------+--------------+------------+------------+----------+---------+-----------+
-|   Fixed64  |   Fixed64    |  Fixed64   |  Fixed32   | Fixed32  | key len | value len |
-+------------+--------------+------------+------------+----------+---------+-----------+
-```
+### Future work
 
-The file ends with a footer:
+There are a few remaining features that are not yet supported by the new BlobDB. The most important one is `Merge` (and the related `GetMergeOperands` API); in addition, we don’t currently support the `EventListener` interface, the `GetLiveFilesMetaData` and `GetColumnFamilyMetaData` APIs, secondary instances, and ingestion of blob files. We will continue to work on closing this gap.
 
-```
-+--------------+------------+-------------------+------------+
-| magic number | blob count | expiration range  | footer CRC |
-+--------------+------------+-------------------+------------+
-|   Fixed32    |  Fixed64   | Fixed64 + Fixed64 |   Fixed32  |
-+--------------+------------+-------------------+------------+
-```
+We also have further plans when it comes to performance. These include optimizing garbage collection, introducing a dedicated cache for blobs, improving iterator and `MultiGet` performance, and evolving the blob file format amongst others.
