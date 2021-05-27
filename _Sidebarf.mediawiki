@@ -27,6 +27,7 @@
 ** [[Secondary instance | Secondary instance]]
 ** [[Approximate Size | Approximate Size]]
 ** [[User Timestamp (Experimental) | User Timestamp (Experimental)]]
+** [[BlobDB | BlobDB]]
 ** [[Online Verification]]
 * '''Options'''
 ** [[Setup Options and Basic Tuning | Setup Options and Basic Tuning]]
