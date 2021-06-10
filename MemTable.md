@@ -41,6 +41,8 @@ Without support of concurrent insert to memtables, concurrent writes to RocksDB 
 
 ### In-place Update
 
+In place updates can be enabled by toggling on the `bool inplace_update_support` flag. However, this flag is by default set to `false` because this thread-safe in-place update support is not compatible with concurrent memtable writes.  Note that the `bool allow_concurrent_memtable_write` is set to true by default.
+
 ### Comparison
 
 | Mem Table Type | SkipList | HashSkipList | HashLinkList | Vector |
