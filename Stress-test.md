@@ -10,19 +10,19 @@ Contrary to unit tests which tend to be: (1) deterministic; (2) covers one singl
 
 Right now, there are two crash tests to run:
 
-```
+```bash
 make crash_test -j
 make crash_test_with_atomic_flush -j
 ```
 
 Arguments can be passed to the crash test which will overwrite the default one. For eg:
-```
+```bash
 export CRASH_TEST_EXT_ARGS="--use_direct_reads=1 --max_write_buffer_number=4"
 make crash_test -j
 ```
 
 If you can't use GNU make, you can manually build db_stress binary, and run script:
-```
+```bash
   python -u tools/db_crashtest.py whitebox
   python -u tools/db_crashtest.py blackbox
   python -u tools/db_crashtest.py --simple whitebox
