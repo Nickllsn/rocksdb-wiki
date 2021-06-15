@@ -16,7 +16,7 @@ Each option will be given as `<option_name>:<option_value>` separated by `;`. To
 
 ### Options map
 Similarly, users can get option classes from a string map, by calling helper function `GetColumnFamilyOptionsFromMap()`, `GetDBOptionsFromMap()`, `GetBlockBasedTableOptionsFromMap()` or `GetPlainTableOptionsFromMap()`. The string to string map is passed in, which maps from the option name and the option value, as a plain text string. An example of string map for an option is like this:
-```
+```cpp
   std::unordered_map<std::string, std::string> cf_options_map = {
       {"write_buffer_size", "1"},
       {"max_write_buffer_number", "2"},
