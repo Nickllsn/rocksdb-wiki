@@ -5,7 +5,7 @@ If `ReadOptions.snapshot` is given, the iterator will return data as of the snap
 `Iterator::status()` returns the error of the iterating. The errors include I/O errors, checksum mismatch, unsupported operations, internal errors, or other errors.
 
 If there is no error, the status is `Status::OK()`. If the status is not OK, the iterator will be invalidated too. In another word, if `Iterator::Valid()` is true, `status()` is guaranteed to be `OK()` so it's safe to proceed other operations without checking status():
-```
+```cpp
 for (it->Seek("hello"); it->Valid(); it->Next()) {
   // Do something with it->key() and it->value().
 }
