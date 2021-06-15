@@ -87,7 +87,7 @@ However, it might be too late to find the file corruption that happens before SS
 1. who generates the checksum: the checksum is generated for each piece of data that will be written to the storage layer that is at FileSystem/Env WritableFile::Append(). Currently, we only support crc32c as the checksum type. Note that, the checksum is calculated after the rate limiter.
 2. who brings the checksum information: A data structure called DataVerificationInfo is introduced to carry the checksum and potentially other data verification information with data.
 
-```
+```cpp
 // A data structure brings the data verification information, which is
 // used together with data being written to a file.
 struct DataVerificationInfo {
