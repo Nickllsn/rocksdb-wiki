@@ -41,7 +41,7 @@ Users can choose to always set options fields explicitly in code, as shown above
 
 Some options can be changed dynamically while DB is running. For example:
 
-```
+```cpp
 rocksdb::Status s;
 s = db->SetOptions({{"write_buffer_size", "131072"}});
 assert(s.ok());
