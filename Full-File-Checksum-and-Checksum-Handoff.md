@@ -21,7 +21,7 @@ SST file checksum can be used when: 1) SST files are copied to other places (e.g
 
 ## How to Use Full File Checksum
 In order to enable the full file checksum, user needs to initialize the Options.file_checksum_gen_factory. For example: 
-```
+```cpp
 Options options;
 FileChecksumGenCrc32cFactory* file_checksum_gen_factory = new FileChecksumGenCrc32cFactory();
 options.file_checksum_gen_factory.reset(file_checksum_gen_factory);
@@ -30,7 +30,7 @@ ImmutableCFOptions ioptions(options);
 ```
 
 To implement a customized checksum generator factory, the application needs to implement a checksum generator. For example:
-```
+```cpp
 class FileChecksumGenCrc32c : public FileChecksumGenerator {
  public:
   FileChecksumGenCrc32c(const FileChecksumGenContext& /*context*/) {
@@ -50,7 +50,7 @@ class FileChecksumGenCrc32c : public FileChecksumGenerator {
 
 And also the checksum generator factory, for example:
 
-```
+```cpp
 class FileChecksumGenCrc32cFactory : public FileChecksumGenFactory {
  public:
   std::unique_ptr<FileChecksumGenerator> CreateFileChecksumGenerator(
@@ -69,7 +69,7 @@ In the current stage, we do not provide a public db interface to list or get the
 1. by calling `db->GetLiveFileMetadata(std::vector<LiveFileMetaData>)`, checksum value and checksum function name are included in the LiveFileMetadata. The checksum information is from vstorage in memory.
 2. If the db is not running, or if user only has the Manifest file, we can use ldb tool to print a list of checksum with the file name. It will print a list of SST file wit checksum information as the following format:[file_number, checksum_function_name, checksum value]
 
-```
+```bash
 ./ldb --db=<db path> file_checksum_dump.
 ```
 ## The Next Step of Full File Checksum
@@ -96,18 +96,18 @@ struct DataVerificationInfo {
 };
 ```
 3. How it is passed to the lower layers: we introduce the new interface in File System and Env WritableFile class.
-```
+```cpp
   virtual IOStatus Append(const Slice& data, const IOOptions& options,
                           const DataVerificationInfo& /* verification_info */,
                           IODebugContext* dbg)
 ```
 To achieve the checksum verification, the user-customized storage layer should be able to re-calculate the crc32c checksum and compare it with the one in the DataVerificationInfo. For example, in a distributed file system, the wrap layer will receive the data and checksum information from WritableFile::Append. the client-side can do the verification or the server-side will do the check before data is persisted. Once the mismatch is found, the error code will be returned to RocksDB and RocksDB can handle it.
 4. The control mechanism: checksum handoff is turned off as default. Currently, we support three types of files: 1) SST file, 2) Manifest, 3) WAL. To enable checksum handoff for certain file type, add the file type to the options 
-```
+```cpp
 FileTypeSet checksum_handoff_file_types;
 ```
 For example, if  we want to enable checksum handoff for WAL and Manifest. The following should be set:
-```
+```cpp
 Options options = CurrentOptions();
     options.checksum_handoff_file_types.Add(FileType::kWalFile);
     options.checksum_handoff_file_types.Add(FileType::kDescriptorFile);
