@@ -23,7 +23,7 @@ static int RegisterTestObjects(ObjectLibrary& library,
 config_options_.registry->AddLibrary("custom-tests", RegisterTestObjects, "");
 ```
 
-This code snippet adds the "custom-tests" library to the registry.  The `RegisterTestFunctions` registers a factory to create a MockTable.
+This code snippet adds the "custom-tests" library to the registry.  The `RegisterTestFunctions` registers a `TableFactory` to create a `MockTable` instance.
 
 Factories are registered using a regular expression.  For example, the registered factory:
 ```
