@@ -45,6 +45,8 @@ Implementation classes are strongly encouraged to provide a `static const char *
 
 Generally speaking, all Instances of a given Implementation should have the same Name.  If there is a need to differentiate between two instances of the same class, the GetId() method should be used.  For example, two instances of a `FixedPrefixTransform` class may have the same Name (`rocksdb.FixedPrefixTransform`) but may have different IDs (`rocksdb.FixedPrefixTransform.11` and `rocksdb.FixedPrefixTransform.22`).  If different IDs are required for different instances, the Implementation class must provide its own implementation of the `GetID()` method.  Note that it is the ID that is stored in the Options file and is used passed to `CreateFromString`.
 
+The Name/ID may be used by the [Object Registry](https://github.com/facebook/rocksdb/wiki/Object-Registry) to create new instances.  Since the Object Registry does regular expression matching of its fields, it is best/simplest to avoid special regex symbols in the Name/ID (otherwise these would need to be escaped as part of the Register process).
+
 Implementation classes are `Configurable` classes.  Properties of an object that can be configured should be registered with the [Configurable](https://github.com/facebook/rocksdb/wiki/The-Configurable-Class) infrastructure in the class constructor:
 ```
   BlockBasedTableFactory::BlockBasedTableFactory(
