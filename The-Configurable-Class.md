@@ -23,7 +23,7 @@ Most `Configurable` classes use a struct (e.g, `PlainTableOptions`, `BlockBasedT
 
 Some objects may have multiple configuration objects, which can all be registered via calling `RegisterOptions` with the different option sets.
 
-In order to be retrieved via the `GetOptions` method, the InstanceOptions must define a method `static const char *kName()`.  This method should return the name of this struct (e.g, `BlockBasedTableOptions`).
+In order to be retrieved via the `GetOptions` method, the InstanceOptions should define a method `static const char *kName()`.  This method should return the name of this struct (e.g, `BlockBasedTableOptions`).
 ```
 struct BlockBasedTableOptions {
   static const char* kName() { return "BlockTableOptions"; };
@@ -38,7 +38,7 @@ Using the kName methodology, the `BlockBasedTableOptions` was registered with th
 ## OptionTypeInfo and OptionTypeMap
 The `OptionTypeInfo` class associates a field in the InstanceOptions struct (via its offset), with how to configure that field.  The `OptionTypeInfo` contains the offset of the field within the struct, as well as its type (e.g, `kInt`, `kString`, etc).  The `OptionTypeFlags` provide additional information about how the infrastructure should treat this field.  For discussion on advanced `OptionTypes` (such as Structs, Pointers, Vectors, Enums), refer to the Advanced OptionTypes section below.
 
-A static map of names to `OptionTypeInfo` is used to associate an option name with the field (`OptionTypeInfo`) object.  The name will be how that option is referred to for configuration and option settings.  Within an object, names must be unique.
+A static map of name-to-`OptionTypeInfo` is used to associate an option name with the field (`OptionTypeInfo`) object.  The name will be how that option is referred to for configuration and option settings.  Within an object, names must be unique.
 
 
 ## Advanced Configurable Methods
