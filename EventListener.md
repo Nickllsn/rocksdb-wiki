@@ -25,10 +25,8 @@ The default behavior of all EventListener callbacks is no-op.  This allows devel
      public:
       FlushCountListener() : flush_count_(0) {}
       void OnFlushCompleted(
-          DB* db, const std::string& name,
-          const std::string& file_path,
-          bool triggered_writes_slowdown,
-          bool triggered_writes_stop) override {
+          DB* db,
+          const FlushJobInfo& /*flush_job_info*/) override {
         flush_count_++;
       }
      private:
