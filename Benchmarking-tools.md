@@ -395,7 +395,7 @@ USAGE:
     -report_file_operations (if report number of file operations) type: bool
       default: false
     -report_interval_seconds (If greater than zero, it will write simple stats
-      in CVS format to --report_file every N seconds) type: int64 default: 0
+      in CSV format to --report_file every N seconds) type: int64 default: 0
     -reverse_iterator (When true use Prev rather than Next for iterators that
       do Seek and then Next) type: bool default: false
     -row_cache_size (Number of bytes to use as a cache of individual rows (0 =
