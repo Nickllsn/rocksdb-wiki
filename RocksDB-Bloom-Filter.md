@@ -23,12 +23,19 @@ This generates filters using about 10 bits of space per key, which works well fo
 
 There is a small CPU overhead associated with using Bloom filters at all, largely independent of bits-per-key setting, but for most workloads, the savings far exceed the cost. If the question is whether to enable Bloom filters or not and memory pressure is a concern, it's better to compare NewBloomFilterPolicy(3) to no filter policy, than to compare NewBloomFilterPolicy(10) to no filter policy. (We should not assume outright that it's worth tripling Bloom space for 1/3rd more benefit.)
 
+### Ribbon filter
+A new Bloom filter alternative is available as a drop-in replacement (since version 6.15.0), saving about 30% of Bloom filter space (most importantly, memory) but using about 3-4x as much CPU. Most of the additional CPU time is in the background jobs constructing the filters. The API assumes you want the same false positive rate as a Bloom filter but save memory. For example, `rocksdb::NewRibbonFilterPolicy(9.9)` has the same 1% FP rate as Bloom but only uses around 7 bits per key. Except for very high or bursty write rates, many workloads will benefit by transitioning to Ribbon filters.
+
+There is also higher temporary (untracked) memory use during construction of each Ribbon filter compared to Bloom filters (~231 bits per key vs. ~74 bits per key), but only ~50 filters (SST files or partitions) are needed to recoup this extra memory with savings from constructed filters.
+
+Ribbon filters are described in [this paper](https://arxiv.org/abs/2103.02515).
+
 ### Life Cycle
 When configured in RocksDB, each SST file is created with a Bloom filter, embedded in the SST file itself. Bloom filters are generally constructed for files in all levels in the same way, except that the last level can be skipped by setting `optimize_filters_for_hits`, and overriding `FilterPolicy::GetBuilderWithContext` [offers customizability](https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter#customize-your-own-filterpolicy).
 
 Because of different sizes and other Bloom filter limitations, SST Bloom filters are not generally compatible with each other for optimized AND/OR composition. Even when we combine two SST files, a new Bloom filter is created from scratch with the keys of the new file, in part to ensure predictable bits/key and, thus, false positive rate.
 
-When we open an SST file, the corresponding Bloom filter is also opened and loaded in memory. When the SST file is closed, the Bloom filter is removed from memory. To otherwise cache the Bloom filter in block cache, use: `BlockBasedTableOptions::cache_index_and_filter_blocks=true,`.
+When we open an SST file, the corresponding Bloom or Ribbon filter is also opened and loaded in memory using its original configuration parameters. (Any `NewBloomFilterPolicy` or `NewRibbonFilterPolicy` will read both kinds.) When the SST file is closed, the filter is removed from memory. To otherwise cache the Bloom filter in block cache, use: `BlockBasedTableOptions::cache_index_and_filter_blocks=true,`.
 
 ### Block-based Bloom Filter (old format)
 
@@ -100,7 +107,7 @@ Partitioned filters use the same filter block format as full filters, but use ma
 
 ### Reducing internal fragmentation
 
-A key cost of Bloom filters is the memory space they occupy, and that space can often be reduced by setting `BlockBasedTableOptions::optimize_filters_for_memory` to true. This works by adjusting the bits per key on a filter-by-filter basis to minimize memory internal fragmentation. For example, with setting 8 bits per key and 900 keys going into a filter, the memory allocator is likely to return 1024 bytes of space. (Jemalloc averages about 10% internal fragmentation based on its built-in allocation sizes.) Without `optimize_filters_for_memory`, we would only generate a ~900 byte filter. With `optimize_filters_for_memory`, we would use (most of) the extra 124 bytes to reduce the FP rate of the filter, requiring no additional space in memory. For convenience, the code targets the same overall FP rate with or without `optimize_filters_for_memory`, by remembering the balance of past decisions and gently favoring toward the overall target FP rate, rather than always "rounding up". See [table.h](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/table.h) for more detail.
+A key cost of Bloom and Ribbon filters is the memory space they occupy, and that space can often be reduced by setting `BlockBasedTableOptions::optimize_filters_for_memory` to true. This works by adjusting the bits per key on a filter-by-filter basis to minimize memory internal fragmentation. For example, with setting 8 bits per key and 900 keys going into a filter, the memory allocator is likely to return 1024 bytes of space. (Jemalloc averages about 10% internal fragmentation based on its built-in allocation sizes.) Without `optimize_filters_for_memory`, we would only generate a ~900 byte filter. With `optimize_filters_for_memory`, we would use (most of) the extra 124 bytes to reduce the FP rate of the filter, requiring no additional space in memory. For convenience, the code targets the same overall FP rate with or without `optimize_filters_for_memory`, by remembering the balance of past decisions and gently favoring toward the overall target FP rate, rather than always "rounding up". See [table.h](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/table.h) for more detail.
 
 ### The math
 
@@ -115,4 +122,4 @@ This can be understood using the [Poisson distribution](https://en.wikipedia.org
 
 The standard deviation is the square root of that `n/s` parameter. In a standard configuration, `m/s = 512` and `m/n = 10`, so `n/s = 51.2` and `sqrt(n/s) = 7.16`. With `k=6`, we use the standard Bloom filter false positive rate formula, substituting `51.2 +/- 7.16` for `n` and `512` for `m`, yielding 0.43% and 1.48%, which averages to 0.95% for the CPU cache local Bloom filter. The same Bloom filter without cache locality has false positive rate 0.84%.
 
-This modest increase in false positive rate, here a factor of 1.13 higher, is considered quite acceptable for the speed boost, especially in environments heavily utilizing many cores.
+This modest increase in false positive rate, here a factor of 1.13 higher, is considered quite acceptable for the speed boost, especially in environments heavily utilizing many cores. (Ribbon filters generally offer a better space-for-time trade-off than standard Bloom filters with no locality.)
