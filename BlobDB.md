@@ -39,6 +39,6 @@ As mentioned above, BlobDB now also supports compaction filters. Key-value separ
 
 ### Future work
 
-There are a few remaining features that are not yet supported by the new BlobDB. The most important one is `Merge` (and the related `GetMergeOperands` API); in addition, we don’t currently support the `EventListener` interface, the `GetLiveFilesMetaData` and `GetColumnFamilyMetaData` APIs, secondary instances, and ingestion of blob files. We will continue to work on closing this gap.
+There are a few remaining features that are not yet supported by the new BlobDB; namely, we don’t currently support the `EventListener` interface, secondary instances, and ingestion of blob files. We will continue to work on closing this gap.
 
 We also have further plans when it comes to performance. These include optimizing garbage collection, introducing a dedicated cache for blobs, improving iterator and `MultiGet` performance, and evolving the blob file format amongst others.
