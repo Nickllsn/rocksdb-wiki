@@ -32,8 +32,8 @@ Measure performance to load 900 million keys into the database. The keys are ins
 | 6.22.1  | None | 4143 | 1013002 | 405.8  | 1.0 | 0.5 | 0.8 | 2 | 3 | 224 | 00:01:26.032 | 10.2 | 101405804 |
 | 6.22.1  | DIO  | 4058 | 1031703 | 413.2  | 1.0 | 0.5 | 0.8 | 2 | 3 | 125 | 00:01:23.019 | 9.9 | 101403424 |
 
-# Test 2. Random Read (benchmark.sh randomread)
-NUM_KEYS=900000000 CACHE_SIZE=6442450944 DURATION=5400 benchmark.sh randomread
+# Test 2. Random Read (benchmark.sh readrandom)
+NUM_KEYS=900000000 CACHE_SIZE=6442450944 DURATION=5400 benchmark.sh readrandom
 
 Measure performance to randomly read existing keys. The database after bulkload was used as the starting point.
 
