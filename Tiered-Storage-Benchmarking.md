@@ -19,5 +19,5 @@ TEST_TMPDIR=/data/dbb ./db_bench -simulate_hybrid_fs_file="/tmp/hybrid_tracking"
 ```
 And you'll see even if it runs against a fast storage, the performance is simulated as the bottommost level is on HDD:
 ```
-
+readwhilewriting :   76179.775 micros/op 206 ops/sec;    0.0 MB/s (1283 of 1999 found)
 ```
