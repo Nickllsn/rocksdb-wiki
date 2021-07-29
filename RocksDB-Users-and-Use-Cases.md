@@ -107,3 +107,7 @@ https://blog.cloudera.com/apache-hadoop-ozone-object-store-architecture/
 
 ## Apache Doris
 http://doris.apache.org/master/en/administrator-guide/operation/tablet-meta-tool.html
+
+## Apache Pegasus
+Apache Pegasus is a horizontally scalable, strongly consistent and high-performance key-value store.
+https://github.com/apache/incubator-pegasus
