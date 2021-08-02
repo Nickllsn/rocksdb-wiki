@@ -60,7 +60,7 @@ A: It is safe to read but not always safe to write to RocksDB inside compaction 
 
 **Q: Does RocksDB hold SST files and memtables for a snapshot?**
 
-A: No. See https://github.com/facebook/rocksdb/wiki/RocksDB-Basics#gets-iterators-and-snapshots for how snapshots work.
+A: No. See https://github.com/facebook/rocksdb/wiki/RocksDB-Overview#gets-iterators-and-snapshots for how snapshots work.
 
 **Q: With `DBWithTTL`, is there a time bound for the expired keys to be removed?**
 
@@ -381,7 +381,7 @@ A: https://github.com/facebook/rocksdb/blob/master/USERS.md
 
 **Q: How should I implement multiple data shards/partitions.**
 
-A: You can use one RocksDB database per shard/partition. Multiple RocksDB instances could be run as separate processes or within a single process. When multiple instances of RocksDB are used within the single process, some resources (like thread pool, block cache, rate limiter etc..) could be shared between those RocksDB instances (See https://github.com/facebook/rocksdb/wiki/RocksDB-Basics#support-for-multiple-embedded-databases-in-the-same-process)  
+A: You can use one RocksDB database per shard/partition. Multiple RocksDB instances could be run as separate processes or within a single process. When multiple instances of RocksDB are used within the single process, some resources (like thread pool, block cache, rate limiter etc..) could be shared between those RocksDB instances (See https://github.com/facebook/rocksdb/wiki/RocksDB-Overview#support-for-multiple-embedded-databases-in-the-same-process)  
 
 **Q: DB operations fail because of out-of-space. How can I unblock myself?**
 
