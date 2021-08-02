@@ -604,7 +604,7 @@ To set up RocksDB options:
 * Some detailed [Tuning Guide](https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide)
 
 Details about the <code>rocksdb</code> implementation may be found in the following documents:
-* [RocksDB Overview and Architecture](https://github.com/facebook/rocksdb/wiki/RocksDB-Basics)
+* [RocksDB Overview and Architecture](https://github.com/facebook/rocksdb/wiki/RocksDB-Overview)
 * [Format of an immutable Table file](https://github.com/facebook/rocksdb/wiki/Rocksdb-Table-Format)
 * <a href="log_format.txt">Format of a log file</a>
 </ul>
