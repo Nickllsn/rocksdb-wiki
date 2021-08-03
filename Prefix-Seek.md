@@ -90,7 +90,7 @@ iter->Seek("foo2");
 This feature has some limitations:
 * It only supports fixed and capped prefix extractor
 * The comparator needs to implement `IsSameLengthImmediateSuccessor()`. The built-in byte-wise and reverse byte-wise comparators have it implemented.
-* Right now only `Seek()` can automatically take advantage of the feature by comparing seek key with iterator upper bound. `SeekForPrev()` never uses prefix bloom filter.
+* Right now only `Seek()` can automatically take advantage of the feature by comparing seek key with iterator upper bound. `SeekForPrev()` never uses prefix bloom filter. (no fundamental reason why it can't be done. You are welcome to finish the feature)
 * Some extra CPU is used to determine qualification of prefix bloom filter in each SST file to query.
 
 ## Manual prefix iterating
