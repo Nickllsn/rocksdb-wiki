@@ -4,7 +4,7 @@
 
 A key feature of BackupEngine is taking backups from one `FileSystem` abstraction to another, such as from a local filesystem to a remote filesystem that is not provided through an OS abstraction. Writes are bound by a configurable `RateLimiter` and can use many threads. Checksums are computed for added data integrity, with the best data integrity provided when the DB uses whole file checksums with `file_checksum_gen_factory`.
 
-BackupEngine is thread-safe (though hasn't always been so), though complex safety rules apply if accessing a backup directory from more than one BackupEngine object simultaneously. (See the aPI documentation.) `BackupEngineReadOnly` provides a safer abstraction when writing is not intended.
+BackupEngine is thread-safe (though hasn't always been so), though complex safety rules apply if accessing a backup directory from more than one BackupEngine object simultaneously. (See the API documentation.) `BackupEngineReadOnly` provides a safer abstraction when writing is not intended.
 
 ### Creating and verifying a backup
 
