@@ -97,9 +97,9 @@ Checksum is calculated for any restored file and compared against the one stored
 
 `meta` directory contains a "meta-file" describing each backup, where its name is the backup ID. For example, a meta-file contains a listing of all files belonging to that backup. The format is described fully in the implementation file (`utilities/backupable/backupable_db.cc`).
 
-`private` directory always contains non-SST files (options, current, manifest, and WALs). In case `Options::share_table_files` is unset, it also contains the SST files.
+`private` directory always contains non-SST/blob files (options, current, manifest, and WALs). In case `Options::share_table_files` is unset, it also contains the SST/blob files.
 
-`shared_checksum` directory contains SST files when both `Options::share_table_files` and `Options::share_files_with_checksum` are set. In this directory, files are named using their name in the original database, size, and checksum. These attributes uniquely identify files that can come from multiple RocksDB instances. 
+`shared_checksum` directory contains SST/blob files when both `Options::share_table_files` and `Options::share_files_with_checksum` are set. In this directory, files are named using their name in the original database, size, and checksum. These attributes uniquely identify files that can come from multiple RocksDB instances. 
 
 Deprecated: `shared` directory (not shown) contains SST files when `Options::share_table_files` is set and `Options::share_files_with_checksum` is false. In this directory, files are named using only by their name in the original DB. In the presence of restoring from a backup other than latest, this could lead to corruption even when backing up only a single DB.
 
