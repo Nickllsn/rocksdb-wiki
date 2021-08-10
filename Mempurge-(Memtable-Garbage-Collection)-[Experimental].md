@@ -1,0 +1,37 @@
+RocksDB stores user data in two forms: recent data is temporarily stored in memory using memtable structures, whereas the rest of the data is stored directly on persistent storage (HD, SSD) as SST files. The process of transferring data from in-memory (memtables) to persistent storage (SST files at level 0) is called Flush.
+
+# What is in-memory garbage ?
+
+The temporary accumulation of data in memtables is sufficiently important for certain workload to generate what we refer to as garbage data. Garbage data is composed of entries that are no longer valid by the time the memtable they belong to is being flush to level 0. Garbage data is for example generated when K-V pairs are being overwritten or deleted within a relatively short amount of time, or when the time a KV entry has been kept in a memtable is greater than the TTL (Time to Live) of this very entry.
+Examples:
+* Entry being overwritten:
+```
+db->Put(K1,V1); // Writes {key: K1, value: V1}
+[...]
+db->Put(K1,V2); // Overwrite K1 with a new value: {key: K1, value: V2}.
+                // The second operation generates garbage, because {K1, V1}
+                // is still present on the memtable, but 
+
+```
+* Entry being inserted, then deleted:
+```
+db->Put(K1,V1); // Writes {key: K1, value: V1}
+[...]
+db->Delete(K1); // Deletes the first entry.
+```
+
+# How much in-memory garbage is typically generated in my workload(s) ? 
+
+Each flush operation takes in an input `payload` from the memtables to flush, filters out the `garbage` bytes out of the input payload and eventually writes a `useful payload` to permanent storage. We define the garbage ratio as the ratio "garbage bytes"/"input payload bytes". You can estimate the garbage ratio of your workload by using two statistics counters, `memtable.payload.bytes.at.flush` and `memtable.garbage.bytes.at.flush`. The ratio "`memtable.garbage.bytes.at.flush` / `memtable.payload.bytes.at.flush` " is your in-memory garbage ratio. Typically, activating the MemPurge feature (in-memory garbage collection) becomes worthwhile for garbage ratios >20%.
+
+# MemPurge Workflow
+
+The MemPurge process (memtable garbage collection) is a background process that reroutes a standard flush operation happening when an immutable memtable is full. The MemPurge takes in a set of immutable memtables, filters out the garbage entries, and writes the 
+`useful payload` bytes back into a new immutable memtable that will sit in memory waiting for the current mutable memtable to be made immutable and trigger a new flush. 
+If the useful payload cannot be contained on a single immutable memtable, the mempurge process is aborted and a regular flush process takes place instead.
+
+# How to activate the MemPurge feature
+
+By default, the `mempurge` feature is deactivated. 
+The MemPurge feature includes a decision module that evaluates at each flush opeartion whether to mempurge or flush the set of immutable memtables. This evaluation is based on an *estimate* of the total amount of `useful payload` bytes contained in these memtables. This estimate of total useful payload bytes is based on sampled entries from these memtables. Eventually, this value is compared to `threshold * memtable_size_in_bytes`. 
+To activate the MemPurge feature, the API comes down to a single option flag : `double options.experimental_mempurge_threshold`, whose default value is `0.0` (no `mempurge`).
