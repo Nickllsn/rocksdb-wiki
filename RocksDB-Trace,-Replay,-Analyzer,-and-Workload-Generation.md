@@ -1,13 +1,13 @@
 # Query Tracing and Replaying
 
-The trace_replay APIs allow the user to track down the query information to a trace file. In the current implementation, Get, WriteBatch (Put, Delete, Merge, SingleDelete, and DeleteRange), Iterator (Seek and SeekForPrev) are the queries that tracked by the trace_replay API. Key, query time stamp, value (if applied), cf_id forms one trace record. Since one lock is used to protect the tracing instance and there will be extra IOs for the trace file, the performance of DB will be influenced. According to the current test on the MyRocks and ZippyDB shadow server, the performance hasn't been a concern in those shadows. The trace records from the same DB instance are written to a binary trace file. User can specify the path of trace file (e.g., store in different storage devices to reduce the IO influence).
+The trace_replay APIs allow the user to track down the query information to a trace file. In the current implementation, **Get**, **WriteBatch** (Put, Delete, Merge, SingleDelete, and DeleteRange), **Iterator** (Seek and SeekForPrev) and **MultiGet** are the queries that tracked by the trace-replay API. Key, query timestamp, value (if applied), column family ID*(s) form one trace record. Since one lock is used to protect the tracing instance and there will be extra IOs for the trace file, the performance of DB will be influenced. According to the current test on the MyRocks and ZippyDB shadow server, the performance hasn't been a concern in those shadows. The trace records from the same DB instance are written to a binary trace file. User can specify the path of trace file (e.g., store in different storage devices to reduce the IO influence).
 
-Currently, the trace file can be replayed by using the db_bench. The queries records in the traces file are replayed to the target DB instance according to the time stamps. It can replay the workload nearly the same as the workload being collected, which will provide a more production-like testing case. 
+Currently, the trace file can be replayed via `Replayer` or by using the [db_bench](/facebook/rocksdb/wiki/Benchmarking-tools#db_bench). The queries records in the traces file are replayed to the target DB instance according to the time stamps. It can replay the workload nearly the same as the workload being collected, which will provide a more production-like testing case. 
 
-An simple example to use the tracing APIs:
+An simple example to use the tracing APIs to generate a trace file:
 
 
-```
+```C++
 Options opt;
 Env* env = rocksdb::Env::Default();
 EnvOptions env_options(opt);
@@ -16,26 +16,75 @@ std::unique_ptr<TraceWriter> trace_writer;
 DB* db = nullptr;
 std::string db_name = "/tmp/rocksdb";
 
-/*Create the trace file writer*/
+// Create the trace file writer
 NewFileTraceWriter(env, env_options, trace_path, &trace_writer);
 DB::Open(opt, db_name, &db);
 
-/*Start tracing*/
+// Start tracing
 TraceOptions trace_opt;
 db->StartTrace(trace_opt, std::move(trace_writer));
 
 /* your call of RocksDB APIs */
 
-/*End tracing*/
+// End tracing
 db->EndTrace()
 ```
 
+To automatically replay the trace via `Replayer`:
 
+```C++
+Status s;
+DB* db;
+std::vector<ColumnFamilyHandle*> handles;
 
-To replay the trace:
+/* Open db and get db handles */
 
+// Create TraceReader
+std::string trace_path = "/tmp/trace_test_example";
+std::unique_ptr<TraceReader> trace_reader;
+s = NewFileTraceReader(db->GetEnv(), EnvOptions(), trace_path, &trace_reader);
 
+// Create Replayer
+std::unique_ptr<Replayer> replayer;
+s = db->NewDefaultReplayer(handles, std::move(trace_reader), &replayer);
+
+// Prepare (read trace header)
+s = replayer->Prepare();
+
+// Automatically replay (4 threads, 2x spped)
+s = replayer->Replay(ReplayOptions(4, 2.0));
+
+/* To restart replay, Prepare() first, then Replay() */
 ```
+
+To manually replay the trace via `Replayer`:
+
+```C++
+/* Open db, create TraceReader and Replayer */
+
+// Prepare (read trace header)
+s = replayer->Prepare();
+
+// Skip any unsupported traces
+while (s.ok() || s.IsNotSupported()) {
+  std::unique_ptr<TraceRecord> record;
+  s = replayer->Next(&record);
+  if (s.ok()) {
+    // Execute the TraceRecord
+    s = replayer->Execute(std::move(record));
+  }
+}
+
+// The current trace end is represented by Status::Incomplete()
+assert(s.IsIncomplete());
+```
+
+
+To replay the trace via **db_bench**:
+
+
+```sh
+# You may also set --trace_replay_threads and --trace_replay_fast_forward
 ./db_bench --benchmarks=replay --trace_file=/tmp/trace_test_example --num_column_families=5
 ```
 
@@ -152,8 +201,20 @@ The trace analyzer options
 
 **One Example**
 
-```
-./trace_analyzer -analyze_get -output_access_count_stats -output_dir=/data/trace/result -output_key_stats -output_qps_stats -convert_to_human_readable_trace -output_value_distribution -output_key_distribution -print_overall_stats -print_top_k_access=3 -output_prefix=test -trace_path=/data/trace/trace
+```sh
+./trace_analyzer \
+  -analyze_get \
+  -output_access_count_stats \
+  -output_dir=/data/trace/result \
+  -output_key_stats \
+  -output_qps_stats \
+  -convert_to_human_readable_trace \
+  -output_value_distribution \
+  -output_key_distribution \
+  -print_overall_stats \
+  -print_top_k_access=3 \
+  -output_prefix=test \
+  -trace_path=/data/trace/trace
 ```
 
 
@@ -308,7 +369,7 @@ Here, we use the open source plot tool GNUPLOT as an example to generate the gra
 To draw the heat map of accessed keys
 
 
-```
+```bash
 #!/bin/bash
 
 # The query type
@@ -352,7 +413,7 @@ gnuplot plot-${cf_name}-${ops}-${form}-heatmap.gp
 To draw the time series map of accessed keys
 
 
-```
+```bash
 #!/bin/bash
 
 # The query type
@@ -397,7 +458,7 @@ gnuplot plot-${cf_name}-${ops}-${form}-heatmap.gp
 To plot out the QPS
 
 
-```
+```bash
 #!/bin/bash
 
 # The query type
@@ -624,7 +685,7 @@ More details about the workloads, benchmarks, and models, please refer to the pu
 
 To enable the “mixgraph” benchmark, user needs to specify:
 
-```
+```sh
 ./db_bench —benchmarks="mixgraph"
 ```
 
@@ -687,8 +748,32 @@ The num together with the aforementioned distributions decided the queries.
 
 Here is one example that can be directly used to generate the workload which simulate the queries of ZippyDB described in the published paper [link](https://www.usenix.org/system/files/fast20-cao_zhichao.pdf). The workloads has 0.42 billion queries and 50 million KV-pairs in total. We use 30 key-ranges. Note that, if user runs the benchmark following the 24 hours Sine period, it will take about 22-24 hours. In order to speedup the benchmarking, user can increase the sine_d to a larger value such as 45000 to increase the workload intensiveness and also reduce the sine_b accordingly.
 
-```
- ./db_bench --benchmarks="mixgraph" -use_direct_io_for_flush_and_compaction=true -use_direct_reads=true -cache_size=268435456 -keyrange_dist_a=14.18 -keyrange_dist_b=-2.917 -keyrange_dist_c=0.0164 -keyrange_dist_d=-0.08082 -keyrange_num=30 -value_k=0.2615 -value_sigma=25.45 -iter_k=2.517 -iter_sigma=14.236 -mix_get_ratio=0.85 -mix_put_ratio=0.14 -mix_seek_ratio=0.01 -sine_mix_rate_interval_milliseconds=5000 -sine_a=1000 -sine_b=0.000073 -sine_d=4500 --perf_level=2 -reads=420000000 -num=50000000 -key_size=48
+```sh
+./db_bench \
+  --benchmarks="mixgraph" \
+  -use_direct_io_for_flush_and_compaction=true \
+  -use_direct_reads=true \
+  -cache_size=268435456 \
+  -keyrange_dist_a=14.18 \
+  -keyrange_dist_b=-2.917 \
+  -keyrange_dist_c=0.0164 \
+  -keyrange_dist_d=-0.08082 \
+  -keyrange_num=30 \
+  -value_k=0.2615 \
+  -value_sigma=25.45 \
+  -iter_k=2.517 \
+  -iter_sigma=14.236 \
+  -mix_get_ratio=0.85 \
+  -mix_put_ratio=0.14 \
+  -mix_seek_ratio=0.01 \
+  -sine_mix_rate_interval_milliseconds=5000 \
+  -sine_a=1000 \
+  -sine_b=0.000073 \
+  -sine_d=4500 \
+  --perf_level=2 \
+  -reads=420000000 \
+  -num=50000000 \
+  -key_size=48
 ```
 
 
