@@ -20,7 +20,7 @@ db->Put(K1,V1); // Writes {key: K1, value: V1}
 db->Delete(K1); // Deletes the first entry.
 ```
 
-# How much in-memory garbage is typically generated in my workload(s) ? 
+# How much in-memory garbage is typically generated in my workload(s), and should I use MemPurge? 
 
 Each flush operation takes in an input `payload` from the memtables to flush, filters out the `garbage` bytes out of the input payload and eventually writes a `useful payload` to permanent storage. We define the garbage ratio as the ratio "garbage bytes"/"input payload bytes". You can estimate the garbage ratio of your workload by using two statistics counters, `memtable.payload.bytes.at.flush` and `memtable.garbage.bytes.at.flush`. The ratio "`memtable.garbage.bytes.at.flush` / `memtable.payload.bytes.at.flush` " is your in-memory garbage ratio. Typically, activating the MemPurge feature (in-memory garbage collection) becomes worthwhile for garbage ratios >20%.
 
@@ -33,5 +33,5 @@ If the useful payload cannot be contained on a single immutable memtable, the me
 # How to activate the MemPurge feature
 
 By default, the `mempurge` feature is deactivated. 
-The MemPurge feature includes a decision module that evaluates at each flush opeartion whether to mempurge or flush the set of immutable memtables. This evaluation is based on an *estimate* of the total amount of `useful payload` bytes contained in these memtables. This estimate of total useful payload bytes is based on sampled entries from these memtables. Eventually, this value is compared to `threshold * memtable_size_in_bytes`. 
-To activate the MemPurge feature, the API comes down to a single option flag : `double options.experimental_mempurge_threshold`, whose default value is `0.0` (no `mempurge`).
+The MemPurge feature includes a decision module that assesses at each flush operation whether to mempurge or flush the set of immutable memtables. This evaluation is based on an *estimate* of the total amount of `useful payload` bytes contained in these memtables. This estimate of total useful payload bytes is based on sampled entries from these memtables. Eventually, we translate the total useful paylaod bytes into a percentage of memtable size (eg: if we have 30 MB of useful paylaod and a memtable is 40MB, then the amount of useful payload represents 75% of a memtable size). We compare this percentage with a `threshold`: if this percentage is `<threshold`, we mempurge the set of immutable memtables, else we flush them.
+To activate the MemPurge feature, the API comes down to a single option flag, which is the aforementioned `threshold` : `double options.experimental_mempurge_threshold`, whose default value is `0.0` (no `mempurge`). When activating the MemPurge feature, we recommend to use a threshold value of `1.0`. Therefore, when the estimated amount of useful payload is inferior or equal to `experimental_mempurge_threshold`% (`1.0`=>100%) of a memtable size, we mempurge, else we flush.  
