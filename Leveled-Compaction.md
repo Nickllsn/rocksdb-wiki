@@ -43,7 +43,7 @@ Multiple compactions can be executed in parallel if needed:
 
 Maximum number of compactions allowed is controlled by `max_background_compactions`.
 
-However, L0 to L1 compaction is not parallelized by default. In some cases, it may become a bottleneck that limit the total compaction speed. In this case, users can set `max_subcompactions` to more than 1. In this case, we'll try to partition the range and use multiple threads to execute it:
+However, L0 to L1 compaction is not parallelized by default. In some cases, it may become a bottleneck that limit the total compaction speed. RocksDB supports subcompaction-based parallelization only for L0 to L1. To enable it, users can set `max_subcompactions` to more than 1. Then, we'll try to partition the range and use multiple threads to execute it:
 
 ![](https://github.com/facebook/rocksdb/blob/gh-pages-old/pictures/subcompaction.png)
 
