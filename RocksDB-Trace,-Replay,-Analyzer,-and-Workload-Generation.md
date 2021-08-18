@@ -52,7 +52,7 @@ s = db->NewDefaultReplayer(handles, std::move(trace_reader), &replayer);
 s = replayer->Prepare();
 
 // Automatically replay (4 threads, 2x spped)
-s = replayer->Replay(ReplayOptions(4, 2.0));
+s = replayer->Replay(ReplayOptions(4, 2.0), nullptr);
 
 /* To restart replay, Prepare() first, then Replay() */
 ```
@@ -71,12 +71,78 @@ while (s.ok() || s.IsNotSupported()) {
   s = replayer->Next(&record);
   if (s.ok()) {
     // Execute the TraceRecord
-    s = replayer->Execute(std::move(record));
+    s = replayer->Execute(std::move(record), nullptr);
   }
 }
 
 // The current trace end is represented by Status::Incomplete()
 assert(s.IsIncomplete());
+```
+
+Example of replaying traces and reporting execution results:
+```C++
+
+class SimpleCountHandler : public TraceRecordResult::Handler {
+ public:
+  SimpleCountHandler() {}
+  ~SimpleCountHandler() override {}
+
+  Status Handle(const StatusOnlyTraceExecutionResult& /*result*/) override {
+    cnt_++;
+  }
+
+  Status Handle(const SingleValueTraceExecutionResult& /*result*/) override {
+    cnt_++;
+  }
+
+  Status Handle(const MultiValuesTraceExecutionResult& /*result*/) override {
+    cnt_++;
+  }
+
+  size_t GetCount() const { return cnt_; }
+
+  void ResetCount() { cnt_ = 0; }
+
+ private:
+  std::atomic<size_t> cnt_{0};
+};
+
+/* Open db, create TraceReader and Replayer */
+
+// Prepare (read trace header)
+s = replayer->Prepare();
+
+SimpleCountHandler handler;
+
+/* For auto-replay */
+// Result callback for auto-replay
+std::function<void(Status, std::unique_ptr<TraceRecordResult>&&)> res_cb =
+    [&handler](Status st, std::unique_ptr<TraceRecordResult>&& res) {
+      res->Accept(&handler);
+    };
+
+s = replayer->Replay(ReplayOptions(4, 2.0), res_cb);
+
+std::cout << "Total traces: " << handler.GetCount() << std::endl;
+
+/* For manual-replay */
+// handler.ResetCount();
+
+s = replayer->Prepare();
+
+// Skip any unsupported traces
+while (s.ok() || s.IsNotSupported()) {
+  std::unique_ptr<TraceRecord> record;
+  s = replayer->Next(&record);
+  if (s.ok()) {
+    // Execute the TraceRecord
+    std::unique_ptr<TraceRecordResult> res;
+    s = replayer->Execute(std::move(record), &res);
+    res->Accept(&handler);
+  }
+}
+
+std::cout << "Total traces: " << handler.GetCount() << std::endl;
 ```
 
 
