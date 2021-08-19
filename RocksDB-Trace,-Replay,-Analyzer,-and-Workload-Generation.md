@@ -81,30 +81,38 @@ assert(s.IsIncomplete());
 
 Example of replaying traces and reporting execution results:
 ```C++
-
-class SimpleCountHandler : public TraceRecordResult::Handler {
+class SimpleResultHandler : public TraceRecordResult::Handler {
  public:
-  SimpleCountHandler() {}
-  ~SimpleCountHandler() override {}
+  SimpleResultHandler() {}
+  ~SimpleResultHandler() override {}
 
-  Status Handle(const StatusOnlyTraceExecutionResult& /*result*/) override {
+  Status Handle(const StatusOnlyTraceExecutionResult& result) override {
     cnt_++;
+    latency_ += result.GetLatency();
   }
 
-  Status Handle(const SingleValueTraceExecutionResult& /*result*/) override {
+  Status Handle(const SingleValueTraceExecutionResult& result) override {
     cnt_++;
+    latency_ += result.GetLatency();
   }
 
-  Status Handle(const MultiValuesTraceExecutionResult& /*result*/) override {
+  Status Handle(const MultiValuesTraceExecutionResult& result) override {
     cnt_++;
+    latency_ += result.GetLatency();
   }
 
-  size_t GetCount() const { return cnt_; }
+  uint64_t GetCount() const { return cnt_; }
 
-  void ResetCount() { cnt_ = 0; }
+  double GetAvgLatency() const { return 1.0 * latency_ / cnt_; }
+
+  void Reset() {
+    cnt_ = 0;
+    latency_ = 0;
+  }
 
  private:
-  std::atomic<size_t> cnt_{0};
+  std::atomic<uint64_t> cnt_{0};
+  std::atomic<uint64_t> latency_{0};
 };
 
 /* Open db, create TraceReader and Replayer */
@@ -112,7 +120,7 @@ class SimpleCountHandler : public TraceRecordResult::Handler {
 // Prepare (read trace header)
 s = replayer->Prepare();
 
-SimpleCountHandler handler;
+SimpleResultHandler handler;
 
 /* For auto-replay */
 // Result callback for auto-replay
@@ -126,9 +134,11 @@ auto res_cb = [&handler](Status st, std::unique_ptr<TraceRecordResult>&& res) {
 s = replayer->Replay(ReplayOptions(4, 2.0), res_cb);
 
 std::cout << "Total traces: " << handler.GetCount() << std::endl;
+std::cout << "Average latency: " << handler.GetAvgLatency() << " us"
+          << std::endl;
 
 /* For manual-replay */
-// handler.ResetCount();
+// handler.Reset();
 
 s = replayer->Prepare();
 
@@ -148,6 +158,8 @@ while (s.ok() || s.IsNotSupported()) {
 }
 
 std::cout << "Total traces: " << handler.GetCount() << std::endl;
+std::cout << "Average latency: " << handler.GetAvgLatency() << " us"
+          << std::endl;
 ```
 
 
