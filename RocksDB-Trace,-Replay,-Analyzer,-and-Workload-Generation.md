@@ -116,10 +116,12 @@ SimpleCountHandler handler;
 
 /* For auto-replay */
 // Result callback for auto-replay
-std::function<void(Status, std::unique_ptr<TraceRecordResult>&&)> res_cb =
-    [&handler](Status st, std::unique_ptr<TraceRecordResult>&& res) {
-      res->Accept(&handler);
-    };
+auto res_cb = [&handler](Status st, std::unique_ptr<TraceRecordResult>&& res) {
+  // res == nullptr if !st.ok()
+  if (res != nullptr) {
+    res->Accept(&handler);
+  }
+};
 
 s = replayer->Replay(ReplayOptions(4, 2.0), res_cb);
 
@@ -138,7 +140,10 @@ while (s.ok() || s.IsNotSupported()) {
     // Execute the TraceRecord
     std::unique_ptr<TraceRecordResult> res;
     s = replayer->Execute(std::move(record), &res);
-    res->Accept(&handler);
+    // res == nullptr if !s.ok()
+    if (res != nullptr) {
+      res->Accept(&handler);
+    }
   }
 }
 
