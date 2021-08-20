@@ -89,16 +89,38 @@ class SimpleResultHandler : public TraceRecordResult::Handler {
   Status Handle(const StatusOnlyTraceExecutionResult& result) override {
     cnt_++;
     latency_ += result.GetLatency();
+    std::cout << "Status: " << result.GetStatus().ToString() << std::endl;
   }
 
   Status Handle(const SingleValueTraceExecutionResult& result) override {
     cnt_++;
     latency_ += result.GetLatency();
+    std::cout << "Status: " << result.GetStatus().ToString()
+              << ", value: " << result.GetValue() << std::endl;
   }
 
   Status Handle(const MultiValuesTraceExecutionResult& result) override {
     cnt_++;
     latency_ += result.GetLatency();
+    size_t size = result.GetMultiStatus().size();
+    for (size_t i = 0; i < size; i++) {
+      std::cout << i << ", status: " << result.GetMultiStatus()[i].ToString()
+                << ", value: " << result.GetValues()[i] << std::endl;
+    }
+  }
+
+  Status Handle(const IteratorTraceExecutionResult& result) override {
+    cnt_++;
+    latency_ += result.GetLatency();
+    if (result.GetValid()) {
+      std::cout << "Valid"
+                << ", status: " << result.GetStatus().ToString()
+                << ", key: " << result.GetKey().ToString()
+                << ", value: " << result.GetValue().ToString() << std::endl;
+    } else {
+      std::cout << "Invalid"
+                << ", status: " << result.GetStatus().ToString() << std::endl;
+    }
   }
 
   uint64_t GetCount() const { return cnt_; }
