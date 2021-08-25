@@ -282,7 +282,7 @@ In this example, database is mounted in tmpfs file system.
 
 Use mmap read:
 
-   options.allow_mmap_reads = true;
+    options.allow_mmap_reads = true;
 
 Disable block cache, enable bloom filters and reduce the delta encoding restart interval:
 
