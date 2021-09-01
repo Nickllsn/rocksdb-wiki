@@ -31,7 +31,7 @@ or
 options.table_factory.reset(NewTotalOrderPlainTableFactory());
 ```
 
-See comments of the two functions in [`include/rocksdb/table.h`](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/table.h) for explanation to the parameters.
+See comments of the two functions in [`include/rocksdb/table.h`](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/table.h) for explanation to the parameters.
 
 `NewPlainTableFactory()` creates a plain table factory for plain tables with hash-based index using key prefixes. It is what `PlainTable` is optimized for.
 
