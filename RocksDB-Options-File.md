@@ -2,14 +2,14 @@ In RocksDB 4.3, we add a set of features that makes managing RocksDB options eas
 
 1. Each RocksDB database will now automatically persist its current set of options into a file on every successful call of DB::Open(), SetOptions(), and CreateColumnFamily() / DropColumnFamily().
 
-2. [LoadLatestOptions() / LoadOptionsFromFile()](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/utilities/options_util.h#L20-L58): A function that constructs RocksDB options object from an options file.
+2. [LoadLatestOptions() / LoadOptionsFromFile()](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/utilities/options_util.h#L20-L58): A function that constructs RocksDB options object from an options file.
 
-3. [CheckOptionsCompatibility](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/utilities/options_util.h#L64-L77): A function that performs compatibility check on two sets of RocksDB options.
+3. [CheckOptionsCompatibility](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/utilities/options_util.h#L64-L77): A function that performs compatibility check on two sets of RocksDB options.
 
 With the above options file support, developers no longer need to maintain the full set of options of a previously-created RocksDB instance.  In addition, when changing options is needed, CheckOptionsCompatibility() can further make sure the resulting set of Options can successfully open the same RocksDB database without corrupting the underlying data.
 
 ## Example
-Here's a running example showing how the new features can make managing RocksDB options easier.  A more complete example can be found in [examples/options_file_example.cc](https://github.com/facebook/rocksdb/blob/master/examples/options_file_example.cc).
+Here's a running example showing how the new features can make managing RocksDB options easier.  A more complete example can be found in [examples/options_file_example.cc](https://github.com/facebook/rocksdb/blob/main/examples/options_file_example.cc).
 
 Suppose we open a RocksDB database, create a new column family on-the-fly while the database is running, and then close the database:
 
@@ -65,7 +65,7 @@ If the return value indicates OK status, we can proceed and use the loaded set o
 In cases where an options file of a newer version is used with an older RocksDB version (say, when downgrading due to a bug), the older RocksDB version might not know about some newer options. `ignore_unknown_options` flag can be used to handle such cases. By setting the `ConfigOptions.ignore_unknown_options=true`, unknown options will be ignored. By default it is set to `false`.
 
 # RocksDB Options File Format
-RocksDB options file is a text file that follows the [INI file format](https://en.wikipedia.org/wiki/INI_file).  Each RocksDB options file has one Version section, one DBOptions section, and one CFOptions and TableOptions section for each column family.  Below is an example RocksDB options file.  A complete example can be found in [examples/rocksdb_option_file_example.ini](https://github.com/facebook/rocksdb/blob/master/examples/rocksdb_option_file_example.ini):
+RocksDB options file is a text file that follows the [INI file format](https://en.wikipedia.org/wiki/INI_file).  Each RocksDB options file has one Version section, one DBOptions section, and one CFOptions and TableOptions section for each column family.  Below is an example RocksDB options file.  A complete example can be found in [examples/rocksdb_option_file_example.ini](https://github.com/facebook/rocksdb/blob/main/examples/rocksdb_option_file_example.ini):
 
     [Version]
       rocksdb_version=4.3.0
