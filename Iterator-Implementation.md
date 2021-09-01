@@ -8,9 +8,9 @@ RocksDB Iterator implementation class is named `DBIter`, In this wiki page we wi
 
 [Higher quality diagram](https://i.postimg.cc/RS4TLCYW/Screen-Shot-2016-08-09-at-5-21-47-PM.png)
 ## DBIter
-> Implementation: [db/db_iter.cc](https://github.com/facebook/rocksdb/blob/master/db/db_iter.cc)
+> Implementation: [db/db_iter.cc](https://github.com/facebook/rocksdb/blob/main/db/db_iter.cc)
 
-> Interface: [Iterator](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/iterator.h)
+> Interface: [Iterator](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/iterator.h)
 
 `DBIter` is a wrapper around an `InternalIterator` (In this case a `MergingIterator`).
 `DBIter`'s job is to parse InternalKeys exposed by the underlying `InternalIterator` and expose them as user keys.
@@ -33,9 +33,9 @@ Key="Key2"  | Value = "KEY2_VAL2"
 Key="Key4"  | Value = "KEY4_VAL1"
 ```
 ## MergingIterator
-> Implementation: [table/merging_iterator.cc](https://github.com/facebook/rocksdb/blob/master/table/merging_iterator.cc)
+> Implementation: [table/merging_iterator.cc](https://github.com/facebook/rocksdb/blob/main/table/merging_iterator.cc)
 
-> Interface: [InternalIterator](https://github.com/facebook/rocksdb/blob/master/table/internal_iterator.h)
+> Interface: [InternalIterator](https://github.com/facebook/rocksdb/blob/main/table/internal_iterator.h)
 
 The `MergingIterator` is composed of many child iterators, MergingIterator is basically a heap for Iterators.
 In `MergingIterator` we put all child Iterators in a heap and expose them as one sorted stream.
@@ -66,25 +66,25 @@ InternalKey(user_key="Key4", seqno=5,  Type=Put)    | Value = "KEY4_VAL1"
 ```
 
 ## MemtableIterator
-> Implementation: [db/memtable.cc](https://github.com/facebook/rocksdb/blob/master/db/memtable.cc)
+> Implementation: [db/memtable.cc](https://github.com/facebook/rocksdb/blob/main/db/memtable.cc)
 
-> Interface: [InternalIterator](https://github.com/facebook/rocksdb/blob/master/table/internal_iterator.h)
+> Interface: [InternalIterator](https://github.com/facebook/rocksdb/blob/main/table/internal_iterator.h)
 
 This is a wrapper around `MemtableRep::Iterator`, Every memtable representation implements its own Iterator to expose the keys/values in the memtable as a sorted stream.
 
 ## BlockIter
-> Implementation: [table/block.h](https://github.com/facebook/rocksdb/blob/master/table/block_based/block.h)
+> Implementation: [table/block.h](https://github.com/facebook/rocksdb/blob/main/table/block_based/block.h)
 
-> Interface: [InternalIterator](https://github.com/facebook/rocksdb/blob/master/table/internal_iterator.h)
+> Interface: [InternalIterator](https://github.com/facebook/rocksdb/blob/main/table/internal_iterator.h)
 
 
 This Iterator is used to read blocks from SST file, whether these blocks are index blocks or data blocks.
 Since SST file blocks are sorted and immutable, we load the block in memory and create a `BlockIter` for this sorted data.
 
 ## TwoLevelIterator
-> Implementation: [table/two_level_iterator.cc](https://github.com/facebook/rocksdb/blob/master/table/two_level_iterator.cc)
+> Implementation: [table/two_level_iterator.cc](https://github.com/facebook/rocksdb/blob/main/table/two_level_iterator.cc)
 
-> Interface: [InternalIterator](https://github.com/facebook/rocksdb/blob/master/table/internal_iterator.h)
+> Interface: [InternalIterator](https://github.com/facebook/rocksdb/blob/main/table/internal_iterator.h)
 
 A `TwoLevelIterator` is composed of 2 Iterators
 * First level Iterator (`first_level_iter_`)
