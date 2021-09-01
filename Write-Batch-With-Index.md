@@ -6,7 +6,7 @@ Write operations on the WBWI are serialized into the WriteBatch (of the WBWI) ra
 
 Read operations can either be solely against the WriteBatch (e.g. `GetFromBatch`), or they can be read-through operations. A read-through operation, (e.g. `GetFromBatchAndDB`), first tries to read from the WriteBatch, if there is no updated entry in the WriteBatch then it subsequently reads from the DB.
 
-The WriteBatch itself is a thin wrapper around a `std::string` field called `rep`. The WriteBatch can be thought of as append-only. Each new write operation simply appends to the WriteBatch `rep`, see: https://github.com/facebook/rocksdb/blob/master/db/write_batch.cc#L10
+The WriteBatch itself is a thin wrapper around a `std::string` field called `rep`. The WriteBatch can be thought of as append-only. Each new write operation simply appends to the WriteBatch `rep`, see: https://github.com/facebook/rocksdb/blob/main/db/write_batch.cc#L10
 
 The purpose of the Index within the WBWI is to track which keys that have been written to the WriteBatch. The index is a mapping from the key to the offset of the serialized operation within the WriteBatch (i.e. the position within the `rep` string).
 
