@@ -70,4 +70,4 @@ The cache is stored in the file system as a sequence of files. Each file contain
 
 Please follow the link below for the public API.
 
-https://github.com/facebook/rocksdb/blob/master/include/rocksdb/persistent_cache.h
+https://github.com/facebook/rocksdb/blob/main/include/rocksdb/persistent_cache.h
