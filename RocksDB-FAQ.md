@@ -377,7 +377,7 @@ The best way to estimate total number of keys within a range is to first estimat
 
 **Q: Who is using RocksDB?**
 
-A: https://github.com/facebook/rocksdb/blob/master/USERS.md
+A: https://github.com/facebook/rocksdb/blob/main/USERS.md
 
 **Q: How should I implement multiple data shards/partitions.**
 
