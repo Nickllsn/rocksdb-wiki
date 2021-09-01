@@ -29,5 +29,5 @@ To address this issue, we are adding a new parameter of the option verification 
 
 Detecting option incompatibility is a big step forward. However, users sometimes need more. They are not always satisfied with RocksDB telling them no. They want RocksDB to make it yes ---- automatically migrate the data if they want to pay the costs.
 
-We built a compaction setting migration tool to help users migrate DB to a different compaction setting. See [tool definition](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/utilities/option_change_migration.h). We may improve this tool to include more scenarios if there is a need from users. You are welcome to send pull requests for that, or tell us your request.
+We built a compaction setting migration tool to help users migrate DB to a different compaction setting. See [tool definition](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/utilities/option_change_migration.h). We may improve this tool to include more scenarios if there is a need from users. You are welcome to send pull requests for that, or tell us your request.
 
