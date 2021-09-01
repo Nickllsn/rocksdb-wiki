@@ -33,7 +33,7 @@ Follow [[RocksDB Troubleshooting Guide]] for the guidelines.
 * [Under the Hood: Building and open-sourcing RocksDB](https://www.facebook.com/notes/facebook-engineering/under-the-hood-building-and-open-sourcing-rocksdb/10151822347683920).
 
 ## Links 
-* [Examples](https://github.com/facebook/rocksdb/tree/master/examples)
+* [Examples](https://github.com/facebook/rocksdb/tree/main/examples)
 * [Official Blog](http://rocksdb.org/blog/)
 * [Stack Overflow: RocksDB](https://stackoverflow.com/questions/tagged/rocksdb)
 * [Talks](https://github.com/facebook/rocksdb/wiki/Talks)
