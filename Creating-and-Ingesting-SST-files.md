@@ -48,7 +48,7 @@ Please note that:
 *    The Comparator that is passed to the SstFileWriter must be exactly the same as the Comparator used in the DB that this file will be ingested into.
 *    Rows must be inserted in a strictly increasing order. 
 
-You can learn more about the SstFileWriter by checking [include/rocksdb/sst_file_writer.h](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/sst_file_writer.h)
+You can learn more about the SstFileWriter by checking [include/rocksdb/sst_file_writer.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/sst_file_writer.h)
 ## Ingesting SST files
 Ingesting an SST files is simple, all you need to do is to call DB::IngestExternalFile() and pass the file paths as a vector of `std::string`
 ```cpp
@@ -62,7 +62,7 @@ if (!s.ok()) {
 }
 ```
 
-You can learn more by checking DB::IngestExternalFile() and DB::IngestExternalFiles() in [include/rocksdb/db.h](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/db.h). DB::IngestExternalFiles() ingests a collection of external SST files for **multiple** column families following the 'all-or-nothing' property. If the function returns Status::OK, then all files are ingested successfully for **all** column families of interest. If the function returns non-OK status, then none of the files are ingested into none of the column families.
+You can learn more by checking DB::IngestExternalFile() and DB::IngestExternalFiles() in [include/rocksdb/db.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/db.h). DB::IngestExternalFiles() ingests a collection of external SST files for **multiple** column families following the 'all-or-nothing' property. If the function returns Status::OK, then all files are ingested successfully for **all** column families of interest. If the function returns non-OK status, then none of the files are ingested into none of the column families.
 
 ## What happens when you ingest a file
 
