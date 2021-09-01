@@ -16,12 +16,12 @@ See [[RocksDB Compatibility Between Different Releases]].
 RocksDB has time-based periodic releases. We typically try to make a minor release once every month.
 
 # Release Branching and Tagging
-* The 'master' branch is used for code development. It should be somewhat stable and in usable state. It is not recommended for production use, though.
-* When we release, we cut-off the branch from master. For example, release 3.0 will have a branch 3.0.fb. Once the branch is stable enough (bug fixes go to both master and the branch), we create a release tag with a name 'v3.0.0'. While we develop version 3.1 in master branch, we maintain '3.0.fb' branch and push bug fixes there. We release 3.0.1, 3.0.2, etc. as tags on a '3.0.fb' branch with names 'v3.0.X'. Once we release 3.1, we stop maintaining '3.0.fb' branch. We don't have a concept of long term supported releases.
+* The 'main' branch is used for code development. It should be somewhat stable and in usable state. It is not recommended for production use, though.
+* When we release, we cut-off the branch from main. For example, release 3.0 will have a branch 3.0.fb. Once the branch is stable enough (bug fixes go to both main and the branch), we create a release tag with a name 'v3.0.0'. While we develop version 3.1 in main branch, we maintain '3.0.fb' branch and push bug fixes there. We release 3.0.1, 3.0.2, etc. as tags on a '3.0.fb' branch with names 'v3.0.X'. Once we release 3.1, we stop maintaining '3.0.fb' branch. We don't have a concept of long term supported releases.
 
 Here is an example:
 ```
------+---------------------+-----------------------------------> branch: master
+-----+---------------------+-----------------------------------> branch: main
      |                     |
      |                     +--------(*)---------(*)---------------> branch 3.2.fb
      |                             3.2.0        3.2.1
@@ -29,11 +29,11 @@ Here is an example:
      +-----(*)----------(*)---------(*)---> branch: 3.1.fb
           3.1.0        3.1.1       3.1.2
 ```
-Bug fixes for release branches generally go through master first, and are then back-ported with `git cherry-pick`. (Developer note: creating a pull request against the branch is strongly recommended for CI validation ([example](https://github.com/facebook/rocksdb/pull/6720)), but push to the branch from command line.)
+Bug fixes for release branches generally go through main first, and are then back-ported with `git cherry-pick`. (Developer note: creating a pull request against the branch is strongly recommended for CI validation ([example](https://github.com/facebook/rocksdb/pull/6720)), but push to the branch from command line.)
 
-For example, a bug is fixed in master that needs to be back-ported to 3.1. Here is the order:
+For example, a bug is fixed in main that needs to be back-ported to 3.1. Here is the order:
 ```
------+---------------------+-----------------------------------[fix]-> branch: master
+-----+---------------------+-----------------------------------[fix]-> branch: main
      |                     |                                     |  
      |                     |                                     V
      |                     +--------(*)---------(*)------------[fix]---(*)-> branch 3.2.fb
