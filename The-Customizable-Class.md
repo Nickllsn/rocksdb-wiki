@@ -32,7 +32,7 @@ The final argument to `CreateFromString` returns the newly created object.  Depe
 
 The `ConfigOptions` parameter controls the behavior of the `CreateFromString` method.  For example, if `ignore_unknown_options=true`, then errors will not be reported if an option is not found.
 
-The `CreateFromString` method should support both "built-in" and "registered" objects.  The "built-in" types are built into RocksDB and are always available.  The "registered" types are factories registered with the [Object Registry](https://github.com/facebook/rocksdb/wiki/Object-Registry) at run-time.  Helper methods are defined in [include/rocksdb/utilities/customizable_util.h](https://github.com/facebook/rocksdb/blob/master/include/rocksdb/utilities/customizable_util.h) to make it easier to write the `CreateFromString` factories.
+The `CreateFromString` method should support both "built-in" and "registered" objects.  The "built-in" types are built into RocksDB and are always available.  The "registered" types are factories registered with the [Object Registry](https://github.com/facebook/rocksdb/wiki/Object-Registry) at run-time.  Helper methods are defined in [include/rocksdb/utilities/customizable_util.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/utilities/customizable_util.h) to make it easier to write the `CreateFromString` factories.
 
 ## Implementation Classes
 
