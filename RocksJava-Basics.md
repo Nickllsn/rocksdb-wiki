@@ -35,7 +35,7 @@ The simplest way to use RocksJava from a build system which supports Maven style
 <a name="maven-windows">**NOTE Microsoft Windows Users:**</a> If you are using the Maven Central compiled artifacts on Microsoft Windows, they were compiled using Microsoft Visual Studio 2015, if you don't have "*Microsoft Visual C++ 2015 Redistributable*" installed, then you will need to install it from https://www.microsoft.com/en-us/download/details.aspx?id=48145, or otherwise build your own binaries from source code.
 
 ### Compiling from Source
-To build RocksJava, you first need to set your `JAVA_HOME` environment variable to point to the location where Java SDK is installed (must be Java 1.7+). You must also have the prerequisites for your platform to compile the native library of RocksDB, see [INSTALL.md](https://github.com/facebook/rocksdb/blob/master/INSTALL.md). Once `JAVA_HOME` is properly set and you have the prerequisites installed, simply running `make rocksdbjava` will build the Java bindings for RocksDB:
+To build RocksJava, you first need to set your `JAVA_HOME` environment variable to point to the location where Java SDK is installed (must be Java 1.7+). You must also have the prerequisites for your platform to compile the native library of RocksDB, see [INSTALL.md](https://github.com/facebook/rocksdb/blob/main/INSTALL.md). Once `JAVA_HOME` is properly set and you have the prerequisites installed, simply running `make rocksdbjava` will build the Java bindings for RocksDB:
 
 ```bash
 $ make -j8 rocksdbjava
@@ -59,7 +59,7 @@ $ make jclean
 ```
 
 ## Samples
-We provided some samples [here](https://github.com/facebook/rocksdb/tree/master/java/samples/src/main/java), if you want to jump directly into code.
+We provided some samples [here](https://github.com/facebook/rocksdb/tree/main/java/samples/src/main/java), if you want to jump directly into code.
 
 ## Memory Management
 Many of the Java Objects used in the RocksJava API will be backed by C++ objects for which the Java Objects have ownership. As C++ has no notion of automatic garbage collection for its heap in the way that Java does, we must explicitly free the memory used by the C++ objects when we are finished with them.
