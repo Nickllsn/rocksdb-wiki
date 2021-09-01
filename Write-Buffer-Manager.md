@@ -7,7 +7,7 @@ Users can enable this control by 2 ways:
 The usage of a write buffer manager is similar to rate_limiter and sst_file_manager. Users can create one write buffer manager object and pass it to all the options of column families or DBs whose memtable size they want to be controlled by this object.
 
 For more details refer, [write_buffer_manager option](https://github.com/facebook/rocksdb/blob/f35f7f2704d9803908de7eb8864f260312d173b4/include/rocksdb/options.h#L761) and [write_buffer_manager.h](
-https://github.com/facebook/rocksdb/blob/master/include/rocksdb/write_buffer_manager.h)
+https://github.com/facebook/rocksdb/blob/main/include/rocksdb/write_buffer_manager.h)
 
 ## Limit total memory of memtables
 A memory limit is given when creating the write buffer manager object. RocksDB will try to limit the total memory to under this limit.
