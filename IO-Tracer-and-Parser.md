@@ -63,15 +63,15 @@ If you call DB::Put then io_tracer will record all the FileSystem APIs called du
 * Added new classes ```FileSystemPtr```, etc. that overloads -> operator. It returns the appropriate f/s pointer based on
 tracing is enabled/disabled to avoid tracing overhead.
 *  Details can be found in:
-   * https://github.com/facebook/rocksdb/blob/master/env/file_system_tracer.h
-   * https://github.com/facebook/rocksdb/blob/master/trace_replay/io_tracer.h
+   * https://github.com/facebook/rocksdb/blob/main/env/file_system_tracer.h
+   * https://github.com/facebook/rocksdb/blob/main/trace_replay/io_tracer.h
 
 # IO Tracer Parser
 The trace file generated from IO tracing is in binary format. So parser can be used to read that binary trace file
 ```
 ./io_tracer_parser -io_trace_file trace_file
 ```
-Implementation details can be found in https://github.com/facebook/rocksdb/tree/master/tools/io_tracer_parser_tool.h
+Implementation details can be found in https://github.com/facebook/rocksdb/tree/main/tools/io_tracer_parser_tool.h
 
 # Planned Work
 * Trace DB::Open
