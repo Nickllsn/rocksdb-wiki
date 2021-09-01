@@ -10,7 +10,7 @@ All of the benchmarks are run on the same machine. Here are common setup used fo
 * 2 Intel Xeon E5-2660 @ 2.2GHz, total 16 cores (32 with HT)
 * 20MB CPU cache, 144GB Ram
 * CentOS release 6.3 (Kernel 3.2.51)
-* Commit (c90d446ee7b87682b1e0ec7e0c778d25a90c6294) from master branch
+* Commit (c90d446ee7b87682b1e0ec7e0c778d25a90c6294) from main branch
 * 2 max writer buffers of 128MB each
 * Level style compaction
 * PlainTable SST format, with BloomFilter enabled
