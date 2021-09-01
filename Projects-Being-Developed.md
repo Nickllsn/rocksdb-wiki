@@ -50,7 +50,7 @@ Planned:
 ## Improving Testing
 
 ### Fuzz Testing
-https://github.com/facebook/rocksdb/tree/master/fuzz
+https://github.com/facebook/rocksdb/tree/main/fuzz
 
 ## Adaptive Compaction
 
