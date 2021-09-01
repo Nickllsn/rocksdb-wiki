@@ -10,7 +10,7 @@ Now that the tombstone fragments do not overlap, we can safely perform a binary 
 
 ## Fragmentation Algorithm
 
-See [db/range_tombstone_fragmenter.cc](https://github.com/facebook/rocksdb/blob/master/db/range_tombstone_fragmenter.cc).
+See [db/range_tombstone_fragmenter.cc](https://github.com/facebook/rocksdb/blob/main/db/range_tombstone_fragmenter.cc).
 
 # Write Path
 
@@ -32,7 +32,7 @@ Due to the simplicity of the write path, the read path requires more work.
 
 ## Point Lookups
 
-When a user calls `Get` and the point lookup progresses down the LSM tree, the range tombstones in the table being searched are first fragmented (if not fragmented already) and binary searched before checking the file's contents. This is done through `FragmentedRangeTombstoneIterator::MaxCoveringTombstoneSeqnum` (see [db/range_tombstone_fragmenter.cc](https://github.com/facebook/rocksdb/blob/master/db/range_tombstone_fragmenter.cc)); if a tombstone is found (i.e., the return value is non-zero), then we know that there is no need to search lower levels since their merge operands / point values are deleted. We check the current level for any keys potentially written after the tombstone fragment, process the merge operands (if any), and return. This is similar to how finding a point tombstone stops the progression of a point lookup.
+When a user calls `Get` and the point lookup progresses down the LSM tree, the range tombstones in the table being searched are first fragmented (if not fragmented already) and binary searched before checking the file's contents. This is done through `FragmentedRangeTombstoneIterator::MaxCoveringTombstoneSeqnum` (see [db/range_tombstone_fragmenter.cc](https://github.com/facebook/rocksdb/blob/main/db/range_tombstone_fragmenter.cc)); if a tombstone is found (i.e., the return value is non-zero), then we know that there is no need to search lower levels since their merge operands / point values are deleted. We check the current level for any keys potentially written after the tombstone fragment, process the merge operands (if any), and return. This is similar to how finding a point tombstone stops the progression of a point lookup.
 
 ## Range Scans
 
@@ -51,7 +51,7 @@ Suppose the internal merging iterator in `DBIter` points to the internal key `a@
 
 Next, suppose we then check `b@50`. In response, the active heap now contains the iterators for `1.sst` pointing at `[a, c)@15` and `2.sst` pointing at `[b, e)@5`, the inactive heap contains nothing, and the active seqnum set contains `{15, 5}`. Note that the memtable iterator is now out of scope and is not tracked by these data structures. (Even though the memtable iterator had another tombstone fragment, the fragment was identical to the previous one except for its seqnum (which is smaller), so it was skipped.) Since the largest seqnum is 15, `b@50` is not covered.
 
-For implementation details, see [db/range_del_aggregator.cc](https://github.com/facebook/rocksdb/blob/master/db/range_del_aggregator.cc).
+For implementation details, see [db/range_del_aggregator.cc](https://github.com/facebook/rocksdb/blob/main/db/range_del_aggregator.cc).
 
 # Compaction
 
@@ -63,7 +63,7 @@ For (1), we use a similar data structure to what was described for range scans, 
 
 For (2), we create a merging iterator out of all the fragmented tombstone iterators within the output file's range, create a new iterator by passing this to the fragmenter, and writing out each of the tombstone fragments in this iterator to the table builder.
 
-For implementation details, see [db/range_del_aggregator.cc](https://github.com/facebook/rocksdb/blob/master/db/range_del_aggregator.cc).
+For implementation details, see [db/range_del_aggregator.cc](https://github.com/facebook/rocksdb/blob/main/db/range_del_aggregator.cc).
 
 ## File Boundaries
 
@@ -80,13 +80,13 @@ Unfortunately, this conflicted with another RocksDB optimization that set all ke
 2. If `2.sst` is compacted down to L2, its internal key `e@20` has its seqnum set to 0.
 3. A user creates an iterator and reaches the `e@0` (formerly `e@20`) key. The tombstone `[a, f)@10` in `1.sst` is considered active, and since its seqnum is greater than 0, it is considered to have covered `e`; this is an error as the key should be exposed.
 
-To prevent this, we needed to find a way to prevent the tombstone in `1.sst` from covering keys that were in `2.sst`; more generally, we needed to prevent range tombstones from being able to cover keys outside of their file range. This problem ended up having some very complex edge cases (see the tests in [db/db_range_del_test.cc](https://github.com/facebook/rocksdb/blob/master/db/db_range_del_test.cc) for some examples), so the solution has two parts: _internal key range tombstone boundaries_ and _atomic compaction units_.
+To prevent this, we needed to find a way to prevent the tombstone in `1.sst` from covering keys that were in `2.sst`; more generally, we needed to prevent range tombstones from being able to cover keys outside of their file range. This problem ended up having some very complex edge cases (see the tests in [db/db_range_del_test.cc](https://github.com/facebook/rocksdb/blob/main/db/db_range_del_test.cc) for some examples), so the solution has two parts: _internal key range tombstone boundaries_ and _atomic compaction units_.
 
 ## Internal Key Range Tombstone Boundaries
 
 With the goal of preventing range tombstones from covering keys outside of their range, a simple idea would be to truncate range tombstones at the user key boundaries of its file. However, range tombstones are end-key-exclusive, so even if they should cover the largest key in a file, truncating them at that key will prevent them from doing so. Although the file boundary extension logic discussed earlier prevents this problem in many cases, when a user key straddles adjacent SST files, the largest key in the smaller of the two files is a real point key and therefore unsuitable as a user key truncation point.
 
-A less intuitive idea is to use internal keys as tombstone boundaries. Under this extension, a key is covered if it's included in the internal key range and has a seqnum less than the tombstone's seqnum (not the boundary seqnums). To provide expected behaviour, untruncated tombstones will have seqnums of `kMaxSequenceNumber` on the start and end keys. In the aforementioned edge case where the largest key straddles two SST files, we simply use the internal key with seqnum one less than the actual largest key as the tombstone boundary. (If the seqnum is 0 or it's an artificially extended boundary (from range tombstones), then we ignore this step: see the comments on `TruncatedRangeDelIterator` in [db/range_del_aggregator.cc](https://github.com/facebook/rocksdb/blob/master/db/range_del_aggregator.cc) for an explanation.)
+A less intuitive idea is to use internal keys as tombstone boundaries. Under this extension, a key is covered if it's included in the internal key range and has a seqnum less than the tombstone's seqnum (not the boundary seqnums). To provide expected behaviour, untruncated tombstones will have seqnums of `kMaxSequenceNumber` on the start and end keys. In the aforementioned edge case where the largest key straddles two SST files, we simply use the internal key with seqnum one less than the actual largest key as the tombstone boundary. (If the seqnum is 0 or it's an artificially extended boundary (from range tombstones), then we ignore this step: see the comments on `TruncatedRangeDelIterator` in [db/range_del_aggregator.cc](https://github.com/facebook/rocksdb/blob/main/db/range_del_aggregator.cc) for an explanation.)
 
 ## Atomic Compaction Units
 
@@ -99,4 +99,4 @@ Broadly speaking, a solution to this problem would involve truncating the tombst
 
 The root of this problem is that a tombstone duplicated across files can be in different compactions with overlapping boundaries. To solve this, we must pick boundaries that are disjoint for _all_ compactions involving those files, which we call _atomic compaction unit boundaries_.  These boundaries exactly span one or more files which have overlapping boundaries (a file with a range tombstone end key as its largest key is not considered to overlap with the next file), and are computed at compaction time. Using atomic compaction unit boundaries, we allow the end key of a file to be included in a truncated range tombstone's boundaries, while also preventing those boundaries from including keys from previous compactions.
 
-For implementation details, see [db/compaction.cc](https://github.com/facebook/rocksdb/blob/master/db/compaction.cc).
+For implementation details, see [db/compaction.cc](https://github.com/facebook/rocksdb/blob/main/db/compaction.cc).
