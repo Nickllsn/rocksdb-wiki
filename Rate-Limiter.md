@@ -12,7 +12,13 @@ RateLimiter* rate_limiter = NewGenericRateLimiter(
 Params:
 * `rate_bytes_per_sec`: this is the only parameter you want to set most of the time. It controls the total write rate of compaction and flush in bytes per second. Currently, RocksDB does not enforce rate limit for anything other than flush and compaction, e.g. write to WAL
 * `refill_period_us`: this controls how often tokens are refilled. For example, when rate_bytes_per_sec is set to 10MB/s and refill_period_us is set to 100ms, then 1MB is refilled every 100ms internally. Larger value can lead to burst writes while smaller value introduces more CPU overhead. The default value 100,000 should work for most cases.
-* `fairness`: RateLimiter accepts high-pri requests and low-pri requests. A low-pri request is usually blocked in favor of hi-pri request. Currently, RocksDB assigns low-pri to request from compaction and high-pri to request from flush. Low-pri requests can get blocked if flush requests come in continuously. This fairness parameter grants low-pri requests permission by 1/fairness chance even though high-pri requests exist to avoid starvation. You should be good by leaving it at default 10.
+* `fairness`: RateLimiter accepts requests of user-pri, high-pri, mid-pri and low-pri. A request of lower pri is usually blocked in favor of the ones of higher pri. Currently, RocksDB assigns low-pri to request from compaction and high-pri to request from flush. Low-pri requests can get blocked if flush requests come in continuously. This fairness parameter grants low-pri requests permission by 1/fairness chance even though high-pri requests exist, to avoid starvation. In another word, the fairness parameter indicates that there is 1/fairness chance that high-pri requests will be blocked by low-pri requests. 
+
+  The fairness parameter also works with more priority levels. In general, the fairness parameter indicates that there is 1/fairness chance that a higher-pri request (e.g, high-pri request) will be blocked by all its lower-pri requests (e.g, mid-pri and low-pri requests). 
+
+  There is one EXCEPTION to user-pri request since user-pri has superior priority over all other priorities without being subject to fairness mechanism. In another word, user-pri requests will never be blocked by requests of other priorities.
+
+  You should be good by leaving the fairness parameter at default 10.
 
 Although tokens are refilled with a certain interval set by `refill_period_us`, the maximum bytes that can be granted in a single burst have to be bounded since we are not happy to see that tokens are accumulated for a long time and then consumed by a single burst request which definitely does not agree with our intention. `GetSingleBurstBytes()` returns this upper bound of tokens. 
 
