@@ -16,6 +16,8 @@ RocksDB introduces dozens of new major features. See [the list of features not i
 ## Getting Started
 For a complete Table of Contents, see the sidebar to the right. Most readers will want to start with the [Overview](https://github.com/facebook/rocksdb/wiki/RocksDB-Overview) and the [Basic Operations](https://github.com/facebook/rocksdb/wiki/Basic-Operations) section of the Developer's Guide. Get your initial options set-up following [[Setup Options and Basic Tuning]]. Also check [[RocksDB FAQ]]. There is also a [[RocksDB Tuning Guide]] for advanced RocksDB users.
 
+Check [INSTALL.md](https://github.com/facebook/rocksdb/blob/main/INSTALL.md) for instructions on how to build Rocksdb.
+
 ## Releases
 RocksDB releases are done in github. For Java users, Maven Artifacts are also updated. See [[RocksDB Release Methodology]].
 
