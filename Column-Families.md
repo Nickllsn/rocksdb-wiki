@@ -52,7 +52,7 @@ DB::ListColumnFamilies(const DBOptions& db_options, const std::string& name, std
 `ListColumnFamilies` is a static function that returns the list of all column families currently present in the DB.
 
 ```cpp
-DB::CreateColumnFamily(const ColumnFamilyOptions& options, const std::string& column_family_name, ColumnFamilyHandle** handle)
+CreateColumnFamily(const ColumnFamilyOptions& options, const std::string& column_family_name, ColumnFamilyHandle** handle)
 ```
 
 Creates a Column Family specified with option and a name and returns `ColumnFamilyHandle` through an argument.
