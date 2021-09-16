@@ -4,9 +4,8 @@ Compaction algorithms constrain the LSM tree shape. They determine which sorted 
 ## LSM terminology and metaphors
 Let us first establish the different, sometimes mixed, metaphors and terminology used in describing LSM levels and structure.
 
-- L0 can be called the **lowest**, **top**, or **first** level, or level with the **newest** data. (Confusing because "low" and "top" are typically opposite, and "first" and "newest" are typically opposite.)
-- The highest-numbered level with data, which might not be Lmax, is **bottom-most**, with the **oldest** data.
-- Lmax is the **highest** or **last** level.
+- L0 can be called the **top** level, **first** level, or level with the **newest** data.
+- The highest-numbered level with data, which might not be Lmax, is called the **bottom-most** level, **last** level, or level with the **oldest** data.
 
 ## Overview of Compaction algorithms
 Source: https://smalldatum.blogspot.com/2018/08/name-that-compaction-algorithm.html
