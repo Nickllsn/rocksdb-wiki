@@ -24,7 +24,7 @@ Params:
 
   {low_pri, mid_pri, high_pri} with probability 1/fairness^2.
 
-  There is one EXCEPTION to user-pri request since user-pri has superior priority over all other priorities without being subject to fairness mechanism. In other words, user-pri requests will never be blocked by requests of other priorities. For example, if we have user-pri, high-pri, mid-pri and low-pri, the possible orders of satisfying requests of different priorities with its corresponding probability are as following:
+  There is one EXCEPTION to user-pri request since user-pri is designed to have a superior priority over all other priorities without being subject to fairness mechanism. It is intended for representing the superior priority of foreground operations triggered by users, compared with the ones triggered by RocksDB internals. In other words, user-pri requests will never be blocked by requests of other priorities. For example, if we have user-pri, high-pri, mid-pri and low-pri, the possible orders of satisfying requests of different priorities with its corresponding probability are as following:
 
   {user_pri, high_pri, mid_pri, low_pri} with probability (1 - 1/fairness) * (1 - 1/fairness);
 
