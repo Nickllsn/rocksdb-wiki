@@ -12,7 +12,7 @@ Let us first establish the different, sometimes mixed, metaphors and terminology
 - The highest-numbered level, Lmax, can be called the **bottom-most** or **last** level.
   - A version of a key in Lmax must be older than versions of that same key in all levels above Lmax.
   - Thus, Lmax is sometimes loosely referred to as the level containing the **oldest** data.
-- When talking about a particular key or key-range, a level is considered **bottom-most** when that level contains data for that key or key-range and no lower level contains data for it.
+- When talking about a particular key or key-range, a level is considered **bottom-most** when that level contains data for that key or key-range and no below level contains data for it.
 
 ## Overview of Compaction algorithms
 Source: https://smalldatum.blogspot.com/2018/08/name-that-compaction-algorithm.html
