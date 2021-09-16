@@ -4,6 +4,7 @@ Compaction algorithms constrain the LSM tree shape. They determine which sorted 
 ## LSM terminology and metaphors
 Let us first establish the different, sometimes mixed, metaphors and terminology used in describing LSM levels and structure.
 
+- A level is **above** another number if its number is lower. For example, L1 is **above** L2
 - The lowest-numbered level, L0, can be called the **top** level or **first** level.
   - A version of a key in L0 must be newer than versions of that same key in all lower levels.
   - Thus, L0 is sometimes loosely referred to as the level containing the **newest** data.
