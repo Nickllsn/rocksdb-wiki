@@ -184,7 +184,7 @@ Write-write conflicts are detected at the write time using a lock table.
 Non-transactional updates (`Put`, `Merge` and `Delete`) are internally run under a transaction. So, every update is through transactions → `TransactionDBImpl::Put`
 
 Every update acquires a lock beforehand →  `TransactionImpl::TryLock`
-`TransactionLockMgr::TryLock` has only 16 locks per column family → `size_t num_stripes = 16`
+`PointLockManager::TryLock` has only 16 locks per column family → `size_t num_stripes = 16`
 
 Commit simply writes the write batch to WAL as well as to Memtable by calling `DBImpl::Write` → `TransactionImpl::Commit`
 
