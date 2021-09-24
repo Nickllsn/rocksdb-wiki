@@ -35,6 +35,8 @@ Measure performance to load 900 million keys into the database. The keys are ins
 | 6.23.0  | DIO  | 3885 | 1055232 | 422.7  | 0.9 | 0.5 | 0.8 | 2 | 3 |  21 | 00:00:52.360 |  6.2 | 101402116 |
 | 6.24.0  | None | 3983 | 1025562 | 410.8  | 1.0 | 0.5 | 0.8 | 2 | 3 |  32 | 00:01:12.296 |  8.6 | 101406524 |
 | 6.24.0  | DIO  | 3880 | 1052049 | 421.4  | 1.0 | 0.5 | 0.8 | 2 | 3 |  22 | 00:01:05.862 |  7.8 | 101405064 |
+| 6.25.0  | None | 3989 | 1032155 | 413.4  | 1.0 | 0.5 | 0.8 | 2 | 3 | 102 | 00:01:23.783 | 10.0 | 101407140 |
+| 6.25.0  | DIO  | 3899 | 1048824 | 420.1  | 1.0 | 0.5 | 0.8 | 2 | 3 |  22 | 00:01:04.747 |  7.7 | 101402764 |
 
 # Test 2. Random Read (benchmark.sh readrandom)
 NUM_KEYS=900000000 CACHE_SIZE=6442450944 DURATION=5400 benchmark.sh readrandom
@@ -52,6 +54,8 @@ Measure performance to randomly read existing keys. The database after bulkload 
 | 6.23.0  | DIO   | 189252  | 47.9   | 338.2   | 430.0 | 540.7 | 854  | 926   | 1296 | 
 | 6.24.0  | None  | 130852  | 33.1   | 489.1   | 632.6 | 791.4 | 1266 | 1297  | 2152 |
 | 6.24.0  | DIO   | 189240  | 47.9   | 338.2   | 430.0 | 540.7 | 854  | 930   | 1292 | 
+| 6.25.0  | None  | 128517  | 32.5   | 498.0   | 639.0 | 804.6 | 1272 | 1298  | 2220 |
+| 6.25.0  | DIO   | 189245  | 47.9   | 338.2   | 430.1 | 540.8 | 854  | 897   | 1289 | 
 
 # Test 3. Multi-Random Read (benchmark.sh multireadrandom)
 NUM_KEYS=900000000 CACHE_SIZE=6442450944 DURATION=5400 benchmark.sh multireadrandom --multiread_batched
@@ -69,6 +73,8 @@ Measure performance to randomly multi-get existing keys. The database after bulk
 | 6.23.0  | DIO   | 189237  | 3409.0 | 4047.0 | 6406   | 6584  | 8125 |
 | 6.24.0  | None  | 130859  | 4836.9 | 5995.1 | 9630   | 9880  | 14169 |
 | 6.24.0  | DIO   | 189234  | 3409.0 | 4047.2 | 6406   | 6584  | 7996 |
+| 6.25.0  | None  | 128523  | 4927.2 | 6087.8 | 9670   | 9883  | 13727 |
+| 6.25.0  | DIO   | 189241  | 3408.7 | 4046.6 | 6404   | 6583  | 7525 |
 
 # Test 4. Range Scan (benchmark.sh fwdrange)
 NUM_KEYS=900000000 CACHE_SIZE=6442450944 DURATION=5400 benchmark.sh fwdrange
@@ -86,6 +92,8 @@ Measure performance to randomly iterate over keys. The database after bulkload w
 | 6.23.0  | DIO  | 78829   | 315.7  | 811.9   | 870.5 | 1090.1 | 1356 | 1855  | 2596   |
 | 6.24.0  | None | 67004   | 268.4  | 955.1   | 802.8 | 1480.1 | 1884 | 1899  | 7216   |
 | 6.24.0  | DIO  | 78832   | 315.8  | 811.8   | 870.4 | 1090.2 | 1376 | 1856  | 2582   |
+| 6.25.0  | None | 65813   | 263.6  | 972.4   | 807.7 | 1491.5 | 1884 | 1899  | 7338   |
+| 6.25.0  | DIO  | 78833   | 315.8  | 811.8   | 870.4 | 1090.2 | 1369 | 1856  | 2610   |
 
 # Test 5. Overwrite (benchmark.sh overwrite)
 NUM_KEYS=900000000 CACHE_SIZE=6442450944 DURATION=5400 benchmark.sh overwrite
@@ -103,6 +111,8 @@ Measure performance to randomly overwrite keys into the database. The database w
 | 6.23.0  | DIO  | 88624   | 35.5   | 4.9   | 152.4  | 722.1   | 441.5 | 749.0 | 9319  | 28887 | 53792  | 00:04:53.783 | 5.5  | 158994508 |
 | 6.24.0  | None | 90829   | 36.4   | 4.7   | 155.2  | 704.6   | 397.1 | 726.4 | 10359 | 29968 | 58160  | 00:07:01.849 | 7.9  | 160757048 |
 | 6.24.0  | DIO  | 90105   | 36.1   | 4.8   | 153.7  | 710.3   | 421.8 | 736.9 | 9344  | 28869 | 52676  | 00:05:22.128 | 6.0  | 160833572 |
+| 6.25.0  | None | 89567   | 35.9   | 9.4   | 155.2  | 714.5   | 419.4 | 742.7 | 10327 | 29952 | 59957  | 00:05:52.335 | 6.5  | 160392244 |
+| 6.25.0  | DIO  | 88549   | 35.5   | 9.5   | 153.6  | 722.7   | 433.9 | 743.6 |  9483 | 29064 | 54109  | 00:05:00.728 | 5.6  | 158500488 |
 
 # Test 6. Multi-threaded read and single-threaded write (benchmark.sh readwhilewriting)
 NUM_KEYS=900000000 CACHE_SIZE=6442450944 DURATION=5400 MB_WRITE_PER_SEC=2 benchmark.sh readwhilewriting
@@ -120,6 +130,8 @@ Measure performance with one writer and multiple reader threads. The writes are 
 | 6.23.0  | DIO  | 142410  | 44.9   | 29.6  | 13.5   | 449.4   | 394.0 | 539.3 | 2789 | 4598  | 8989   | 139961824 |
 | 6.24.0  | None | 92974   | 29.5   | 27.6  | 19.0   | 688.3   | 624.8 | 869.7 | 4010 | 6436  | 14558  | 140384360 |
 | 6.24.0  | DIO  | 141491  | 44.7   | 32.7  | 15.0   | 452.3   | 395.8 | 540.8 | 2802 | 4867  | 9311   | 140255568 |
+| 6.25.0  | None | 91736   | 29.0   | 28.7  | 20.0   | 697.6   | 630.8 | 906.2 | 4019 | 6418  | 13775  | 140615968 |
+| 6.25.0  | DIO  | 141618  | 44.7   | 33.0  | 14.9   | 451.9   | 394.4 | 540.8 | 2800 | 4825  | 9113   | 140031428 |
 
 # Test 7. Multi-threaded scan and single-threaded write (benchmark.sh fwdrangewhilewriting)
 NUM_KEYS=900000000 CACHE_SIZE=6442450944 DURATION=5400 MB_WRITE_PER_SEC=2 benchmark.sh fwdrangewhilewriting
@@ -137,6 +149,8 @@ Measure performance with one writer and multiple iterator threads. The writes ar
 | 6.23.0  | DIO  | 35968   | 144.1  | 17.0  | 7.4    | 1779.2  | 1536.8 | 2167.6 | 6446 |  9648 | 13218  | 140731428 | 
 | 6.24.0  | None | 38940   | 156.0  | 17.7  | 8.1    | 1643.4  | 1445.8 | 1970.8 | 6411 | 13480 | 21757  | 141724476 |
 | 6.24.0  | DIO  | 35955   | 144.0  | 17.1  | 7.5    | 1779.8  | 1534.8 | 2173.0 | 6427 |  9615 | 13093  | 140989196 | 
+| 6.25.0  | None | 37344   | 149.6  | 17.9  | 8.4    | 1713.7  | 1513.5 | 2164.7 | 6489 | 13409 | 21654  | 141269488 |
+| 6.25.0  | DIO  | 36023   | 144.3  | 17.9  | 7.8    | 1776.5  | 1532.5 | 2162.0 | 6458 |  9672 | 13308  | 140685060 | 
 
 # Appendix
 ## fio test results
