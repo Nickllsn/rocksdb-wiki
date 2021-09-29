@@ -483,7 +483,7 @@ After processing the trace with trace_analyzer, user will get a couple of output
 
 Here, we use the open source plot tool GNUPLOT as an example to generate the graphs. More details about the GNUPLOT can be found here (http://gnuplot.info/). User can directly write the GNUPLOT command to draw the graph, or to make it simple, user can use the following shell script to generate the GNUPLOT source file (before using the script, make sure the file name and some of the content are replaced with the effective ones).
 
-To draw the heat map of accessed keys (note that, the script needs to be customized based on the file name and arguments of your workloads)
+To draw the heat map of accessed keys (**note that, the following scripts need to be customized based on the file name, the arguments of your workloads, and the plotting style you want. They are just examples**)
 
 
 ```bash
@@ -630,7 +630,7 @@ gnuplot plot-${cf_name}-${ops}-${form}-heatmap.gp
 ```
 
 Or you can use the following GNUPLOT script (plot_qps_all.gp):
-First, you can use the following python script to preprocess the Get, Put, Merge QPS raw file. Here is one example to preprocess the raw file of Get:
+First, you can use the following python script to preprocess the Get, Put, Merge QPS raw file. Here is one example to preprocess the raw file:
 ```
 import numpy as np
 s1 = "trace_2-qps_stats.txt"
@@ -663,6 +663,7 @@ for i in range(0,len(l1)):
     start = start+1
 print len(l1)
 ```
+Then, you can use gnuplot to plot out the results:
 ```
 set term png size 2000,1000 enhanced font 'Times New Roman, 40'
 set output 'all_qps_100.png'
