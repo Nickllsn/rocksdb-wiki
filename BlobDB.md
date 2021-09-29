@@ -10,9 +10,9 @@ The new version can be used via the well-known `rocksdb::DB` API, and can be con
 
 Blob file building is offloaded to RocksDB’s background jobs, i.e. flushes and compactions. This means that similarly to SSTs, any given blob file is written by a single background thread, eliminating the need for locking, flushing, or performing compression in the application thread. Note that this approach is also a better fit for network-based file systems where small writes might be expensive and opens up the possibility of file format optimizations that involve buffering (like dictionary compression).
 
-In terms of read performance, the new implementation makes blob files a part of the [Version](https://github.com/facebook/rocksdb/wiki/Terminology), which has performance benefits like making the read-path essentially lock-free.
+In terms of read performance, the new implementation makes blob files a part of the [Version](https://github.com/facebook/rocksdb/wiki/Terminology), which has performance benefits like making the read-path essentially lock-free. In addition, it features a blob file cache that can be utilized to keep frequently used blob files open.
 
-When it comes to functionality, the new BlobDB is near feature parity with vanilla RocksDB: it supports all basic read/write APIs (with the exception of `Merge`), recovery, compression, atomic flush, column families, compaction filters, checkpoints, backup/restore, transactions, per-file checksums, and the SST file manager.
+When it comes to functionality, the new BlobDB is near feature parity with vanilla RocksDB: it supports all read/write APIs (`Put`, `Merge`, `Delete`, `SingleDelete`, `DeleteRange`, `Write`, `Get`, `MultiGet` including batched `MultiGet`, iterators, and `GetMergeOperands`), recovery, compression, atomic flush, column families, compaction filters, checkpoints, backup/restore, transactions, per-file checksums, the SST file manager, statistics, DB properties, and the `EventListener` interface.
 
 ### API
 
@@ -39,6 +39,6 @@ As mentioned above, BlobDB now also supports compaction filters. Key-value separ
 
 ### Future work
 
-There are a few remaining features that are not yet supported by the new BlobDB; namely, we don’t currently support the `EventListener` interface, secondary instances, and ingestion of blob files. We will continue to work on closing this gap.
+There is a couple of remaining features that are not yet supported by the new BlobDB; namely, we don’t currently support secondary instances and ingestion of blob files. We will continue to work on closing this gap.
 
-We also have further plans when it comes to performance. These include optimizing garbage collection, introducing a dedicated cache for blobs, improving iterator and `MultiGet` performance, and evolving the blob file format amongst others.
+We also have further plans when it comes to performance. These include optimizing garbage collection, introducing a dedicated cache for blobs, improving iterator performance, and evolving the blob file format amongst others.
