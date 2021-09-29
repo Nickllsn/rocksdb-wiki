@@ -630,6 +630,39 @@ gnuplot plot-${cf_name}-${ops}-${form}-heatmap.gp
 ```
 
 Or you can use the following GNUPLOT script (plot_qps_all.gp):
+First, you can use the following python script to preprocess the Get, Put, Merge QPS raw file. Here is one example to preprocess the raw file of Get:
+```
+import numpy as np
+s1 = "trace_2-qps_stats.txt"
+s2 = "./result_sample/"
+s3 = s2+s1
+l1 = []
+l2 = []
+l3 = []
+l4 = []
+l5 = []
+l6 = []
+f = open(s3,'r')
+start=1539923212
+sum = 0
+result = list()
+for line in open(s3):
+    line = f.readline()
+    r1,r2,r3,r4,r5,r6,r7,r8,r9 = [str(i) for i in line.split()]
+    l1.append(int(r1)*30)
+    l2.append(int(r2)*30)
+    l3.append(int(r3)*30)
+    l4.append(int(r4)*30)
+    l5.append((int(r7)+int(r8))*30)
+    l6.append(int(r9)*30)
+f.close()
+s4 = s2+"new-"+s1
+fw = open(s4,'w')
+for i in range(0,len(l1)):
+    fw.write("%d %d %d %d %d %d %d\n"%(start, l1[i],l2[i],l3[i],l4[i],l5[i],l6[i]))
+    start = start+1
+print len(l1)
+```
 ```
 set term png size 2000,1000 enhanced font 'Times New Roman, 40'
 set output 'all_qps_100.png'
