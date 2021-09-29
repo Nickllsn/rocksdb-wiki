@@ -483,7 +483,7 @@ After processing the trace with trace_analyzer, user will get a couple of output
 
 Here, we use the open source plot tool GNUPLOT as an example to generate the graphs. More details about the GNUPLOT can be found here (http://gnuplot.info/). User can directly write the GNUPLOT command to draw the graph, or to make it simple, user can use the following shell script to generate the GNUPLOT source file (before using the script, make sure the file name and some of the content are replaced with the effective ones).
 
-To draw the heat map of accessed keys
+To draw the heat map of accessed keys (note that, the script needs to be customized based on the file name and arguments of your workloads)
 
 
 ```bash
@@ -525,7 +525,17 @@ echo "plot 'trace.1532381594728669-${ops}-${cf}-${form}_key_stats.txt' using ${u
 gnuplot plot-${cf_name}-${ops}-${form}-heatmap.gp
 ```
 
+Or you can directly us GNUPLOT script to plot out the key access distribution. Here is one example:
 
+```
+set term png size 2000,600 enhanced font 'Times New Roman, 40'
+set output '24-0-get-accessed-key_heatmap.png'
+set title 'Default' offset 0,-1
+set ylabel 'Key access count'
+set yrange [0:400]
+set xrange [0:60000000]
+plot 'trace.x-get-0-accessed_key_stats.txt' using 4 notitle w dots lt 2
+```
 
 To draw the time series map of accessed keys
 
@@ -570,7 +580,19 @@ echo "plot 'trace.1532381594728669-${ops}-${cf}-${form}.txt' using ${use} notitl
 gnuplot plot-${cf_name}-${ops}-${form}-heatmap.gp
 ```
 
-
+Or you can use the GNUPLOT script as follows:
+```
+set output 'new-trace_1-get-0-time_series.png'
+set term png size 1000,800 enhanced font 'Times New Roman, 32'
+set xlabel 'Key Sequence'
+set ylabel 'Time(second)' offset 1,0,0
+set yrange [0:89000]
+set xrange [0:500000]
+set format x '%.0tx10^%T'
+set xtics 100000
+set mxtics
+plot 'trace_1-get-0-time_series.txt' using 3:2 notitle w dots lt 2
+```
 
 To plot out the QPS
 
@@ -609,7 +631,16 @@ echo "plot 'trace.1532381594728669-${ops}-${cf}-${form}.txt' using ${use} notitl
 gnuplot plot-${cf_name}-${ops}-${form}-heatmap.gp
 ```
 
-
+Or you can use the following GNUPLOT script:
+```
+set term png size 2000,1000 enhanced font 'Times New Roman, 40'
+set output 'all_qps_100.png'
+set ylabel 'Queries/sec'
+set yrange [0:100]
+plot 'new-trace_2-get-0-qps_stats.txt' title 'Get' with lines lw 3 lt 6,\
+     'new-trace_2-put-0-qps_stats.txt' title 'Put' with lines lw 3 lt -1,\
+     'new-trace_2-merge-0-qps_stats.txt' title 'Merge' with lines linestyle 3 lw 3 lt 5
+```
 
 
 
