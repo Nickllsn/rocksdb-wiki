@@ -12,6 +12,19 @@ Over time, we will implement new functionality enabled by this separation -
 One main benefit of Remote Storage is the DB can be accessed by multiple DB instances. Remote Compaction project utilizes that and enables the user to run background compaction job on a different host.
 The feature can be used by by setting [`DBOptions.CompactionService`](https://github.com/facebook/rocksdb/blob/2f1984dd459833a92e8bd9c193f11ea82092c314/include/rocksdb/options.h#L1250-L1257), which basically intercept the compaction. On the remote side, the user can call [`DB.OpenAndCompact()`](https://github.com/facebook/rocksdb/blob/3786181a90bd2daeff22bc0f20e0c06adca95bd2/include/rocksdb/db.h#L247) to run the compaction, then return the result to the primary host.
 
+## Tiered Storage
+Tiered Storage is to allow users to store a RocksDB instance in SSD/HDD hybrid environment.
+The tentative architecture is that RocksDB to arrange hot data and cold data to different set of SST files. When each SST file is created, it passes a hint to FileSystem layer, where the implementation of FileSystem can do proper placement while appears to be under the same directory to the upper layer. 
+RocksDB would need to develop proper mechanism to identify and predict cold and hot data, as well as compaction algorithm to work with them. RocksDB can do the coldness prediction based on KV insertion time, historic access, policies defined by users and perhaps hints from users.
+We also need to make sure the compaction-based tiering can work with secondary cache which can effectively cache some hot blocks from data in cold tiers.
+Some open problems:
+1. how to identify/predict hot/cold data?
+2. how to alter leveled and universal compaction with tiered storage?
+3. how to keep index and filter blocks of files in cold tier in SSD?
+4. how we can help users throttle requests that have to be served by the cold tier 
+5. how tiered storage works with some features, e.g. TTL compaction, delete triggered compactions, etc?
+We are still in early stage of the tiered storage journey, but hope we can release production ready features in stages.
+
 ## User Defined Timestamps
 
 https://docs.google.com/document/d/1FcDjOM8-pJzCajCa9waQkox6DKJIWZAHm36buK4wfqs/edit#heading=h.uxub5284i1ti
