@@ -86,7 +86,6 @@
 ** [[RocksDB-Trace,-Replay,-Analyzer,-and-Workload-Generation | RocksDB Trace, Replay, Analyzer, and Workload Generation]]
 ** [[Block-cache-analysis-and-simulation-tools | Block cache analysis and simulation tools]]
 ** [[IO-Tracer-and-Parser | IO Tracer and Parser]]
-** [[Write-Batch-With-Index | Write Batch With Index]]
 * '''Implementation Details'''
 ** [[Delete Stale Files]]
 ** [[Partitioned-Index-Filters | Partitioned Index/Filters]]
@@ -96,6 +95,7 @@
 ** [[Indexing-SST-Files-for-Better-Lookup-Performance | How we index SST]]
 ** [[Merge-Operator-Implementation | Merge Operator Implementation]]
 ** [[RocksDB Repairer | RocksDB Repairer]]
+** [[Write-Batch-With-Index | Write Batch With Index]]
 ** [[Two-Phase-Commit-Implementation | Two Phase Commit]]
 ** [[Iterator-Implementation | Iterator's Implementation]]
 ** [[Simulation-Cache | Simulation Cache]]
