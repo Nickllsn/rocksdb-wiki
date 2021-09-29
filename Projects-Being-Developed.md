@@ -41,6 +41,11 @@ See https://github.com/facebook/rocksdb/wiki/Full-File-Checksum#the-next-step
 ## Per Key/Value Checksum
 
 ## Encryption at Rest
+Encryption at Rest is critical to some applications. Right now RocksDB has some supports in this area but they require some major improvements:
+1. needs to support transparent key rotation.
+2. needs to have a more friendly API for users to connect with Key Management Systems.
+3. maybe some finer granularity of encryption keys are needed, e.g. per column family or even per key ranges.
+Contributions from the community are highly welcome.
 
 ## MultiGet()
 See [MultiGet Performance](https://github.com/facebook/rocksdb/wiki/MultiGet-Performance) for background. We have the following related projects in various stages of planning and implementation -
