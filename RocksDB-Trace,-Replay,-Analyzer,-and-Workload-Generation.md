@@ -212,96 +212,108 @@ Note that most of the generated analyzing results output files will be separated
 The trace analyzer options
 
 ```
- -analyze_delete (Analyze the Delete query.) type: bool default: false
- -analyze_get (Analyze the Get query.) type: bool default: false
- -analyze_iterator ( Analyze the iterate query like seek() and
-   seekForPrev().) type: bool default: false
- -analyze_merge (Analyze the Merge query.) type: bool default: false
- -analyze_put (Analyze the Put query.) type: bool default: false
- -analyze_range_delete (Analyze the DeleteRange query.) type: bool
-   default: false
- -analyze_single_delete (Analyze the SingleDelete query.) type: bool
-   default: false
- -convert_to_human_readable_trace (Convert the binary trace file to a human
-   readable txt file for further processing. This file will be extremely
-   large (similar size as the original binary trace file). You can specify
-   'no_key' to reduce the size, if key is not needed in the next step
-   File name: <prefix>_human_readable_trace.txt
-   Format:[type_id cf_id value_size time_in_micorsec <key>].) type: bool
-   default: false
- -key_space_dir (<the directory stores full key space files>
-   The key space files should be: <column family id>.txt) type: string
-   default: ""
- -no_key ( Does not output the key to the result files to make smaller.)
-   type: bool default: false
- -no_print (Do not print out any result) type: bool default: false
- -output_access_count_stats (Output the access count distribution statistics
-   to file.
-   File name:  <prefix>-<query
-   type>-<cf_id>-accessed_key_count_distribution.txt
-   Format:[access_count number_of_access_count]) type: bool default: false
- -output_dir (The directory to store the output files.) type: string
-   default: ""
- -output_ignore_count (<threshold>, ignores the access count <= this value,
-   it will shorter the output.) type: int32 default: 0
- -output_key_distribution (Output the key size distribution.) type: bool
-   default: false
- -output_key_stats (Output the key access count statistics to file
-   for accessed keys:
-   file name: <prefix>-<query type>-<cf_id>-accessed_key_stats.txt
-   Format:[cf_id value_size access_keyid access_count]
-   for the whole key space keys:
-   File name: <prefix>-<query type>-<cf_id>-whole_key_stats.txt
-   Format:[whole_key_space_keyid access_count]) type: bool default: false
- -output_prefix (The prefix used for all the output files.) type: string
-   default: "trace"
- -output_prefix_cut (The number of bytes as prefix to cut the keys.
-   if it is enabled, it will generate the following:
-   for accessed keys:
-   File name: <prefix>-<query type>-<cf_id>-accessed_key_prefix_cut.txt
-   Format:[acessed_keyid access_count_of_prefix number_of_keys_in_prefix
-   average_key_access prefix_succ_ratio prefix]
-   for whole key space keys:
-   File name: <prefix>-<query type>-<cf_id>-whole_key_prefix_cut.txt
-   Format:[start_keyid_in_whole_keyspace prefix]
-   if 'output_qps_stats' and 'top_k' are enabled, it will output:
-   File name: <prefix>-<query
-   type>-<cf_id>-accessed_top_k_qps_prefix_cut.txt
-   Format:[the_top_ith_qps_time QPS], [prefix qps_of_this_second].)
-   type: int32 default: 0
- -output_qps_stats (Output the query per second(qps) statistics
-   For the overall qps, it will contain all qps of each query type. The time
-   is started from the first trace record
-   File name: <prefix>_qps_stats.txt
-   Format: [qps_type_1 qps_type_2 ...... overall_qps]
-   For each cf and query, it will have its own qps output
-   File name: <prefix>-<query type>-<cf_id>_qps_stats.txt
-   Format:[query_count_in_this_second].) type: bool default: false
- -output_time_series (Output the access time in second of each key, such
-   that we can have the time series data of the queries
-   File name: <prefix>-<query type>-<cf_id>-time_series.txt
-   Format:[type_id time_in_sec access_keyid].) type: bool default: false
- -output_value_distribution (Out put the value size distribution, only
-   available for Put and Merge.
-   File name: <prefix>-<query
-   type>-<cf_id>-accessed_value_size_distribution.txt
-   Format:[Number_of_value_size_between x and x+value_interval is: <the
-   count>]) type: bool default: false
- -print_correlation (intput format: [correlation pairs][.,.]
-   Output the query correlations between the pairs of query types listed in
-   the parameter, input should select the operations from:
-   get, put, delete, single_delete, rangle_delete, merge. No space between
-   the pairs separated by commar. Example: =[get,get]... It will print out
-   the number of pairs of 'A after B' and the average time interval between
-   the two query) type: string default: ""
- -print_overall_stats ( Print the stats of the whole trace, like total
-   requests, keys, and etc.) type: bool default: true
- -print_top_k_access (<top K of the variables to be printed> Print the top k
-   accessed keys, top k accessed prefix and etc.) type: int32 default: 1
- -trace_path (The trace file path.) type: string default: ""
- -value_interval (To output the value distribution, we need to set the value
-   intervals and make the statistic of the value size distribution in
-   different intervals. The default is 8.) type: int32 default: 8
+    -analyze_delete (Analyze the Delete query.) type: bool default: false
+    -analyze_get (Analyze the Get query.) type: bool default: false
+    -analyze_iterator ( Analyze the iterate query like Seek() and
+      SeekForPrev().) type: bool default: false
+    -analyze_merge (Analyze the Merge query.) type: bool default: false
+    -analyze_multiget ( Analyze the MultiGet query. NOTE: for MultiGet, we
+      analyze each KV-pair read in one MultiGet query. Therefore, the total
+      queries and QPS are calculated based on the number of KV-pairs being
+      accessed not the number of MultiGet.It can be improved in the future if
+      needed) type: bool default: false
+    -analyze_put (Analyze the Put query.) type: bool default: false
+    -analyze_range_delete (Analyze the DeleteRange query.) type: bool
+      default: false
+    -analyze_single_delete (Analyze the SingleDelete query.) type: bool
+      default: false
+    -convert_to_human_readable_trace (Convert the binary trace file to a human
+      readable txt file for further processing. This file will be extremely
+      large (similar size as the original binary trace file). You can specify
+      'no_key' to reduce the size, if key is not needed in the next step.
+      File name: <prefix>_human_readable_trace.txt
+      Format:[type_id cf_id value_size time_in_micorsec <key>].) type: bool
+      default: false
+    -key_space_dir (<the directory stores full key space files> 
+      The key space files should be: <column family id>.txt) type: string
+      default: ""
+    -no_key ( Does not output the key to the result files to make smaller.)
+      type: bool default: false
+    -no_print (Do not print out any result) type: bool default: false
+    -output_access_count_stats (Output the access count distribution statistics
+      to file.
+      File name: 
+      <prefix>-<query_type>-<cf_id>-accessed_key_count_distribution.txt 
+      Format:[access_count number_of_access_count]) type: bool default: false
+    -output_dir (The directory to store the output files.) type: string
+      default: ""
+    -output_ignore_count (<threshold>, ignores the access count <= this value,
+      it will shorter the output.) type: int32 default: 0
+    -output_key_distribution (Print the key size distribution.) type: bool
+      default: false
+    -output_key_stats (Output the key access count statistics to file
+      for accessed keys:
+      file name: <prefix>-<query_type>-<cf_id>-accessed_key_stats.txt
+      Format:[cf_id value_size access_keyid access_count]
+      for the whole key space keys:
+      File name: <prefix>-<query_type>-<cf_id>-whole_key_stats.txt
+      Format:[whole_key_space_keyid access_count]) type: bool default: false
+    -output_prefix (The prefix used for all the output files.) type: string
+      default: "trace"
+    -output_prefix_cut (The number of bytes as prefix to cut the keys.
+      If it is enabled, it will generate the following:
+      For accessed keys:
+      File name: <prefix>-<query_type>-<cf_id>-accessed_key_prefix_cut.txt 
+      Format:[acessed_keyid access_count_of_prefix number_of_keys_in_prefix
+      average_key_access prefix_succ_ratio prefix]
+      For whole key space keys:
+      File name: <prefix>-<query_type>-<cf_id>-whole_key_prefix_cut.txt
+      Format:[start_keyid_in_whole_keyspace prefix]
+      if 'output_qps_stats' and 'top_k' are enabled, it will output:
+      File name:
+      <prefix>-<query_type>-<cf_id>-accessed_top_k_qps_prefix_cut.txt
+      Format:[the_top_ith_qps_time QPS], [prefix qps_of_this_second].)
+      type: int32 default: 0
+    -output_qps_stats (Output the query per second(qps) statistics 
+      For the overall qps, it will contain all qps of each query type. The time
+      is started from the first trace record
+      File name: <prefix>_qps_stats.txt
+      Format: [qps_type_1 qps_type_2 ...... overall_qps]
+      For each cf and query, it will have its own qps output.
+      File name: <prefix>-<query_type>-<cf_id>_qps_stats.txt 
+      Format:[query_count_in_this_second].) type: bool default: false
+    -output_time_series (Output the access time in second of each key, such
+      that we can have the time series data of the queries 
+      File name: <prefix>-<query_type>-<cf_id>-time_series.txt
+      Format:[type_id time_in_sec access_keyid].) type: bool default: false
+    -output_value_distribution (Out put the value size distribution, only
+      available for Put and Merge.
+      File name:
+      <prefix>-<query_type>-<cf_id>-accessed_value_size_distribution.txt
+      Format:[Number_of_value_size_between x and x+value_interval is: <the
+      count>]) type: bool default: false
+    -print_correlation (intput format: [correlation pairs][.,.]
+      Output the query correlations between the pairs of query types listed in
+      the parameter, input should select the operations from:
+      get, put, delete, single_delete, rangle_delete, merge. No space between
+      the pairs separated by commar. Example: =[get,get]... It will print out
+      the number of pairs of 'A after B' and the average time interval between
+      the two query.) type: string default: ""
+    -print_overall_stats ( Print the stats of the whole trace, like total
+      requests, keys, and etc.) type: bool default: true
+    -print_top_k_access (<top K of the variables to be printed> Print the top k
+      accessed keys, top k accessed prefix and etc.) type: int32 default: 1
+    -sample_ratio (If the trace size is extremely huge or user want to sample
+      the trace when analyzing, sample ratio can be set (0, 1.0]) type: double
+      default: 1
+    -trace_path (The trace file path.) type: string default: ""
+    -try_process_corrupted_trace (In default, trace_analyzer will exit if the
+      trace file is corrupted due to the unexpected tracing cases. If this
+      option is enabled, trace_analyzer will stop reading the trace file, and
+      start analyzing the read-in data.) type: bool default: false
+    -value_interval (To output the value distribution, we need to set the value
+      intervals and make the statistic of the value size distribution in
+      different intervals. The default is 8.) type: int32 default: 8
 ```
 
 **One Example**
