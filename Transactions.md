@@ -56,6 +56,9 @@ Transactions also support easily reading the state of keys that are currently ba
 
 You can also iterate through keys that exist in both the db and the current transaction by using `Transaction::GetIterator()`.
 
+RocksDB transactions support [Read-your-own-writes](https://rocksdb.org/blog/2015/02/27/write-batch-with-index.html), and more information
+can be found at [[Write-Batch-With-Index | Write Batch With Index]].
+
 ### Guarding against Read-Write Conflicts:
 Call GetForUpdate() to read a key and make the read value a precondition for transaction commit.
 
