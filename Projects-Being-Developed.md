@@ -14,7 +14,7 @@ The feature can be used by by setting [`DBOptions.CompactionService`](https://gi
 
 ## Tiered Storage
 Tiered Storage is to allow users to store a RocksDB instance in SSD/HDD hybrid environment.
-The tentative architecture is that RocksDB to arrange hot data and cold data to different set of SST files. When each SST file is created, it passes a hint to FileSystem layer, where the implementation of FileSystem can do proper placement while appears to be under the same directory to the upper layer. 
+The tentative architecture is that RocksDB to arrange hot data and cold data to different set of SST files. When each SST file is created, it passes a hint to FileSystem layer, where the implementation of FileSystem can do proper placement while appears to be under the same directory to the upper layer. See https://github.com/facebook/rocksdb/blob/6.24.fb/include/rocksdb/advanced_options.h#L778-L783 
 RocksDB would need to develop proper mechanism to identify and predict cold and hot data, as well as compaction algorithm to work with them. RocksDB can do the coldness prediction based on KV insertion time, historic access, policies defined by users and perhaps hints from users.
 We also need to make sure the compaction-based tiering can work with secondary cache which can effectively cache some hot blocks from data in cold tiers.
 Some open problems:
