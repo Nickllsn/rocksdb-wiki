@@ -1,6 +1,6 @@
 **This feature is in early, experimental stage. Both API and internal implementation are subject to change.**
 
-We plan to allow users to assign timestamps to their data. Users can choose the format/length/encoding of the timestamp, they just need to tell RocksDB how to parse. In order to use the feature, user has to pass a custom `Comparator` as an option to the database during open. Once opened, the timestamp format is fixed unless a full compaction is run. Within one DB, the length of timestamp has to be fixed.
+We plan to allow users to assign timestamps to their data. Users can choose the format/length/encoding of the timestamp, they just need to tell RocksDB how to parse. In order to use the feature, user has to pass a custom `Comparator` as an option to the database during open or column family creation. Once opened, the timestamp format is fixed unless a full compaction is run. Within one DB, the length of timestamp has to be fixed.
 
 In the current implementation, user-specified timestamp is stored between original user key and RocksDB internal sequence number, as follows.
 ```
@@ -9,7 +9,7 @@ In the current implementation, user-specified timestamp is stored between origin
 ```
 
 # API
-At present, `Get()`, `Put()`, and `Write()` are supported. Details of the API can be found in db.h. This list is not complete, and we plan to add more API functions in the future.
+At present, `Get()`, `Put()`, `Delete()`, `SingleDelete()` and `Write()` are supported. Details of the API can be found in db.h. This list is not complete, and we plan to add more API functions in the future.
 
 ## Open DB
 ```
