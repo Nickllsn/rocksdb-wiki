@@ -525,7 +525,7 @@ echo "plot 'trace.1532381594728669-${ops}-${cf}-${form}_key_stats.txt' using ${u
 gnuplot plot-${cf_name}-${ops}-${form}-heatmap.gp
 ```
 
-Or you can directly us GNUPLOT script to plot out the key access distribution. Here is one example:
+Or you can directly us GNUPLOT script to plot out the key access distribution. Here is one example (plot_get_heat_map.gp):
 
 ```
 set term png size 2000,600 enhanced font 'Times New Roman, 40'
@@ -538,8 +538,6 @@ plot 'trace.x-get-0-accessed_key_stats.txt' using 4 notitle w dots lt 2
 ```
 
 To draw the time series map of accessed keys
-
-
 ```bash
 #!/bin/bash
 
@@ -580,7 +578,7 @@ echo "plot 'trace.1532381594728669-${ops}-${cf}-${form}.txt' using ${use} notitl
 gnuplot plot-${cf_name}-${ops}-${form}-heatmap.gp
 ```
 
-Or you can use the GNUPLOT script as follows:
+Or you can use the GNUPLOT script as follows (plot_time_series.gp):
 ```
 set output 'new-trace_1-get-0-time_series.png'
 set term png size 1000,800 enhanced font 'Times New Roman, 32'
@@ -631,7 +629,7 @@ echo "plot 'trace.1532381594728669-${ops}-${cf}-${form}.txt' using ${use} notitl
 gnuplot plot-${cf_name}-${ops}-${form}-heatmap.gp
 ```
 
-Or you can use the following GNUPLOT script:
+Or you can use the following GNUPLOT script (plot_qps_all.gp):
 ```
 set term png size 2000,1000 enhanced font 'Times New Roman, 40'
 set output 'all_qps_100.png'
@@ -642,6 +640,52 @@ plot 'new-trace_2-get-0-qps_stats.txt' title 'Get' with lines lw 3 lt 6,\
      'new-trace_2-merge-0-qps_stats.txt' title 'Merge' with lines linestyle 3 lw 3 lt 5
 ```
 
+Here is the GNUPLOT script for key and value size distribution plot (plot_get_key_size_distribution.gp):
+First, you can use the following python script to pre-process the raw file:
+```
+import numpy as np
+s1 = "trace_2-get-0-accessed_key_size_distribution.txt"
+s2 = "./result_sample/"
+s3 = s2+s1
+l1 = []
+l2 = []
+f = open(s3,'r')
+sum = 0
+result = list()
+for line in open(s3):
+    line = f.readline()
+    r1,r2= [str(i) for i in line.split()]
+    l1.append(int(r1))
+    l2.append(int(r2))
+    sum = sum + int(r2)
+f.close()
+s4 = s2+"new-"+s1
+fw = open(s4,'w')
+cur = 0.0
+count = 0
+for i in range(0,200):
+    if count < len(l1) and l1[count] == i:
+        cur = float(l2[count]) / sum
+        count = count+1
+        fw.write("%d %.12f\n"%(i,cur))
+    else:
+        fw.write("%d %.12f\n"%(i,0))
+print sum
+```
+
+Then, you can plot them out
+
+```
+set term png size 1000,600 enhanced font 'Times New Roman, 36'
+set output 'key-size-distribution.png'
+set xlabel 'Key size (bytes)'
+set yrange [0:1.01]
+set xrange [0:180]
+set key right bottom
+plot 'new-trace_2-get-0-accessed_key_size_distribution.txt' using 1:2 title 'Get' with linespoints lw 5 lt 6 pointtype 2 pointsize 3,\
+ 'new-trace_2-put-0-accessed_key_size_distribution.txt' using 1:2 title 'Put' with linespoints lw 5 lt -1 pointtype 7 pointsize 3,\
+'new-trace_2-merge-0-accessed_key_size_distribution.txt' using 1:2 title 'Merge' with linespoints lw 5 lt 1 pointtype 1 pointsize 3
+```
 
 
 ## Model the Workloads
