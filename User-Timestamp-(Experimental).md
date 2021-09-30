@@ -9,7 +9,7 @@ In the current implementation, user-specified timestamp is stored between user k
 ```
 
 # API
-At present, `Get()`, `NewIterator()`, `Put()`, `Delete()`, `SingleDelete()` and `Write()` are supported. Details of the API can be found in db.h. This list is not complete, and we plan to add more API functions in the future.
+At present, `DB::Get()`, `DB::NewIterator()`, `DB::Put()`, `DB::Delete()`, `DB::SingleDelete()` and `DB::Write()` are supported. Details of the API can be found in db.h. This list is not complete, and we plan to add more API functions in the future.
 
 ## Open DB
 ```
@@ -28,20 +28,21 @@ int main() {
   Options options;
   options.comparator = ComparatorWithU64Ts();
   // Set other fields of options and open DB
+  DB::Open(options, "/path/to/db/dir/", &db);
   ...
-  return 0;
 }
 ```
 ## Get
-`Get()` with a timestamp `ts` specified in `ReadOptions` will return the most recent key/value whose timestamp is smaller than or equal to `ts`, in addition to the visibility based on sequence numbers. Note that if the database enables timestamp, then caller of `Get()` 
-should set `ReadOptions.timestamp`.
+`DB::Get()` with a timestamp `ts` specified in `ReadOptions` will return the most recent key/value whose timestamp is smaller than or equal to `ts`, in addition to the visibility based on sequence numbers. Note that if the database enables timestamp, then caller of `DB::Get()` 
+should always set `ReadOptions.timestamp`.
 ```
 ReadOptions read_opts;
 read_opts.timestamp = &ts;
 s = db->Get(read_opts, key, &value);
 ```
 ## Iterator
-`NewIterator()` with a timestamp `ts` specified in `ReadOptions` will return an iterator. Accessing keys via the iterator will return data whose timestamp is smaller than or equal to `ts`, in addition to the visibility based on sequence numbers.
+`DB::NewIterator()` with a timestamp `ts` specified in `ReadOptions` will return an iterator. Accessing keys via the iterator will return data whose timestamp is smaller than or equal to `ts`, in addition to the visibility based on sequence numbers. The application should
+always call `DB::NewIterator()` with `read_options.timestamp` set.
 ```
 ReadOptions read_opts;
 read_opts.timestamp = &ts;
@@ -54,21 +55,21 @@ it->Seek("foo");
 it->SeekForPrev("foo");
 ```
 ## Put
-When using `Put` with user timestamp, the user needs to set `WriteOptions.timestamp`.
+When using `DB::Put` with user timestamp, the user needs to set `WriteOptions.timestamp`.
 ```
 WriteOptions write_opts;
 write_opts.timestamp  = &ts;
 s = db->Put(write_opts, key, value);
 ```
 ## Delete
-When using `Delete` with user timestamp, the user needs to set `WriteOptions.timestamp`.
+When using `DB::Delete` with user timestamp, the user needs to set `WriteOptions.timestamp`.
 ```
 WriteOptions write_opts;
 write_opts.timestamp  = &ts;
 s = db->Delete(write_opts, key, value);
 ```
 ## SingleDelete
-When using `SingleDelete` with user timestamp, the user needs to set `WriteOptions.timestamp`.
+When using `DB::SingleDelete` with user timestamp, the user needs to set `WriteOptions.timestamp`.
 ```
 WriteOptions write_opts;
 write_opts.timestamp  = &ts;
@@ -77,7 +78,7 @@ write_opts.timestamp = &ts1;
 s = db->SingleDelete(write_opts, key);
 ```
 ## Write
-When using `Write` API, the user creates a `WriteBatch`. The user does not need to set `WriteOptions.timestamp`. Instead, the user can either append the timestamp to the key or construct a `SliceParts` object with both key and timestamp. Then, the user can write the key and timestamp together to the write batch. It is possible that the timestamp is unknown when the key is being written to the batch. In this case, the application can first write a dummy timestamp as placeholder and call `WriteBatch::AssignTimestamp(...)` before calling `Write`. `WriteBatch::AssignTimestamp()` can assign one or multiple timestamps to the key/value pairs in the write batch.
+When using `DB::Write` API, the user creates a `WriteBatch`. The user does not need to set `WriteOptions.timestamp`. Instead, the user can either append the timestamp to the key or construct a `SliceParts` object with both key and timestamp. Then, the user can write the key and timestamp together to the write batch. It is possible that the timestamp is unknown when the key is being written to the batch. In this case, the application can first write a dummy timestamp as placeholder and call `WriteBatch::AssignTimestamp(...)` before calling `DB::Write`.
 ```
 WriteBatch wb;
 std::string key1;
