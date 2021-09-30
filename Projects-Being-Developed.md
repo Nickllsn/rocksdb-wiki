@@ -29,7 +29,7 @@ We are still in early stage of the tiered storage journey, but hope we can relea
 
 ## User Defined Timestamps
 See [[User Timestamp (Experimental) | User Timestamp (Experimental)]].
-There is also a [Google Doc](https://docs.google.com/document/d/1FcDjOM8-pJzCajCa9waQkox6DKJIWZAHm36buK4wfqs/edit#heading=h.uxub5284i1ti).
+There is also a [Google Doc](https://docs.google.com/document/d/1FcDjOM8-pJzCajCa9waQkox6DKJIWZAHm36buK4wfqs/edit#heading=h.uxub5284i1ti) describing basic API and design.
 
 ## BlobDB
 Some systems, [WiscKey](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf) and [ForestDB](https://ieeexplore.ieee.org/abstract/document/7110563) store large objects (blobs) separately for various reasons. [BlobDB](https://github.com/facebook/rocksdb/wiki/BlobDB) is RocksDB's implementation of key-value separation, providing similar functionality. Large values (blobs) are stored in separate blob files, and only references to them are stored in RocksDB's LSM tree. By separating value storage from the LSM tree, BlobDB provides an alternative way of reducing write amplification, instead of tuning compactions. BlobDB is used in production at Facebook.
