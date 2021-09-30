@@ -20,17 +20,20 @@ When it comes to functionality, the new BlobDB is near feature parity with vanil
 * WAL and the various recovery modes
 * per-blob compression and checksums (CRC32c)
 * column families
-* compaction filters
+* compaction filters (with a BlobDB-specific optimization)
 * checkpoints
 * backup/restore
 * transactions
 * per-file checksums
-* SST file manager
+* SST file manager integration for tracking and rate-limited deletion of blob files
 * statistics
 * DB properties
 * metadata APIs: `GetColumnFamilyMetaData` and `GetAllColumnFamilyMetaData`
 * `EventListener` interface
 * I/O tracing
+* C bindings
+
+The BlobDB-specific aspects of some of these features are detailed below.
 
 ### API
 
@@ -52,6 +55,8 @@ In addition to the above, consider tuning the following non-BlobDB specific opti
 * `write_buffer_size`: this is the memtable size. You might want to increase it for large-value workloads to ensure that SST and blob files contain a decent number of keys.
 * `target_file_size_base`: the target size of SST files. Note that even when using BlobDB, it is important to have an LSM tree with a “nice” shape and multiple levels and files per level to prevent heavy compactions. Since BlobDB extracts and writes large values to blob files, it makes sense to make this parameter significantly smaller than the memtable size. One guideline is to set `blob_file_size` to the same value as `write_buffer_size` (adjusted for compression if needed) and make `target_file_size_base` proportionally smaller based on the ratio of key size to value size.
 * `max_bytes_for_level_base`: consider setting this to a multiple (e.g. 8x or 10x) of `target_file_size_base`.
+
+#### Compaction filters
 
 As mentioned above, BlobDB now also supports compaction filters. Key-value separation actually enables an optimization here: if the compaction filter of an application can make a decision about a key-value solely based on the key, it is unnecessary to read the value from the blob file. Applications can take advantage of this optimization by implementing the new `FilterBlobByKey` method of the `CompactionFilter` interface. This method gets called by RocksDB first whenever it encounters a key-value where the value is stored in a blob file. If this method returns a “final” decision like `kKeep`, `kRemove`, `kChangeValue`, or `kRemoveAndSkipUntil`, RocksDB will honor that decision; on the other hand, if the method returns `kUndetermined`, RocksDB will read the blob from the blob file and call `FilterV2` with the value in the usual fashion.
 
