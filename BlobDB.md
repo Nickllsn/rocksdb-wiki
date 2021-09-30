@@ -32,7 +32,7 @@ When it comes to functionality, the new BlobDB is near feature parity with vanil
 * DB properties
 * metadata APIs: `GetColumnFamilyMetaData` and `GetAllColumnFamilyMetaData`
 * `EventListener` interface
-* Direct I/O
+* direct I/O
 * I/O rate limiting
 * I/O tracing
 * C bindings
