@@ -2,7 +2,7 @@ BlobDB is essentially RocksDB for large-value use cases. The basic idea, which w
 
 ## Legacy implementation
 
-The original BlobDB has its own API based on the `StackableDB` interface (`rocksdb::blob_db::BlobDB`). It is geared towards (primarily FIFO/TTL) use cases that can tolerate some data loss, since there is no recovery mechanism for blobs, and blob files are not tracked. With this implementation, blobs are extracted and immediately written to blob files by the BlobDB layer in the application thread. This requires synchronization, involves flushing blob files after each blob, and also means that expensive operations like compression are performed in the foreground thread. In addition to the above, this implementation is incompatible with many widely used RocksDB features, for example, `Merge`, column families, checkpoints, backup/restore, transactions etc. Note that the API for this version is not in the public header directory, it is not actively developed, and we expect it to be eventually deprecated. In the following sections, we focus on the new integrated BlobDB.
+The original BlobDB has its own API based on the `StackableDB` interface (`rocksdb::blob_db::BlobDB`). It is geared towards (primarily FIFO/TTL) use cases that can tolerate some data loss, since there is no recovery mechanism for blobs, and blob files are not tracked. With this implementation, blobs are extracted and immediately written to blob files by the BlobDB layer in the application thread. This has several drawbacks when it comes to performance: it requires synchronization, involves flushing blob files after each blob, and also means that expensive operations like compression are performed in the foreground thread. In addition to the above, this implementation is incompatible with many widely used RocksDB features, for example, `Merge`, column families, checkpoints, backup/restore, transactions etc. Note that the API for this version is not in the public header directory, it is not actively developed, and we expect it to be eventually deprecated. In the following sections, we focus on the new integrated BlobDB.
 
 ## Integrated implementation
 
@@ -12,7 +12,23 @@ Blob file building is offloaded to RocksDB’s background jobs, i.e. flushes and
 
 In terms of read performance, the new implementation makes blob files a part of the [Version](https://github.com/facebook/rocksdb/wiki/Terminology), which has performance benefits like making the read-path essentially lock-free. In addition, it features a blob file cache that can be utilized to keep frequently used blob files open.
 
-When it comes to functionality, the new BlobDB is near feature parity with vanilla RocksDB: it supports all read/write APIs (`Put`, `Merge`, `Delete`, `SingleDelete`, `DeleteRange`, `Write`, `Get`, `MultiGet` including batched `MultiGet`, iterators, and `GetMergeOperands`), recovery, compression, atomic flush, column families, compaction filters, checkpoints, backup/restore, transactions, per-file checksums, the SST file manager, statistics, DB properties, and the `EventListener` interface.
+When it comes to functionality, the new BlobDB is near feature parity with vanilla RocksDB. In particular, it supports the following:
+* the write APIs `Put`, `Merge`, `Delete`, `SingleDelete`, `DeleteRange`, `Write` with all write options
+* the read APIs `Get`, `MultiGet` (including batched `MultiGet`), iterators, and `GetMergeOperands`
+* flush including atomic and manual flush
+* compaction related APIs
+* WAL and the various recovery modes
+* per-blob compression and checksums (CRC32c)
+* column families
+* compaction filters
+* checkpoints
+* backup/restore
+* transactions
+* per-file checksums
+* SST file manager
+* statistics
+* DB properties
+* the `EventListener` interface.
 
 ### API
 
