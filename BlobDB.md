@@ -81,6 +81,13 @@ We support the following BlobDB-related properties:
 
 #### Metadata APIs
 
+For BlobDB, the `ColumnFamilyMetaData` structure has been extended with the following information:
+
+* a vector of `BlobMetaData` objects, one for each live blob file, which contain the file number, file name and path, file size, total number and size of all blobs in the file, total number and size of all garbage blobs in the file, as well as the file checksum method and checksum value.
+* the total number and size of all live blob files.
+
+This information can be retrieved using the `GetColumnFamilyMetaData` API for any given column family. You can also retrieve a consistent view of all column families using the `GetAllColumnFamilyMetaData` API.
+
 #### EventListener interface
 
 We expose the following BlobDB-related information via the `EventListener` interface:
