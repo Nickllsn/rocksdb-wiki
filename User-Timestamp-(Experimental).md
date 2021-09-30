@@ -33,7 +33,7 @@ int main() {
 }
 ```
 ## Get
-`Get()` with a timestamp `ts` specified in `ReadOptions` will return the most recent key/value whose timestamp is smaller than or equal to `ts`. Note that if the database enables timestamp, then caller of `Get()` 
+`Get()` with a timestamp `ts` specified in `ReadOptions` will return the most recent key/value whose timestamp is smaller than or equal to `ts`, in addition to the visibility based on sequence numbers. Note that if the database enables timestamp, then caller of `Get()` 
 should set `ReadOptions.timestamp`.
 ```
 ReadOptions read_opts;
