@@ -1,4 +1,6 @@
-RocksDB supports shared access to a database directory in a primary-secondary mode. The primary instance is a regular RocksDB instance capable of read, write, flush and compaction. (Or just compaction since flush can be viewed as a special type of compaction of L0 files). The secondary instance is similar to read-only instance, since it supports read but not write, flush or compaction. However, the secondary instance is able to dynamically tail the MANIFEST and write-ahead-logs (WALs) of the primary and apply the related changes if applicable. User has to call `DB::TryCatchUpWithPrimary()` explicitly at chosen times.
+RocksDB supports shared access to a database directory in a primary-secondary mode. The primary instance is a regular RocksDB instance capable of read, write, flush and compaction. The secondary instance is similar to read-only instance, since it supports read but not write or flush. The secondary instance is also able to perform compaction on SST files of the primary instance without installing the compaction result in the primary's MANIFEST, and this is implemented in a new feature called "[remote compaction](https://github.com/facebook/rocksdb/wiki/Projects-Being-Developed#remote-compaction)" targeting RocksDB on remote storage.
+
+The secondary instance is able to dynamically tail the MANIFEST and write-ahead-logs (WALs) of the primary and apply the related changes if applicable. User has to call `DB::TryCatchUpWithPrimary()` explicitly at chosen times.
 
 Example usage
 ```
