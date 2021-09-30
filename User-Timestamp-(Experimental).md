@@ -25,9 +25,8 @@ class MyComparator : public Comparator {
 };
 
 int main() {
-  MyComparator cmp;
   Options options;
-  options.comparator = &cmp;
+  options.comparator = ComparatorWithU64Ts();
   // Set other fields of options and open DB
   ...
   return 0;
@@ -91,7 +90,17 @@ wb.Delete(SliceParts(key2_with_ts.data(), 2));
 wb.AssignTimestamp(ts);
 s = db->Write(WriteOptions(), &wb);
 ```
-
+## SstFileWriter
+We have extended `SstFileWriter` so that we can generate external SST files in which each key can have a user-defined timestamp. This will be useful to support bulk loading with timestamps, which is planned in the future.
+```
+options.comparator = ComparatorWithU64Ts();
+SstFileWriter ssfw(EnvOptions(), options);
+ssfw.Open("test.sst");
+ssfw.Put("key0", ts, "value0");
+ssfw.Put("key1", ts, "value1");
+ssfw.Delete("key2", ts2);
+ssfw.Finish();
+```
 # Compaction and garbage collection (GC)
 When user-defined timestamp is enabled, compaction normally does not drop a key due to the presence of a newer
 version of the same key, i.e. with a higher timestamp, even if there is no snapshot between them.
