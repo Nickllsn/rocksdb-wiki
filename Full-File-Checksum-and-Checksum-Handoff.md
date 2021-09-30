@@ -72,11 +72,13 @@ In the current stage, we do not provide a public db interface to list or get the
 ```bash
 ./ldb --db=<db path> file_checksum_dump.
 ```
+### File Checksum application in backup engine of RocksDB
+
+
 ## The Next Step of Full File Checksum
 We plan to work on following:
-1. Take advantage of SST file checksum with backup engine.
-2. Work with some use cases to apply the full file checksum.
-3. Implement WAL file checksum and store them in manifest too.
+1. Work with some use cases to apply the full file checksum.
+2. Implement WAL file checksum and store them in manifest too.
 
 ## File Write Checksum Handoff Background
 In current RocksDB, we already have the full SST file checksum generated during Flush, Compaction, and SstFileWriter (see Full File Checksum wiki). Applications plugin the FileChecksumGenFactory to enable SST file checksum and it will create a file checksum generator for each SST file. For Flush and Compaction, the generated SST file checksum is stored in Manifest such that later on the applications can use it for file identity and integrity (e.g, move, copy, ingest) check or verification
