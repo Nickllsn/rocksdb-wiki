@@ -1,15 +1,15 @@
 **This feature is in early, experimental stage. Both API and internal implementation are subject to change.**
 
-We plan to allow users to assign timestamps to their data. Users can choose the format/length/encoding of the timestamp, they just need to tell RocksDB how to parse. In order to use the feature, user has to pass a custom `Comparator` as an option to the database during open or column family creation. Once opened, the timestamp format is fixed unless a full compaction is run. Within one DB, the length of timestamp has to be fixed.
+We plan to allow users to assign timestamps to their data. Users can choose the format/length/encoding of the timestamp, they just need to tell RocksDB how to parse. In order to use the feature, user has to pass a custom `Comparator` as an option to the database during open or column family creation. Within one column family, the length/format of timestamp has to be fixed.
 
-In the current implementation, user-specified timestamp is stored between original user key and RocksDB internal sequence number, as follows.
+In the current implementation, user-specified timestamp is stored between user key and RocksDB internal sequence number, as follows.
 ```
 |user key|timestamp|seqno|type|
 |<-------internal key-------->|
 ```
 
 # API
-At present, `Get()`, `Put()`, `Delete()`, `SingleDelete()` and `Write()` are supported. Details of the API can be found in db.h. This list is not complete, and we plan to add more API functions in the future.
+At present, `Get()`, `NewIterator()`, `Put()`, `Delete()`, `SingleDelete()` and `Write()` are supported. Details of the API can be found in db.h. This list is not complete, and we plan to add more API functions in the future.
 
 ## Open DB
 ```
@@ -21,6 +21,7 @@ class MyComparator : public Comparator {
   int CompareTimestamp(const Slice& ts1, const Slice& ts2) const override {...}
   // Compare a and b after stripping timestamp from them.
   int CompareWithoutTimestamp(const Slice& a, const Slice& b) const override {...}
+  int CompareWithoutTimestamp(const Slice& a, bool a_has_ts, const Slice& b, bool b_has_ts) {...}
 };
 
 int main() {
@@ -39,7 +40,20 @@ should set `ReadOptions.timestamp`.
 ReadOptions read_opts;
 read_opts.timestamp = &ts;
 s = db->Get(read_opts, key, &value);
-``` 
+```
+## Iterator
+`NewIterator()` with a timestamp `ts` specified in `ReadOptions` will return an iterator. Accessing keys via the iterator will return data whose timestamp is smaller than or equal to `ts`, in addition to the visibility based on sequence numbers.
+```
+ReadOptions read_opts;
+read_opts.timestamp = &ts;
+Iterator* it = db->NewIterator(read_opts);
+it->SeekToFirst();
+it->Next();
+it->Prev();
+it->SeekToLast();
+it->Seek("foo");
+it->SeekForPrev("foo");
+```
 ## Put
 When using `Put` with user timestamp, the user needs to set `WriteOptions.timestamp`.
 ```
@@ -50,10 +64,14 @@ s = db->Put(write_opts, key, value);
 ## Write
 When using `Write` API, the user creates a `WriteBatch`. The user does not need to set `WriteOptions.timestamp`. Instead, the user specifies timestamp size when creating `WriteBatch`, and calls `WriteBatch::AssignTimestamp(...)` before calling `Write`. `WriteBatch::AssignTimestamp()` can assign one or multiple timestamps to the key/value pairs in the write batch.
 ```
-const size_t timestamp_size = 8; // 8-byte timestamp
-WriteBatch wb(reserved_bytes, max_bytes, timestamp_size);
-wb.Put(key1, value1);
-wb.Delete(key2);
+constexpr size_t timestamp_size = 8;
+WriteBatch wb(reserved_bytes, max_bytes);
+std::string key1;
+std::string dummy_ts(timestamp_size, '\xff');
+std::array<Slice, 2> key1_with_ts{{key1, dummy_ts}};
+wb.Put(SliceParts(key1_with_ts.data(), 2), SliceParts(&value1, 1));
+std::array<Slice, 2> key2_with_ts{{key2, dummy_ts}};
+wb.Delete(SliceParts(key2_with_ts.data(), 2));
 wb.AssignTimestamp(ts);
 s = db->Write(WriteOptions(), &wb);
 ```
