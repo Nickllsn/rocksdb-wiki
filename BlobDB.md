@@ -13,10 +13,10 @@ Blob file building is offloaded to RocksDB’s background jobs, i.e. flushes and
 In terms of read performance, the new implementation makes blob files a part of the [Version](https://github.com/facebook/rocksdb/wiki/Terminology), which has performance benefits like making the read-path essentially lock-free. In addition, it features a blob file cache that can be utilized to keep frequently used blob files open.
 
 When it comes to functionality, the new BlobDB is near feature parity with vanilla RocksDB. In particular, it supports the following:
-* the write APIs `Put`, `Merge`, `Delete`, `SingleDelete`, `DeleteRange`, `Write` with all write options
-* the read APIs `Get`, `MultiGet` (including batched `MultiGet`), iterators, and `GetMergeOperands`
+* write APIs: `Put`, `Merge`, `Delete`, `SingleDelete`, `DeleteRange`, `Write` with all write options
+* read APIs: `Get`, `MultiGet` (including batched `MultiGet`), iterators, and `GetMergeOperands`
 * flush including atomic and manual flush
-* compaction related APIs
+* compaction (with integrated garbage collection) and the manual compaction APIs `CompactFiles` and `CompactRange`
 * WAL and the various recovery modes
 * per-blob compression and checksums (CRC32c)
 * column families
@@ -28,7 +28,9 @@ When it comes to functionality, the new BlobDB is near feature parity with vanil
 * SST file manager
 * statistics
 * DB properties
-* the `EventListener` interface.
+* metadata APIs: `GetColumnFamilyMetaData` and `GetAllColumnFamilyMetaData`
+* `EventListener` interface
+* I/O tracing
 
 ### API
 
