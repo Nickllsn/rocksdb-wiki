@@ -139,6 +139,14 @@ Options options = CurrentOptions();
 ```
 5. Performance overhead: Checksum calculate and verification has CPU overhead. If the existing storage system already has the checksum calculation and verification mechanism, the checksum handoff may be able to move the calculation logic up to RocksDB and avoid the extra overhead. It depends on the storage layer implementation.
 
+### Reducing checksum calculation overhead and improve protection coverage for WAL and Manifest
+In the initial design, all the file writes before we call `FileSystem::FSWritableFile->Append()`, we will calculate the checksum of each data piece. This is done after the data is buffered in `WritableFileWriter` buffer and split small in the rate-limiter. Therefore, the checksum calculation has high overhead even the original data has the checksum. Also, we cannot cover the protection from the point when the original data is created due to buffering and rate-limiter.
+
+In RocksDB, WAL and Manifest are written via the log record, each log record has its own crc32c checksum and record itself is aligned. Therefore, for WAL and Manifest checksum handoff, we introduce the crc32c_combine to use the existing crc32c checksum for handoff. First, for each `WritableFileWriter::Append`, we allow the caller pass in the crc32c checksum of the data. Then, we use crc32c_combine to directly generate the crc32c of the buffered data region. Finally, we do not let the rate-limiter to cut the buffered data into small pieces. Instead, we call rata-limiter multiple times until we get enough write quota. Finally, we write the buffered data and its combined crc32c checksum to the `FileSystem::FSWritableWriter->append()`, which is the new interface we introduced to achieve checksum handoff.
+
+Note that, for SST file and other file writes, we are not able to use the same technique since the blocks are not aligned. Therefore, the crc32c checksum of SST files and other files (e.g., blob or info_log files) will still be calculated after we use rate-limiter in `WritableFileWriter`
+
+
 ## Future Work of File Write Checksum Handoff
 1. The file data (e.g., data block of SST file and log record of WAL and Manifest file) is created before WritableFileWrite::Append is calculated. After Append is called, the original data may be memcpy to a write buffer and may be segmented by the rate-limiter, which happens before the checksum is calculated. In the next step, we hope to generate the checksum earlier, and also, if we can effectively use the existing checksum in the SST file or WAL/Manifest file, it will save the CPU overhead.
 2. support other checksum types or user-customized checksum type for checksum handoff (similar to full file checksum plugin)
