@@ -91,3 +91,20 @@ wb.Delete(SliceParts(key2_with_ts.data(), 2));
 wb.AssignTimestamp(ts);
 s = db->Write(WriteOptions(), &wb);
 ```
+
+# Compaction and garbage collection (GC)
+When user-defined timestamp is enabled, compaction normally does not drop a key due to the presence of a newer
+version of the same key, i.e. with a higher timestamp, even if there is no snapshot between them.
+For example, consider two versions of a key, `foo`:
+```
+<'foo', ts1, seq1, PUT>
+<'foo', ts2, seq2, DELETE>
+
+ts1 < ts2, seq1 < seq2 (timestamp-sequence ordering constraint)
+```
+In normal case, compaction will preserve both of them, so that we preserve full history of all writes.
+
+Due to space constraint, we sometimes want to 'trim' history older than a certain per-column-family threshold, `full_history_ts_low`.
+In the above example, if `ts2 < full_history_ts_low`, then compaction will drop both keys, assuming there is no snapshot between `seq1`
+and `seq2`.
+`full_history_ts_low` can be set by application and only increase over time. Currently, we repurposed `DB::CompactRange(compact_range_options)` API to set `full_history_ts_low` and trigger a full compaction.
