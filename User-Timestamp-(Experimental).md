@@ -77,18 +77,17 @@ write_opts.timestamp = &ts1;
 s = db->SingleDelete(write_opts, key);
 ```
 ## Write
-When using `Write` API, the user creates a `WriteBatch`. The user does not need to set `WriteOptions.timestamp`. Instead, the user specifies timestamp size when creating `WriteBatch`, and calls `WriteBatch::AssignTimestamp(...)` before calling `Write`. `WriteBatch::AssignTimestamp()` can assign one or multiple timestamps to the key/value pairs in the write batch.
+When using `Write` API, the user creates a `WriteBatch`. The user does not need to set `WriteOptions.timestamp`. Instead, the user can either append the timestamp to the key or construct a `SliceParts` object with both key and timestamp. Then, the user can write the key and timestamp together to the write batch. It is possible that the timestamp is unknown when the key is being written to the batch. In this case, the application can first write a dummy timestamp as placeholder and call `WriteBatch::AssignTimestamp(...)` before calling `Write`. `WriteBatch::AssignTimestamp()` can assign one or multiple timestamps to the key/value pairs in the write batch.
 ```
-constexpr size_t timestamp_size = 8;
-WriteBatch wb(reserved_bytes, max_bytes);
+WriteBatch wb;
 std::string key1;
-std::string dummy_ts(timestamp_size, '\xff');
+std::string dummy_ts(8, '\xff');
 std::array<Slice, 2> key1_with_ts{{key1, dummy_ts}};
 wb.Put(SliceParts(key1_with_ts.data(), 2), SliceParts(&value1, 1));
 std::array<Slice, 2> key2_with_ts{{key2, dummy_ts}};
 wb.Delete(SliceParts(key2_with_ts.data(), 2));
 wb.AssignTimestamp(ts);
-s = db->Write(WriteOptions(), &wb);
+db->Write(WriteOptions(), &wb);
 ```
 ## SstFileWriter
 We have extended `SstFileWriter` so that we can generate external SST files in which each key can have a user-defined timestamp. This will be useful to support bulk loading with timestamps, which is planned in the future.
