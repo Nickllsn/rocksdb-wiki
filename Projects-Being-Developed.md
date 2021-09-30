@@ -54,6 +54,9 @@ See [MultiGet Performance](https://github.com/facebook/rocksdb/wiki/MultiGet-Per
 * Deadline/timeouts - Users will be able to specify a deadline for a MultiGet request, and RocksDB will abort the request if the deadline is exceeded. (done)
 * Limit cumulative value size - Users will be able to specify an upper limit on the total size of values read by MultiGet, in order to control memory overhead. (done)
 
+## Parallel I/O inside a query
+Sometimes multiple independent I/Os are needed to serve a query, especially in MultiGet() and iterators. Since we more towards remote storage, hiding latency becomes more important. MultiGet() section includes an item to expand parallel I/O in MultiGet(). Also, inside iterators, I/Os can be parallelize when they are against different SST files and are independent.
+
 ## Bloom Filter Improvements
 
 First phase complete, including
