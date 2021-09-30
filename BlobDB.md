@@ -19,6 +19,7 @@ When it comes to functionality, the new BlobDB is near feature parity with vanil
 * flush including atomic and manual flush
 * compaction (with integrated garbage collection), subcompactions, and the manual compaction APIs `CompactFiles` and `CompactRange`
 * WAL and the various recovery modes
+* snapshots
 * per-blob compression and checksums (CRC32c)
 * column families
 * compaction filters (with a BlobDB-specific optimization)
