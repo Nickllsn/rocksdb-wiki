@@ -43,4 +43,9 @@ Follow [[RocksDB Troubleshooting Guide]] for the guidelines.
 ## Contact
 * [RocksDB Google Group](https://groups.google.com/forum/#!forum/rocksdb)
 * [Public Developer's Discussion Group](https://www.facebook.com/groups/rocksdb.dev/)
+* [RocksDB Github Issues](https://github.com/facebook/rocksdb/issues)
+* [Asking For Help](https://github.com/facebook/rocksdb/wiki/RocksDB-Troubleshooting-Guide#asking-for-help) <br>
+We use github issues only for bug reports, and use RocksDB's Google Group or Facebook Group for other issues. It’s not always clear to users whether it is RocksDB bug or not. Pick one using your best judgement.
+
+
 
