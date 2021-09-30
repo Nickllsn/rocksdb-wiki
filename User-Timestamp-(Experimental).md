@@ -61,6 +61,22 @@ WriteOptions write_opts;
 write_opts.timestamp  = &ts;
 s = db->Put(write_opts, key, value);
 ```
+## Delete
+When using `Delete` with user timestamp, the user needs to set `WriteOptions.timestamp`.
+```
+WriteOptions write_opts;
+write_opts.timestamp  = &ts;
+s = db->Delete(write_opts, key, value);
+```
+## SingleDelete
+When using `SingleDelete` with user timestamp, the user needs to set `WriteOptions.timestamp`.
+```
+WriteOptions write_opts;
+write_opts.timestamp  = &ts;
+s = db->Put(write_opts, key, value);
+write_opts.timestamp = &ts1;
+s = db->SingleDelete(write_opts, key);
+```
 ## Write
 When using `Write` API, the user creates a `WriteBatch`. The user does not need to set `WriteOptions.timestamp`. Instead, the user specifies timestamp size when creating `WriteBatch`, and calls `WriteBatch::AssignTimestamp(...)` before calling `Write`. `WriteBatch::AssignTimestamp()` can assign one or multiple timestamps to the key/value pairs in the write batch.
 ```
