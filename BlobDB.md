@@ -13,10 +13,10 @@ Blob file building is offloaded to RocksDB’s background jobs, i.e. flushes and
 In terms of read performance, the new implementation makes blob files a part of the [Version](https://github.com/facebook/rocksdb/wiki/Terminology), which has performance benefits like making the read-path essentially lock-free. In addition, it features a blob file cache that can be utilized to keep frequently used blob files open.
 
 When it comes to functionality, the new BlobDB is near feature parity with vanilla RocksDB. In particular, it supports the following:
-* write APIs: `Put`, `Merge`, `Delete`, `SingleDelete`, `DeleteRange`, `Write` with all write options
+* write APIs: `Put`, `Merge`, `Delete`, `SingleDelete`, `DeleteRange`, `Write` with all write options 
 * read APIs: `Get`, `MultiGet` (including batched `MultiGet`), iterators, and `GetMergeOperands`
 * flush including atomic and manual flush
-* compaction (with integrated garbage collection) and the manual compaction APIs `CompactFiles` and `CompactRange`
+* compaction (with integrated garbage collection), subcompactions, and the manual compaction APIs `CompactFiles` and `CompactRange`
 * WAL and the various recovery modes
 * per-blob compression and checksums (CRC32c)
 * column families
@@ -30,6 +30,8 @@ When it comes to functionality, the new BlobDB is near feature parity with vanil
 * DB properties
 * metadata APIs: `GetColumnFamilyMetaData` and `GetAllColumnFamilyMetaData`
 * `EventListener` interface
+* Direct I/O
+* I/O rate limiting
 * I/O tracing
 * C bindings
 
@@ -59,6 +61,14 @@ In addition to the above, consider tuning the following non-BlobDB specific opti
 #### Compaction filters
 
 As mentioned above, BlobDB now also supports compaction filters. Key-value separation actually enables an optimization here: if the compaction filter of an application can make a decision about a key-value solely based on the key, it is unnecessary to read the value from the blob file. Applications can take advantage of this optimization by implementing the new `FilterBlobByKey` method of the `CompactionFilter` interface. This method gets called by RocksDB first whenever it encounters a key-value where the value is stored in a blob file. If this method returns a “final” decision like `kKeep`, `kRemove`, `kChangeValue`, or `kRemoveAndSkipUntil`, RocksDB will honor that decision; on the other hand, if the method returns `kUndetermined`, RocksDB will read the blob from the blob file and call `FilterV2` with the value in the usual fashion.
+
+#### Statistics
+
+#### DB properties
+
+#### Metadata APIs
+
+#### EventListener interface
 
 ### Future work
 
