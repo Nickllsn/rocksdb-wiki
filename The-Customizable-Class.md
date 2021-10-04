@@ -1,6 +1,6 @@
-RocksDB provides a robust extension architecture, allowing the developers and community to create custom implementations of various classes.  For example, RocksDB supports different versions of the `TableFactory` (`PlainTable`, `BlockBasedTable`, `CuckooTable`) and `Env` (`PosixEnv`, `MemoryEnv`, `HDFSEnv`, `EncryptedEnv`, etc).  The developer is encouraged to write extensions for various RocksDB features, such as `CompactionFilter`, `MergeOperator`, and `Comparator`.
+RocksDB provides a robust extension architecture, allowing the developers and community to create custom ([implementations](https://github.com/facebook/rocksdb/wiki/Object-Registry#plugins)) of various classes.  For example, RocksDB supports different versions of the `TableFactory` (`PlainTable`, `BlockBasedTable`, `CuckooTable`) and `Env` (`PosixEnv`, `MemoryEnv`, `HDFSEnv`, `EncryptedEnv`, etc).  The developer is encouraged to write extensions for various RocksDB features, such as `CompactionFilter`, `MergeOperator`, and `Comparator`.
 
-What has been lacking up until now is a standard way of creating and configuring these various object classes.  The `Customizable` class is meant to address many of those issues.  By inheriting from the [Configurable class](https://github.com/facebook/rocksdb/wiki/The-Configurable-Class), `Customizable` objects are naturally configurable, giving the ability to configure and serialize customizable objects to the Options file without additional effort.  The `Customizable` class provides a common framework for identifying and creating instances of these objects.
+What has been lacking up until now is a standard way of creating and configuring these various object classes.  The `Customizable` class is meant to address many of those issues.  By inheriting from the [Configurable class](https://github.com/facebook/rocksdb/wiki/Developing-RocksDB-Configurable-Objects#configurable-class), `Customizable` objects are naturally configurable, giving the ability to configure and serialize customizable objects to the Options file without additional effort.  The `Customizable` class provides a common framework for identifying and creating instances of these objects.
 
 Over time, more of the existing extension classes will be converted into `Customizable` classes.  This conversion will allow more alternative implementations to be available to the user and developer via simple configuration changes.
 
@@ -43,7 +43,7 @@ Implementation classes are strongly encouraged to provide a `static const char *
     static const char *kClassName() { return "PosixEnv"; }
     const char *kName() const override { return kClassName(); }
 
-Generally speaking, all Instances of a given Implementation should have the same Name.  If there is a need to differentiate between two instances of the same class, the GetId() method should be used.  For example, two instances of a `FixedPrefixTransform` class may have the same Name (`rocksdb.FixedPrefixTransform`) but may have different IDs (`rocksdb.FixedPrefixTransform.11` and `rocksdb.FixedPrefixTransform.22`).  If different IDs are required for different instances, the Implementation class must provide its own implementation of the `GetID()` method.  Note that it is the ID that is stored in the Options file and is used passed to `CreateFromString`.
+All Instances of a given Implementation should have the same Name.  If there is a need to differentiate between two instances of the same class, the GetId() method should be used.  For example, two instances of a `FixedPrefixTransform` class have the same Name (`rocksdb.FixedPrefixTransform`) but may have different IDs (`rocksdb.FixedPrefixTransform.11` and `rocksdb.FixedPrefixTransform.22`).  If different IDs are required for different instances, the Implementation class must provide its own implementation of the `GetID()` method.  Note that it is the ID that is stored in the Options file and is used passed to `CreateFromString`.
 
 The Name/ID may be used by the [Object Registry](https://github.com/facebook/rocksdb/wiki/Object-Registry) to create new instances.  Since the Object Registry does regular expression matching of its fields, it is best/simplest to avoid special regex symbols in the Name/ID (otherwise these would need to be escaped as part of the Register process).
 
@@ -67,7 +67,7 @@ The `Customizable` base class provides reflection-like functionality via the `Ch
     Status s = TableFactory::CreateFromString(ConfigOptions(), "BlockBasedTable", &table_factory);
     auto bbtf = table_factory->CheckCast<BlockBasedTableFactory>();
 ```
-This example will set `bbtf` to the `BlockBasedTableFactory`.  If the table_factory was not block-based, `bbtf` would be set to `nullptr`.  The `CheckedCast` method relies on the `kClassName` method being defined for the class in question.  
+This example will set `bbtf` to the `BlockBasedTableFactory`.  If the table_factory was not block-based, `bbtf` would be set to `nullptr`.  The `CheckedCast` uses the `kClassName` method for the class in question.  
 
 Some `Customizable` classes are wrappers for an alternative implementation (an `EnvWrapper` is-a `Env` and has-a `Env`).  These classes should override the `const Customizable *Inner() const` method to return the wrapped implementation. If a class is wrapped, the CheckedCast may traverse the inner class but the IsInstanceOf must not.  As an example:
 ```
@@ -87,7 +87,7 @@ Some `Customizable` classes are wrappers for an alternative implementation (an `
 The following steps outline a rough process for making an Interface and its Implementations fit into the `Customizable` methodology.
 
 1. The basic hierarchy is established.  The Interface class is changed to inherit from `Customizable`.  The `Name` and `kClassName` methods are added to the Implementation classes.  
-2. The `Type` and `CreateFromString` methods are added to the Interface class.  Any existing non-test implementations should registered with or created by the `CreateFromString` method.
+2. The `Type` and `CreateFromString` methods are added to the Interface class.  Any existing non-test implementations should be registered with the [Object Registry](https://github.com/facebook/rocksdb/wiki/Object-Registry#the-object-library), or created by the `CreateFromString` method.
 3. Update the `OptionTypeInfo` that currently creates this object in the Options classes.  This typically involves removing the custom `OptionType` (e.g. `kMergeOperator`) and associated parsing/serialization.  The definition of the option in the `OptionsTypeMap` should be changed to use the appropriate `OptionTypeInfo Customizable` constructor.
 4. For each of the Implementation classes, create an `OptionsTypeMap` and register any options as necessary
 5. If necessary, the `GetId`, `IsInstanceOf`, and `Inner` methods are added to the implementation classes.
