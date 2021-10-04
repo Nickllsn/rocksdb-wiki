@@ -43,12 +43,12 @@ There are multiple options you can tune to mitigate write stalls. If you have so
 
 If write stalls are triggered by pending flushes, you can try:
 
-* Increase `max_background_flushes` to have more flush threads.
+* Increase `max_background_jobs` to have more flush threads.
 * Increase `max_write_buffer_number` to have smaller memtable to flush.
 
 If write stalls are triggered by too many level-0 files or too many pending compaction bytes, compaction is not fast enough to catch up with writes. Note that anything reduce write amplification will reduce the bytes need to write by compactions, thus speeds up compaction. Options to try:
 
-* Increase `max_background_compactions` to have more compaction threads.
+* Increase `max_background_jobs` to have more compaction threads.
 * Increase `write_buffer_size` to have large memtable, to reduce write amplification.
 * Increase `min_write_buffer_number_to_merge`.
 
