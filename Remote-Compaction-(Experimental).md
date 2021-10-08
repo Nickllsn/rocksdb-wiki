@@ -2,7 +2,8 @@ Remote Compaction feature enables the user to run the compaction remotely, it co
 Currently, the remote host has to access to the DB to run the compaction.
 
 Here is an overview of Remote Compaction feature:
-<img src="https://github.com/facebook/rocksdb/blob/gh-pages-old/pictures/remote_compaction_overview.png" width=50% height=50%>
+
+<img src="https://github.com/facebook/rocksdb/blob/gh-pages-old/pictures/remote_compaction_overview.png" width=60% height=60%>
 
 #### 1. Schedule
 The first step is primary DB triggers the compaction, instead of running the compaction locally, it sends the compaction information to a callback in `CompactionService`. The user needs to implement the `CompactionService::Start()`, which sends the the compaction information to a remote process to schedule the compaction.
@@ -19,4 +20,4 @@ As RocksDB is renaming the result SST files, make sure the temporary workplace a
 
 Here is the overview of the API between Primary and Compaction Worker. The Compaction Service part needs to be implemented by the user and set by `Options.CompactionService`.
 
-<img src="https://github.com/facebook/rocksdb/blob/gh-pages-old/pictures/remote_compaction_interface.png" width=50% height=50%>
+<img src="https://github.com/facebook/rocksdb/blob/gh-pages-old/pictures/remote_compaction_interface.png" width=70% height=70%>
