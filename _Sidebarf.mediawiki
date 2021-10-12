@@ -108,6 +108,7 @@
 ** [[RocksJava-Performance-on-Flash-Storage | RocksJava Performance on Flash Storage]]
 ** [[JNI-Debugging | JNI Debugging]]
 ** [[RocksJava-API-TODO | RocksJava API TODO]]
+** [[Tuning-RocksDB-from-Java | Tuning RocksDB from Java]]
 * '''Lua'''	
 ** [[Lua CompactionFilter | Lua CompactionFilter]]
 * '''Performance'''
