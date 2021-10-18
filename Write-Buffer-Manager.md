@@ -38,6 +38,5 @@ To enable this feature,
  WriteBufferManager(size_t buffer_size, std::shared_ptr<Cache> cache = {})
 
 ## Stalls
-WriteBufferManager provides an  option `allow_stall` that can be passed to WriteBufferManager constructor. If set true, it will enable stalling of all writers when memory usage exceeds buffer_size (soft limit). It will wait for flush to complete and memory usage to drop down.
-`
+WriteBufferManager provides an option `allow_stall `that can be passed to WriteBufferManager constructor. If set true, it will enable stalling of all writers when memory usage exceeds buffer_size (soft limit). It will wait for flush to complete and memory usage to drop down. Applications can avoid it by setting ```no_slowdown = true``` in ```WriteOptions```
 
