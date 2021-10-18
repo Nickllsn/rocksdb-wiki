@@ -55,6 +55,6 @@ If write stalls are triggered by too many level-0 files or too many pending comp
 You can also set stop/slowdown triggers and pending compaction bytes limits to huge number to avoid hitting write stall. Also take a look at "What's the fastest way to load data into RocksDB?" in our [FAQ](https://github.com/facebook/rocksdb/wiki/RocksDB-FAQ) if you are bulk loading data to RocksDB.
 
 ## Write Buffer Manager Stalls
-WriteBufferManager provides an option allow_stall that can be passed to WriteBufferManager constructor. If set true, it will enable stalling of all writers when memory usage exceeds buffer_size (soft limit). It will wait for flush to complete and memory usage to drop down. Applications can avoid it by setting ```no_slowdown = true``` in ```WriteOptions```
+WriteBufferManager provides an option `allow_stall `that can be passed to WriteBufferManager constructor. If set true, it will enable stalling of all writers when memory usage exceeds buffer_size (soft limit). It will wait for flush to complete and memory usage to drop down. Applications can avoid it by setting ```no_slowdown = true``` in ```WriteOptions```
 
 
