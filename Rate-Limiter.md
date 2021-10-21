@@ -45,9 +45,13 @@ Params:
 
   You should be good by leaving the fairness parameter at default 10.
 
-Although tokens are refilled with a certain interval set by `refill_period_us`, the maximum bytes that can be granted in a single burst have to be bounded since we are not happy to see that tokens are accumulated for a long time and then consumed by a single burst request which definitely does not agree with our intention. `GetSingleBurstBytes()` returns this upper bound of tokens. 
+Notice that although tokens are refilled with a certain interval set by `refill_period_us`, the maximum bytes that can be granted in a single request have to be bounded since we are not happy to see the following scenario:
 
-Then each time token should be requested before writes happen. If this request can not be satisfied now, the call will be blocked until tokens get refilled to fulfill the request. For example,
+Suppose we have `rate_bytes_per_sec = 200` and request A from thread A asking for 1 million bytes comes slightly before request B from thread B asking for 1 byte. Suppose these two requests are of same priority so they will be enqueued to the same queue. By FIFO principle, request A will be satisfied first, taking a long time. If we don't constrain the maximum bytes, then request B will be blocked until request A is granted with all the bytes needed, while if we do constrain the maximum bytes, request A will need to make multiple requests, allowing request B to "squeeze" between these requests in the queue and get satisfied early.
+
+Therefore our implementation bounds the maximum bytes that can be granted in a single request by `GetSingleBurstBytes()`.
+
+Each time token should be requested before writes happen. If this request can not be satisfied now, the call will be blocked until tokens get refilled to fulfill the request. For example,
 ```cpp
 // block if tokens are not enough
 rate_limiter->Request(1024 /* bytes */, rocksdb::Env::IO_HIGH); 
