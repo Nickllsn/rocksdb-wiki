@@ -31,7 +31,7 @@ Out of box, RocksDB will use LRU-based block cache implementation with 8MB capac
 
 ### Clock Cache
 
-_WARNING: The ClockCache implementation has [at least one remaining bug](https://github.com/facebook/rocksdb/pull/8261#issuecomment-832247624) that could lead to crash or data corruption. Please do not use ClockCache until this is fixed._
+_WARNING: The ClockCache implementation has [at least one remaining bug](https://github.com/facebook/rocksdb/issues/9075) that could lead to crash or data corruption. Please do not use ClockCache until this is fixed._
 
 `ClockCache` implements the [CLOCK algorithm](https://en.wikipedia.org/wiki/Page_replacement_algorithm#Clock). Each shard of clock cache maintains a circular list of cache entries. A clock handle runs over the circular list looking for unpinned entries to evict, but also giving each entry a second chance to stay in cache if it has been used since last scan. A `tbb::concurrent_hash_map` is used for lookup.
 
