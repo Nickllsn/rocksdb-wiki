@@ -1,4 +1,4 @@
-This page provides a few details for helping if you choose to develop RocksDB via an IDE. It should be treated as advice.
+This page provides a few details for helping if you choose to develop RocksDB via an IDE (Integrated Development Environment). It should be treated as advice.
 
 * RocksDB ships with two build systems `Make` and `CMake`, some environments will work best with one or the other. The `Make` build system is more fully developed than that of the `CMake` build system, however the `CMake` system does offer the advantage that it can generate configuration files for working with several different IDEs.
 
