@@ -126,6 +126,7 @@
 * [[Projects Being Developed]]
 * '''Misc'''
 ** [[Building-on-Windows | Building on Windows]]
+** [[Developing-with-an-IDE | Developing with an IDE]]
 ** [[Open-Projects | Open Projects]]
 ** [[ Talks | Talks ]]
 ** [[ Publication | Publication ]]
