@@ -7,3 +7,5 @@
 **Characterizing, Modeling, and Benchmarking RocksDB Key-Value Workloads at Facebook**, Zhichao Cao, Siying Dong, Sagar Vemuri, and David H.C. Du, 18th USENIX Conference on File and Storage Technologies (FAST20), USA, 209--223. [link](https://www.usenix.org/system/files/fast20-cao_zhichao.pdf).
 
 **Evolution of Development Priorities in Key-value Stores Serving Large-scale Applications: The RocksDB Experience**, Siying Dong, Andrew Kryczka, and Yanqin Jin, Facebook Inc.; Michael Stumm, University of Toronto, 19th USENIX Conference on File and Storage Technologies (FAST 21). [link](https://www.usenix.org/conference/fast21/presentation/dong)
+
+**RocksDB: Evolution of Development Priorities in a Key-value Store Serving Large-scale Applications**, Siying Dong, Andrew Kryczka, and Yanqin Jin, Facebook Inc.; Michael Stumm, Priorities in a Key-value Store Serving Large-scale Applications. ACM Trans. Storage 17, 4, Article 26 (October 2021). [link](https://dl.acm.org/doi/pdf/10.1145/3483840) (Expanded version of the FAST21 paper)
