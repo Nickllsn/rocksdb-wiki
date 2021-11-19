@@ -69,7 +69,7 @@ Target size of the last level (`num_levels`-1) will always be actual size of the
 
 For example, if `max_bytes_for_level_base` is 1GB, `num_levels=6` and the actual size of last level is 276GB, then the target size of L1-L6 will be 0, 0, 0.276GB, 2.76GB, 27.6GB and 276GB, respectively.
 
-This is to guarantee a stable LSM-tree structure, which can't be guaranteed if `level_compaction_dynamic_level_bytes` is `false`. For example, in the previous example:
+This is to guarantee a stable LSM-tree structure, where 90% of data is stored in the last level, which can't be guaranteed if `level_compaction_dynamic_level_bytes` is `false`. For example, in the previous example:
 
 ![](https://github.com/facebook/rocksdb/blob/gh-pages-old/pictures/dynamic_level.png)
 
