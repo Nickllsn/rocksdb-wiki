@@ -11,11 +11,14 @@ All of the benchmarks are run on the same AWS instance. Here are the details of 
 To understand the performance of the SSD card, we ran an [fio](https://fio.readthedocs.io/en/latest/) test and observed 117K IOPS of 4KB reads (See [[Performance Benchmarks#fio test results]] for outputs).
 
 All tests were executed against by executing benchmark.sh with the following parameters (unless otherwise specified):
-NUM_KEYS=900000000 CACHE_SIZE=6442450944
+* NUM_KEYS=900000000 
+* CACHE_SIZE=6442450944
+
 For long-running tests, the tests were executed with a duration of 5400 seconds (DURATION=5400)
 
-Unless explicitly specified, the remaining test parameters used the default values.  DIO tests were executed with the options "--use_direct_io_for_flush_and_compaction --use_direct_reads". 
-All other parameters used the default values, unless explicitly mentioned here.  Tests were executed sequentially against the same database instance.  The db_bench tool was generated via "make release".
+Unless explicitly specified, the remaining test parameters used the default values.  DIO tests were executed with the options '--use_direct_io_for_flush_and_compaction --use_direct_reads'. 
+
+All other parameters used the default values, unless explicitly mentioned here.  Tests were executed sequentially against the same database instance.  The 'db_bench' tool was generated via 'make release'.
 
 
 The following test sequence was executed:
