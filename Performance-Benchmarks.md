@@ -4,9 +4,9 @@ These benchmarks measure RocksDB performance when data resides on flash storage.
 
 All of the benchmarks are run on the same AWS instance. Here are the details of the test setup:
 
-* Instance type: m5d.2xlarge 8 CPU, 32 GB Memory, 1 x 300 NVMe SSD.
-* Kernel version: Linux 4.14.177-139.253.amzn2.x86_64
-* File System: XFS with discard enabled
+* **Instance type:** m5d.2xlarge 8 CPU, 32 GB Memory, 1 x 300 NVMe SSD.
+* **Kernel version:** Linux 4.14.177-139.253.amzn2.x86_64
+* **File System:** XFS with discard enabled
 
 To understand the performance of the SSD card, we ran an [fio](https://fio.readthedocs.io/en/latest/) test and observed 117K IOPS of 4KB reads (See [[Performance Benchmarks#fio test results]] for outputs).
 
