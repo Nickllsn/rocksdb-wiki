@@ -16,9 +16,9 @@ All tests were executed against by executing benchmark.sh with the following par
 
 For long-running tests, the tests were executed with a duration of 5400 seconds (DURATION=5400)
 
-Unless explicitly specified, the remaining test parameters used the default values.  DIO tests were executed with the options '--use_direct_io_for_flush_and_compaction --use_direct_reads'. 
+Unless explicitly specified, the remaining test parameters used the default values.  DIO tests were executed with the options `--use_direct_io_for_flush_and_compaction --use_direct_reads`. 
 
-All other parameters used the default values, unless explicitly mentioned here.  Tests were executed sequentially against the same database instance.  The 'db_bench' tool was generated via 'make release'.
+All other parameters used the default values, unless explicitly mentioned here.  Tests were executed sequentially against the same database instance.  The `db_bench` tool was generated via `make release`.
 
 
 The following test sequence was executed:
