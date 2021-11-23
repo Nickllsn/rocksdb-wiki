@@ -10,7 +10,7 @@ All of the benchmarks are run on the same AWS instance. Here are the details of 
 
 To understand the performance of the SSD card, we ran an [fio](https://fio.readthedocs.io/en/latest/) test and observed 117K IOPS of 4KB reads (See [[Performance Benchmarks#fio test results]] for outputs).
 
-All tests were executed against by executing benchmark.sh with the following parameters (unless otherwise specified):
+All tests were executed against by executing [benchmark.sh](https://github.com/facebook/rocksdb/blob/main/tools/benchmark.sh) with the following parameters (unless otherwise specified):
 * NUM_KEYS=900000000 
 * CACHE_SIZE=6442450944
 * For long-running tests, the tests were executed with a duration of 5400 seconds (DURATION=5400)
