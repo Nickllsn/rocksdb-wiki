@@ -20,7 +20,7 @@ Unless explicitly specified, the remaining test parameters used the default valu
 All other parameters used the default values, unless explicitly mentioned here.  Tests were executed sequentially against the same database instance.  The `db_bench` tool was generated via `make release`.
 
 
-The following test sequence was executed:
+The following tests were executed in sequence:
 # Test 1. Bulk Load of keys in Random Order (benchmark.sh bulkload)
 NUM_KEYS=900000000 CACHE_SIZE=6442450944 benchmark.sh bulkload
 
