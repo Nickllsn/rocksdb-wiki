@@ -103,6 +103,10 @@
 ** [[Persistent Read Cache | Persistent Read Cache]]
 ** [[DeleteRange-Implementation | DeleteRange Implementation]]
 ** [[unordered_write | unordered_write]]
+* '''Extending RocksDB'''
+** [[RocksDB Configurable Objects | RocksDB Configurable Objects]]
+** [[The Customizable Class | The Customizable Class]]
+** [[ Object Registry | Object Registry]]
 * '''RocksJava'''
 ** [[RocksJava-Basics | RocksJava Basics]]
 ** [[RocksJava-Performance-on-Flash-Storage | RocksJava Performance on Flash Storage]]
