@@ -1,1 +1,0 @@
-Documentation license [here](https://github.com/facebook/rocksdb/blob/main/docs/LICENSE-DOCUMENTATION).
