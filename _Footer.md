@@ -1,1 +1,1 @@
-read
+Write Ahead Log
