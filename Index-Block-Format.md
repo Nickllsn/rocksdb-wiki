@@ -35,7 +35,7 @@ The index format in `format_version=4` would be as follows:
 The format applies to the case when `index_type != kBinarySearchWithFirstKey`. The `kBinarySearchWithFirstKey` case is described in the next section.
 
 ### index_type == kBinarySearchWithFirstKey
-The feature of `index_type == kBinarySearchWithFirstKey` is to allow RocksDB to see first key of a data block without reading it from the disk. With this feature, RocksDB knows the key of the first block, so it doesn't have to read the data block immediately. Only when users call Iterator::value(), the block can be loaded. This can effectively prevent I/O and other overhead for some special workloads. For example, when data block usually occupy the whole data block, a Get() can skip data block reads for files not containing the keys.
+The feature of `index_type == kBinarySearchWithFirstKey` is to allow RocksDB to see first key of a data block without reading it from the disk. With this feature, RocksDB knows the first key of the block, so it can defer reading the block until a value is actually needed. This can effectively prevent I/O and other overhead for some special workloads. For example, during range scans, when RocksDB merges key-values from multiple sources using a heap structure, reading a data block from an SST file can be delayed until the block actually reaches the top of the heap (and can be avoided completely if it never reaches the top).
 
 If this option is used, for each entry in the index block, following the `BlockHandle` (offset, size) part, the first key of the block is stored, in the form of length prefixed string. For example, version_format = 5 will take the format as:
 
