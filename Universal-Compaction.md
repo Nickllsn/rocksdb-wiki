@@ -108,7 +108,7 @@ Assuming we have sorted runs
 ```
 where R1 containing data of most recent updates to the DB and Rn containing the data of oldest updates of the DB. Note it is sorted by age of the data inside the sorted run, not the sorted run itself. According to this sorting order, after compaction, the output sorted run is always placed into the place where the inputs were.
 
-How is all compactions are picked up:
+This explains how sorted runs are selected for compaction:
 
 #### Precondition: n >= options.level0_file_num_compaction_trigger
 Unless number of sorted runs reaches this threshold, no compaction will be triggered at all.
