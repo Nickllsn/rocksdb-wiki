@@ -106,19 +106,31 @@ Assuming we have sorted runs
 ```
     R1, R2, R3, ..., Rn
 ```
-where R1 containing data of most recent updates to the DB and Rn containing the data of oldest updates of the DB. Note it is sorted by age of the data inside the sorted run, not the sorted run itself. According to this sorting order, after compaction, the output sorted run is always placed into the place where the inputs were.
+where R1 contains the most recent writes and Rn contains the oldest writes. Note that the sorted runs are ordered by the age of the writes in the sorted run. According to this sorting order, after compaction the output sorted run always takes the place of the input sorted runs to preserve the ordering by age of writes.
 
 This explains how sorted runs are selected for compaction:
 
 #### Precondition: n >= options.level0_file_num_compaction_trigger
 Unless number of sorted runs reaches this threshold, no compaction will be triggered at all.
 
-(Note although the option name uses word "file", the trigger is for "sorted run" for historical reason. For the names of all options mentioned below, "file" also means sorted run for the same reason.)
+Note although the option name uses word _file_, the trigger is based on the number of sorted runs because the largest sorted runs can be range partitioned into many files. For the names of all options mentioned below, _file_ also means _sorted run_ for the same reason.
 
-If pre-condition is satisfied, there are three conditions. Each of them can trigger a compaction:
+A _major compaction_ reads all sorted runs as input. A _minor compaction_ reads some, but not all, sorted runs as input. In both cases the output is one sorted run. A major compaction can take a long time and temporarily double the amount of disk space used for the column family.
 
-#### 1. Compaction Triggered by Space Amplification
-If the estimated _size amplification ratio_ is larger than options.compaction_options_universal.max_size_amplification_percent / 100, all files will be compacted to one single sorted run.
+If the pre-condition is satisfied, there are four conditions. Each of them can trigger a compaction. They are evaluated in order and the selection stops once a compaction has been scheduled. Before going into detail, the overview for picking a compaction is:
+1. Try to schedule a compaction by age of data
+2. Else if the space amplification constraint has been violated, try to schedule a major compaction (read all sorted runs, write one sorted run)
+3. Else try to schedule a compaction (minor or major) while respecting [size_ratio](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/universal_compaction.h)
+4. Else try to schedule a minor compaction without respecting [size_ratio](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/universal_compaction.h)
+
+#### 1. Compaction triggered by age of data
+
+For universal style compaction, the aging-based triggering criterion has the highest priority since it is a hard requirement. When trying to pick a compaction, this condition is checked first.
+
+If the condition meets (there are files older than options.periodic_compaction_seconds), then RocksDB proceeds to pick sorted runs for compaction. RocksDB picks sorted runs from oldest to youngest until encountering a sorted run that is being compacted by another compaction. These files will be compacted to bottommost level unless bottommost level is reserved for ingestion behind. In this case, files will be compacted to second bottommost level.
+
+#### 2. Compaction Triggered by Space Amplification
+If the estimated _size amplification ratio_ is larger than options.compaction_options_universal.max_size_amplification_percent / 100, all files will be compacted to one sorted run.
 
 Here is how _size amplification ratio_ is estimated:
 
@@ -127,7 +139,7 @@ Here is how _size amplification ratio_ is estimated:
 ```
 Please note, size of Rn is not included, which means 0 is the perfect size amplification and 100 means DB size is double the space of live data, and 200 means triple.
 
-The reason we estimate size amplification in this way: in a stable sized DB, incoming rate of deletion should be similar to rate of insertion, which means for any of the sorted runs except Rn should include similar number of insertion and deletion. After applying R1, R2 ... Rn-1, to Rn, the size effects of them will cancel each other, so the output should also be size of Rn, which is the size of live data, which is used as the base of size amplification.
+The reason we estimate size amplification in this way: in a stable sized DB, incoming rate of deletion should be similar to rate of insertion, which means for any of the sorted runs except Rn should include similar number of insertion and deletion. After applying R1, R2 ... Rn-1, to Rn, the size effects of them will cancel each other, so the output should also be size of Rn, which is the size of live data, which is used as the base of size amplification. This estimate is more likely to be accurate for workloads that do more overwrites than inserts. This estimate is likely to be incorrect for an insert-only workload.
 
 If options.compaction_options_universal.max_size_amplification_percent = 25, which means we will keep total space of DB less than 125% of total size of live data. Let's use this value in an example. Assuming compaction is only triggered by space amplification, options.level0_file_num_compaction_trigger = 1, file size after each mem table flush is always 1, and compacted size always equals to total input sizes. After two flushes, we have two files size of 1, while 1/1 > 25% so we'll need to do a full compaction:
 
@@ -184,7 +196,10 @@ And it keeps going like this:
 1 1 1 1 14  =>  18
 ```
 
-#### 2. Compaction Triggered by Individual Size Ratio
+#### 3. Compaction Triggered by number of sorted runs while respecting size_ratio
+
+If a compaction is not triggered by the space amplification constraint as described above then a compaction can be triggered by the number of sorted runs. This step respects _size ratio trigger_ when selecting the sorted runs to compact.
+
 We calculated a value of _size ratio trigger_ as
 
 ```
@@ -192,15 +207,17 @@ We calculated a value of _size ratio trigger_ as
 ```
 Usually options.compaction_options_universal.size_ratio is close to 0 so _size ratio trigger_ is close to 1.
 
+The compaction picker considers the sorted runs in age order (R1 is the first candidate) to determine whether an adjacent sequence of sorted runs exists that satisfies the _size ratio trigger_, all sorted runs in the sequence are not being compacted and the sequence has at least [min_merge_width](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/universal_compaction.h) sorted runs. The sequence is limited to at most [max_merge_width](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/universal_compaction.h) sorted runs.
+
 We start from R1, if size(R2) / size(R1) <= _size ratio trigger_, then (R1, R2) are qualified to be compacted together. We continue from here to determine whether R3 can be added too. If size(R3) / size(R1 + R2) <= _size ratio trigger_, we would include (R1, R2, R3). Then we do the same for R4. We keep comparing total existing size to the next sorted run until the _size ratio trigger_ condition doesn't hold any more.
 
-Here is an example to make it easier to understand. Assuming options.compaction_options_universal.size_ratio = 0, total mem table flush size is always 1, compacted size always equals to total input sizes, compaction is only triggered by space amplification and options.level0_file_num_compaction_trigger = 5. Starting from an empty DB, after 5 mem table flushes, we have 5 files size of 1, which triggers a compaction of all files because 1/1 <= 1, 1/(1+1) <= 1, 1/(1+1+1) <=1 and 1/(1+1+1+1) <= 1:
+Here is an example. Assuming options.compaction_options_universal.size_ratio = 0, total mem table flush size is always 1, compacted size always equals to total input sizes, compaction is only triggered by space amplification and options.level0_file_num_compaction_trigger = 5. Starting from an empty DB, after 5 mem table flushes, we have 5 files size of 1, which triggers a compaction of all files because 1/1 <= 1, 1/(1+1) <= 1, 1/(1+1+1) <=1 and 1/(1+1+1+1) <= 1:
 
 ```
 1 1 1 1 1  =>  5
 ```
 
-After 4 mem table flushes make it 5 files again. First 4 files qualifies for merging: 1/1 <= 1, 1/(1+1) <= 1, 1/(1+1+1) <=1. While the 5th one doesn't: 5/(1+1+1+1) > 1:
+After 4 mem table flushes there are 5 files again and the first 4 files qualify: 1/1 <= 1, 1/(1+1) <= 1, 1/(1+1+1) <=1. The 5th one doesn't because: 5/(1+1+1+1) > 1:
 
 ```
 1 1 1 1 5  => 4 5
@@ -219,7 +236,7 @@ They go on like that for several rounds:
 1 1 3 4 5 => 2 3 4 5
 ```
 
-Another flush brings it to be like 
+Another flush brings it to:
 
 ```
 1 2 3 4 5
@@ -245,23 +262,19 @@ Because 1/1 <=1, 2/(1+1) <= 1, 3/(1+1+2) <= 1, 4/(1+1+2+3) <= 1 and 5/(1+1+2+3+4
 1 1 2 3 4 16 => 11 16
 ```
 
-Compaction is only triggered when number of input sorted runs would be at least options.compaction_options_universal.min_merge_width and number of sorted runs as inputs will be capped as no more than  options.compaction_options_universal.max_merge_width.
+#### 4. Compaction Triggered by number of sorted runs without respecting size_ratio
 
-#### 3. Compaction Triggered by number of sorted runs
-If for every time we try to schedule a compaction, neither of 1 and 2 are triggered, we will try to compaction whatever sorted runs from R1, R2..., so that after the compaction the total number of sorted runs is not greater than options.level0_file_num_compaction_trigger. If we need to compact more than options.compaction_options_universal.max_merge_width number of sorted runs, we cap it to options.compaction_options_universal.max_merge_width.
+If none of the previous conditions cause a compaction to be scheduled, then this condition might schedule one. This step does not respect _size ratio trigger_ but the logic is otherwise similar to what was described above for condition 3. If we need to compact more than options.compaction_options_universal.max_merge_width number of sorted runs, we cap it to options.compaction_options_universal.max_merge_width.
 
 "Try to schedule" I mentioned below will happen when after flushing a memtable, finished a compaction. Sometimes duplicated attempts are scheduled.
 
 See [Universal Style Compaction Example](https://github.com/facebook/rocksdb/wiki/Universal-Style-Compaction-Example) as an example of how output sorted run sizes look like for a common setting.
 
 Parallel compactions are possible if options.max_background_compactions > 1. Same as all other compaction styles, parallel compactions will not work on the same sorted run.
-
-#### 4. Compaction triggered by age of data
-For universal style compaction, the aging-based triggering criterion has the highest priority since it is a hard requirement. When trying to pick a compaction, this condition is checked first.
-If the condition meets (there are files older than options.periodic_compaction_seconds), then RocksDB proceeds to pick sorted runs for compaction. RocksDB picks sorted runs from oldest to youngest until encountering a sorted run that is being compacted by another compaction. These files will be compacted to bottommost level unless bottommost level is reserved for ingestion behind. In this case, files will be compacted to second bottommost level.
  
 ## Subcompaction
-Subcompaction is supported in universal compaction. If the output level of a compaction is not "level" 0, we will try to range partitioned the inputs and use number of threads of `options.max_subcompaction` to compact them in parallel. It will help with the problem that full compaction of universal compaction takes too long.
+
+Subcompaction is supported in universal compaction. If the output level of a compaction is not level 0, we will try to range partition the inputs using `options.max_subcompaction` threads to compact them in parallel. It will help with the problem that full compaction of universal compaction takes too long. Note that as of RocksDB version 6, each thread that needs `options.max_subcompaction` threads will create them on demand which can ignore the limit set by `options.max_background_jobs` - see [issue 9291](https://github.com/facebook/rocksdb/issues/9291).
 
 ## Options to Tune
 Following are options affecting universal compactions:
