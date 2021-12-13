@@ -119,7 +119,7 @@ A _major compaction_ reads all sorted runs as input. A _minor compaction_ reads 
 
 If the pre-condition is satisfied, there are four conditions. Each of them can trigger a compaction. They are evaluated in order and the selection stops once a compaction has been scheduled. Before going into detail, the overview for picking a compaction is:
 1. Try to schedule a compaction by age of data
-2. Else if the space amplification constraint has been violated, try to schedule a major compaction (read all sorted runs, write one sorted run)
+2. Else if the space amplification constraint has been violated, try to schedule a major compaction
 3. Else try to schedule a compaction (minor or major) while respecting [size_ratio](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/universal_compaction.h)
 4. Else try to schedule a minor compaction without respecting [size_ratio](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/universal_compaction.h)
 
