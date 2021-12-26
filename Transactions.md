@@ -10,7 +10,7 @@ A `TransactionDB` can be better for workloads with heavy concurrency compared to
 Locking timeouts and limits can be tuned in the `TransactionDBOptions`.
 
 	TransactionDB* txn_db;
-	Status s = TransactionDB::Open(options, path, &txn_db);
+	Status s = TransactionDB::Open(options, txndb_options, path, &txn_db);
 
 	Transaction* txn = txn_db->BeginTransaction(write_options, txn_options);
 	s = txn->Put(“key”, “value”);
