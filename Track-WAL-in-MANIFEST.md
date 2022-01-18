@@ -1,4 +1,4 @@
-We recommend to set track_and_verify_wals_in_manifest(https://github.com/facebook/rocksdb/blob/main/include/rocksdb/options.h#L507) to `true` for production, it has been enabled in production for the entire database cluster serving Facebook's social graph.
+We recommend to set [track_and_verify_wals_in_manifest](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/options.h#L507) to `true` for production, it has been enabled in production for the entire database cluster serving Facebook's social graph.
 
 The following is the design doc for the feature. The problem statement and design overview can help understand the background and usefulness of the feature. The design discussions on the internal implementation can help understand the tradeoffs of this feature, as well as shed light on the overall journaling code paths.
 
