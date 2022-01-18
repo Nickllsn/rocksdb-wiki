@@ -77,6 +77,9 @@
 ** [[EventListener | EventListener]]
 * [[Known-Issues | Known Issues]]
 * [[RocksDB-Troubleshooting-Guide|Troubleshooting Guide]]
+* [[Tests | Tests]]
+** [https://github.com/facebook/rocksdb/wiki/Stress-test Stress Test] <!-- note this link must use an external link format bec MediaWiki markup doesn't support special characters in its native namespace -->
+** [[Fuzz-Test | Fuzzing]]
 * '''Tools / Utilities'''
 ** [[Administration-and-Data-Access-Tool | Administration and Data Access Tool]]
 ** [[Benchmarking-Tools | Benchmarking Tools]]
@@ -84,8 +87,6 @@
 ** [[Replication Helpers]]
 ** [[Checkpoints | Checkpoints]]
 ** [https://github.com/facebook/rocksdb/wiki/How-to-persist-in-memory-RocksDB-database How to persist in-memory RocksDB database] <!-- note this link must use an external link format bec MediaWiki markup doesn't support special characters in its native namespace -->
-** [https://github.com/facebook/rocksdb/wiki/Stress-test Stress Test] <!-- note this link must use an external link format bec MediaWiki markup doesn't support special characters in its native namespace -->
-** [[Fuzz-Test | Fuzzing]]
 ** [[Third-party-language-bindings | Third-party language bindings]]
 ** [[RocksDB-Trace,-Replay,-Analyzer,-and-Workload-Generation | RocksDB Trace, Replay, Analyzer, and Workload Generation]]
 ** [[Block-cache-analysis-and-simulation-tools | Block cache analysis and simulation tools]]
