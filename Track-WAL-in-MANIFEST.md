@@ -1,3 +1,7 @@
+We recommend to set track_and_verify_wals_in_manifest(https://github.com/facebook/rocksdb/blob/main/include/rocksdb/options.h#L507) to `true` for production, it has been enabled in production for the entire database cluster serving Facebook's social graph.
+
+The following is the design doc for the feature. The problem statement and design overview can help understand the background and usefulness of the feature. The design discussions on the internal implementation can help understand the tradeoffs of this feature, as well as shed light on the overall journaling code paths.
+
 # Problem
 
 Currently, on database recovery, RocksDB determines the alive on-disk content by replaying MANIFEST because the addition and deletion of SST and blob files are tracked in MANIFEST. But to recover the in-memory unflushed database content, RocksDB relies on listing the on-disk WALs and replay them in sequence. If a WAL is missing or corrupted, RocksDB has no way of knowing this, and will silently recover with corrupted content.
