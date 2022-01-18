@@ -85,6 +85,7 @@
 ** [[Checkpoints | Checkpoints]]
 ** [https://github.com/facebook/rocksdb/wiki/How-to-persist-in-memory-RocksDB-database How to persist in-memory RocksDB database] <!-- note this link must use an external link format bec MediaWiki markup doesn't support special characters in its native namespace -->
 ** [https://github.com/facebook/rocksdb/wiki/Stress-test Stress Test] <!-- note this link must use an external link format bec MediaWiki markup doesn't support special characters in its native namespace -->
+** [[Fuzzing | Fuzz-Test]]
 ** [[Third-party-language-bindings | Third-party language bindings]]
 ** [[RocksDB-Trace,-Replay,-Analyzer,-and-Workload-Generation | RocksDB Trace, Replay, Analyzer, and Workload Generation]]
 ** [[Block-cache-analysis-and-simulation-tools | Block cache analysis and simulation tools]]
