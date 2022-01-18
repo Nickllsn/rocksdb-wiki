@@ -173,7 +173,7 @@ So there are two options to maintain the set of alive WALs:
     1. Pros
         1. there is no need to modify the logic of LogAndApply for special handling of WAL related VersionEdits.
     2. Cons
-        1. DB ID is persisted in MANIFEST in this way, but DB ID is written to MANIFEST only once when opening the DB, so it only creates one additional Version in default column family’s Version list. When tracking alive WALs, every time a WAL is created, closed, or becomes obsolete, a new Version is created and added to the default column family’s Version list, and the only difference of the Version is the addition/deletion of a WAL that is not specific to the default column family. This is a waste of memory, for example, in https://fb.workplace.com/groups/MySQLProdIssues/permalink/4128919430489974/, MyRocks encountered a situation where there are more than 1300 Versions and each Version holds 58k SST files.
+        1. DB ID is persisted in MANIFEST in this way, but DB ID is written to MANIFEST only once when opening the DB, so it only creates one additional Version in default column family’s Version list. When tracking alive WALs, every time a WAL is created, closed, or becomes obsolete, a new Version is created and added to the default column family’s Version list, and the only difference of the Version is the addition/deletion of a WAL that is not specific to the default column family. This is a waste of memory, for example, MyRocks encountered a situation where there are more than 1300 Versions and each Version holds 58k SST files.
 2. maintain them as a standalone data structure in VersionSet.
     1. Pros
         1. saves memory comparing to option 1.
