@@ -40,7 +40,7 @@
 *** [[WAL Recovery Modes | WAL Recovery Modes]]
 *** [[WAL Performance]]
 ** [[MANIFEST | MANIFEST]]
-** [[Track-WAL-in-MANIFEST | Track-WAL-in-MANIFEST]]
+** [[Track-WAL-in-MANIFEST | Track WAL in MANIFEST]]
 * [[Block-Cache | Block Cache]]
 * [[Write-Buffer-Manager | Write Buffer Manager]]
 * [[Compaction | Compaction]]
