@@ -7,7 +7,7 @@ Since atomic flush also goes through the `write_thread`, it is guaranteed that n
 Note that **it is not necessary to use the Atomic flush option if WAL is always enabled** - since WAL allows the database to be restored to the last persistent state in WAL. This option is useful when there are column families with writes NOT protected by WAL.
 
 It's easy to enable/disable atomic flush as a DB option.
-To open the DB with atomic flush enabled,
+To open the DB with atomic flush enabled:
 ```cpp
 Options options;
 ... // Set other options
@@ -20,7 +20,7 @@ Status s = DB::Open(db_opts, dbname, column_families, &handles, &db);
 
 For auto-triggered flush, RocksDB atomically flushes **ALL** column families.
 
-For manual flush, application has to specify the list of column families to flush atomically in DB::Flush()
+For manual flush, application has to specify the list of column families to flush atomically in DB::Flush():
 
 ```cpp
 w_opts.disable_wal = true;
