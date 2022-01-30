@@ -4,7 +4,7 @@ This can be desirable if data in multiple column families must be consistent wit
 
 Since atomic flush also goes through the `write_thread`, it is guaranteed that no flush can occur in the middle of write batch.
 
-Note that **it is not necessary to use the Atomic flush option if WAL is always enabled** - since WAL allows the database to be restored to the last persistent state in WAL. This option is useful when there are column families with writes NOT protected by WAL.
+Note that **it is not necessary to use the Atomic flush option if [WAL](https://github.com/facebook/rocksdb/wiki/Write-Ahead-Log) is always enabled**. When WAL is enabled, a single WAL file is used to capture writes to all column families; hence, the recovered database (by replaying the WAL logs in crash/recovery path) is guaranteed to be consistent across all column families.
 
 It's easy to enable/disable atomic flush as a DB option.
 To open the DB with atomic flush enabled:
