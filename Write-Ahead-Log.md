@@ -2,9 +2,11 @@
 
 Every update to RocksDB is written to two places: 1) an in-memory data structure called memtable (to be flushed to SST files later) and 2) write ahead log(WAL) on disk. In the event of a failure, write ahead logs can be used to completely recover the data in the memtable, which is necessary to restore the database to the original state. In the default configuration, RocksDB guarantees process crash consistency by flushing the WAL after every user write.
 
+If multiple column families are present, **a single WAL captures write logs for all column families**.
+
 ## Life Cycle of a WAL
 
-Let's use an example to illustrate the life cycle of a WAL. A RocksDB instace `db` is created with two [column families](https://github.com/facebook/rocksdb/wiki/Column-Families) "new_cf" and "default". Once the `db` is opened, a new WAL will be created on disk to persist all writes(WAL is shared between all column families).
+Let's use an example to illustrate the life cycle of a WAL. A RocksDB instance `db` is created with two [column families](https://github.com/facebook/rocksdb/wiki/Column-Families) `default` and `new_cf`. Once the `db` is opened, a new WAL will be created on disk to persist all writes(WAL is shared between all column families).
 ```
 DB* db;
 std::vector<ColumnFamilyDescriptor> column_families;
@@ -27,7 +29,7 @@ db->Put(WriteOptions(), handles[0], Slice("key4"), Slice("value4"));
 
 At this point the WAL should have recorded all writes. The WAL will stay open and keep recording future writes until its size reaches `DBOptions::max_total_wal_size`.
 
-If user decides to flush the column family "new_cf", several things happen: 1) new_cf's data (key1 and key3) is flushed to a new SST file 2) a new WAL is created and all future writes to all column families now go to the new WAL 3) the older WAL will not accept new writes but the deletion may be delayed.
+If user decides to flush the column family `new_cf`, several things happen: 1) `new_cf`'s data (key1 and key3) is flushed to a new SST file 2) a new WAL is created and all future writes to all column families now go to the new WAL 3) the older WAL will not accept new writes but the deletion may be delayed.
 
 ```
 db->Flush(FlushOptions(), handles[1]);
@@ -36,14 +38,14 @@ db->Put(WriteOptions(), handles[1], Slice("key5"), Slice("value5"));
 db->Put(WriteOptions(), handles[0], Slice("key6"), Slice("value6"));
 ```
 
-At this point there will be two WALs, the older WAL contains key1 through key4 and newer WAL contains key5 and key6. Because the older WAL still contains live data for at least one column family ("default"), it cannot be deleted yet. Only when user finally decides to flush "default" column family, the older WAL can be archived and purged from disk automatically.
+At this point there will be two WALs, the older WAL contains key1 through key4 and newer WAL contains key5 and key6. Because the older WAL still contains live data for at least one column family (`default`), it cannot be deleted yet. This older WAL can be archived/marked for deletion, only after `default` column family is flushed (either due manual flush or automatic flush).
 
 ```
 db->Flush(FlushOptions(), handles[0]);
-// The older WAL will be archived and purged separetely
+// The older WAL will be archived and purged separately
 ```
 
-To summarize, a WAL is created when 1) a new DB is opened, 2) a column family is flushed. A WAL is deleted (or archived if archival is enabled) when all column families have flushed beyond the largest sequence number contained in the WAL, or in other words, all data in the WAL have been persisted to SST files. Archived WALs will be moved to a separate location and purged from disk later on. The actual deletion might be delayed due to replication purposes, see Transaction Log Iterator section below.
+To summarize, a WAL is created when 1) a new DB is opened, 2) a column family is flushed. **A WAL is deleted (or archived if archival is enabled) when all column families have flushed beyond the largest sequence number contained in the WAL, or in other words, all data in the WAL have been persisted to SST files**. Archived WALs will be moved to a separate location and purged from disk later on. The actual deletion might be delayed due to replication purposes, see Transaction Log Iterator section below.
 
 ## WAL Configurations
 
