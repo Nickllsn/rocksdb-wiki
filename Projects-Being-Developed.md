@@ -9,7 +9,7 @@ Over time, we will implement new functionality enabled by this separation -
 2. Fail fast - For file systems that allow callers to provide a timeout for an IO, RocksDB can provide provide better SLAs for user reads by providing an option to specify a deadline, and failing a Get/MultiGet as soon as the deadline is exceeded. This is an ongoing project.
 
 ### Remote Compaction
-Shared Storage enables concurrent access to a DB files by multiple DB instances. Remote Compaction project utilizes this to enables the user to run background compaction job on a different host.
+Shared storage enables concurrent access to DB files by multiple DB instances. Remote Compaction project utilizes this to enables the user to run background compaction job on a different host.
 The feature can be used by setting [`DBOptions.CompactionService`](https://github.com/facebook/rocksdb/blob/2f1984dd459833a92e8bd9c193f11ea82092c314/include/rocksdb/options.h#L1250-L1257), which basically intercept the compaction. On the remote side, the user can call [`DB.OpenAndCompact()`](https://github.com/facebook/rocksdb/blob/3786181a90bd2daeff22bc0f20e0c06adca95bd2/include/rocksdb/db.h#L247) to run the compaction, then return the result to the primary host.
 
 ## Tiered Storage
