@@ -517,7 +517,7 @@ USAGE:
     -write_thread_slow_yield_usec (The threshold at which a slow yield is
       considered a signal that other processes or threads want the core.)
       type: uint64 default: 3
-    -writes (Number of write operations to do. If negative, do --num reads.)
+    -writes (Number of write operations to do. If negative, do --num writes.)
       type: int64 default: -1
     -writes_per_range_tombstone (Number of writes between range tombstones)
       type: int64 default: 0
