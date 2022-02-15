@@ -14,6 +14,8 @@ RateLimiter* rate_limiter = NewGenericRateLimiter(
 * `refill_period_us`: this controls how often tokens are refilled. For example, when rate_bytes_per_sec is set to 10MB/s and refill_period_us is set to 100ms, then 1MB is refilled every 100ms internally. Larger value can lead to burst writes while smaller value introduces more CPU overhead. The default value 100,000 should work for most cases.
 * `fairness`: RateLimiter accepts and queues requests of `rocksdb::Env::IO_USER`, `rocksdb::Env::IO_HIGH`, `rocksdb::Env::IO_MID`, `rocksdb::Env::IO_LOW`. `rocksdb::Env::IO_USER` always precedes other priority levels and gets processed first whenever it presents. For other priority levels, the higher a priority is, the more likely it gets processed early while the likelihood is subjected to a parameter called `fairness`. You should be good by leaving the fairness parameter at default 10.
 
+  RocksDB specified `rocksdb::Env::IO_LOW` for internal compaction related IO and `rocksdb::Env::IO_HIGH` for internal flush related IO.
+
   The following is how the processing order is decided among {`rocksdb::Env::IO_HIGH`, `rocksdb::Env::IO_MID`, `rocksdb::Env::IO_LOW`} using the rate_limiter created below as an example:
   ```cpp
   RateLimiter* rate_limiter = NewGenericRateLimiter(
