@@ -7,7 +7,7 @@ This feature is available in both [Leveled](https://github.com/facebook/rocksdb/
 Trivial move is skipped in the following scenarios:
 
 * When compression settings are different between the input and the output level.
-    * This can happen when Hybrid compression is used (options.bottommost_compression) or per level compression is configured (options.compression_per_level)
+    * This can happen when Hybrid compression is used (`options.bottommost_compression`) or per level compression is configured (`options.compression_per_level`)
 * When Manual compaction is used, and compaction filter is configured
 * (For Leveled Compaction alone) When the SST moved to level N+1 would overlap too many SSTs in level N+2 (would exceed [`max_compaction_bytes`](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/advanced_options.h#L618)). The default setting for `max_compaction_bytes` is 25 * [`target_file_size_base`](https://github.com/facebook/rocksdb/blob/2a67d475f1a3fe24b4baae6e590cecabca099464/db/column_family.cc#L364) (So, any overlap spanning 25 SSTs in Level N+2). 
 
