@@ -1,6 +1,8 @@
 # Ldb Tool
+## Introduction
 The ldb command line tool offers multiple data access and database admin commands. Some examples are listed below. For more information, please consult the help message displayed when running ldb without any arguments and the unit tests in tools/ldb_test.py.
 
+## Example
 Example data access sequence:
 
 ```bash
@@ -72,6 +74,9 @@ $ ./ldb --db=/tmp/test_db_new compact --compression_type=bzip2 --block_size=6553
 You can specify command line `--column_family=<string>` for which column family your query will be against.
 
 `--try_load_options` will try to load the options file in the DB to open the DB. It is a good idea to always try to have this option on when you operate the DB. If you open the DB with default options, it may mess up LSM-tree structure which can't be recovered automatically.
+
+## Open as secondary
+By default, `ldb` can only used against a DB that is offline. Operating the DB, even for read-only operations, might make changes to the DB directory, e.g. info logs. An option `--secondary_path=<secondary_path>` would open the DB as a [[Secondary instance]], which can be used to open a running DB and/or to minimize impacts to the DB directory. This argument can be used for any ldb command, but since secondary instance not all operations can be done against secondary instance, some operations will fail. Besides write operations which would definitely fail with secondary instance, some read operations might also fail.
 
 # SST dump tool
 sst_dump tool can be used to gain insights about a specific SST file. There are multiple operations that sst_dump can execute on a SST file.
