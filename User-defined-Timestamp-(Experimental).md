@@ -38,7 +38,7 @@ should always set `ReadOptions.timestamp`.
 ```
 ReadOptions read_opts;
 read_opts.timestamp = &ts;
-s = db->Get(read_opts, key, &value);
+db->Get(read_opts, key, &value);
 ```
 ## Iterator
 `DB::NewIterator()` with a timestamp `ts` specified in `ReadOptions` will return an iterator. Accessing keys via the iterator will return data whose timestamp is smaller than or equal to `ts`, in addition to the visibility based on sequence numbers. The application should
@@ -70,18 +70,23 @@ When using `DB::SingleDelete` with user timestamp, the user needs to pass an add
 db->SingleDelete(WriteOptions(), key, ts);
 ```
 ## Write
-When using `DB::Write` API, the user creates a `WriteBatch`. The user can either append the timestamp to the key or construct a `SliceParts` object with both key and timestamp. Then, the user can write the key and timestamp together to the write batch. It is possible that the timestamp is unknown when the key is being written to the batch. In this case, the application can first write a dummy timestamp as placeholder and call `WriteBatch::AssignTimestamp(...)` before calling `DB::Write`.
+When using `DB::Write` API, the user needs to create a `WriteBatch`.
+If timestamp is known when writing the key to the write batch, then user can call `WriteBatch::Put(key, ts, value)`, `WriteBatch::Delete(key, ts)`, `WriteBatch::SingleDelete(key, ts)`.
+If timestamp is not known when writing the key to the write batch, then user can call `WriteBatch::Put(key, value)`, `WriteBatch::Delete(key)`, `WriteBatch::SingleDelete(key)`. Later, when the timestamp is known, the user can call `WriteBatch::UpdateTimestamps(ts)` to update the timestamps for all the keys in the write batch.
+Once timestamps are written, user can call `DB::Write(batch)` to write to the database.
 ```
-WriteBatch wb;
-std::string key1;
-std::string dummy_ts(8, '\xff');
-std::array<Slice, 2> key1_with_ts{{key1, dummy_ts}};
-wb.Put(SliceParts(key1_with_ts.data(), 2), SliceParts(&value1, 1));
-std::array<Slice, 2> key2_with_ts{{key2, dummy_ts}};
-wb.Delete(SliceParts(key2_with_ts.data(), 2));
+WriteBatch wb1, wb2;
+// Timestamp is already known when writing keys to the batch.
+wb1.Put(key1, ts1, value1);
+db->Write(WriteOptions(), &wb1);
+
+// Timestamp is not known when writing keys to the batch.
+wb2.Put(key2, value2);
+...
 wb.AssignTimestamp(ts);
-db->Write(WriteOptions(), &wb);
+db->Write(WriteOptions(), &wb2);
 ```
+
 ## SstFileWriter
 We have extended `SstFileWriter` so that we can generate external SST files in which each key can have a user-defined timestamp. This will be useful to support bulk loading with timestamps, which is planned in the future.
 ```
