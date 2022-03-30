@@ -83,7 +83,7 @@ db->Write(WriteOptions(), &wb1);
 // Timestamp is not known when writing keys to the batch.
 wb2.Put(key2, value2);
 ...
-wb.AssignTimestamp(ts);
+wb.AssignTimestamp(ts2);
 db->Write(WriteOptions(), &wb2);
 ```
 
