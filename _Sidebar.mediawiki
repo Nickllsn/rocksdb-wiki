@@ -26,7 +26,7 @@
 ** [[Atomic flush | Atomic flush]]
 ** [[Secondary instance | Secondary instance]]
 ** [[Approximate Size | Approximate Size]]
-** [[User Timestamp (Experimental) | User Timestamp (Experimental)]]
+** [[User-defined Timestamp (Experimental) | User-defined Timestamp (Experimental)]]
 ** [[BlobDB | BlobDB]]
 ** [[Online Verification]]
 * '''Options'''
