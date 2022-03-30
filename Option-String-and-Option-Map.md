@@ -1,12 +1,12 @@
 Users pass options to RocksDB through _Options_ class. Other than setting options in the _Options_ class, there are two other ways to set it:
 
 1. get an option class from an [[option file|RocksDB-Options-File]].
-2. get it from an option string by calling
+2. get it from an option string
 3. get it from a string map
 
 ### Option String
 
-To get an option from a string, call helper function `GetColumnFamilyOptionsFromString()` or `GetDBOptionsFromString()` with a string containing the information. There is also a special `GetBlockBasedTableOptionsFromString()` and `GetPlainTableOptionsFromString()` to get table specific option. 
+To get an option from a string, call convenience function `GetColumnFamilyOptionsFromString()` or `GetDBOptionsFromString()` with a string containing the information. There is also a special `GetBlockBasedTableOptionsFromString()` and `GetPlainTableOptionsFromString()` to get table specific option. 
 
 An example of an option string will like this:
 ```
@@ -79,6 +79,10 @@ If the option is a callback class, e.g. comparators, compaction filter, and merg
 
 There are exception. Some special callback classes are supported by the option string or map:
 * Prefix extractor (option name `prefix_extractor`), whose value can be passed as `rocksdb.FixedPrefix.<prefix_length>` or `rocksdb.CappedPrefix.<prefix_length>`.
-* Filter policy (option name `filter_policy`), whose value can be passed as `bloomfilter:<bits_per_key>:<use_block_based>`
+* Filter policy (option name `filter_policy`), whose value can be passed as `bloomfilter:<bits_per_key>`
 * Table factory (option name `table_factory`). The values will be either `BlockBasedTable` or `PlainTable`. Other than that, two special option string names are used to provide the options, `block_based_table_factory` or `plain_table_factory`. The value of the options will be the option string of BlockBasedTableOptions or PlainTableOptions.
 * Memtable Factory (option name `memtable_factory`). It can take value of `skip_list`, `prefix_hash`, `hash_linkedlist`, `vector` or `cuckoo`.
+
+### SetOptions
+
+The functions `DB::SetOptions` and `DB::SetDBOptions` support changing some configuration parameters dynamically using an options map of settings you would like to change.
