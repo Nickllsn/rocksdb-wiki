@@ -1,5 +1,3 @@
-**This feature is in early, experimental stage. Both API and internal implementation are subject to change.**
-
 We plan to allow users to assign timestamps to their data. Users can choose the format/length/encoding of the timestamp, they just need to tell RocksDB how to parse. In order to use the feature, user has to pass a custom `Comparator` as an option to the database during open or column family creation. Within one column family, the length/format of timestamp has to be fixed.
 
 In the current implementation, user-specified timestamp is stored between user key and RocksDB internal sequence number, as follows.
