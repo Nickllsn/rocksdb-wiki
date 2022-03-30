@@ -1,4 +1,4 @@
-We plan to allow users to assign timestamps to their data. Users can choose the format/length/encoding of the timestamp, they just need to tell RocksDB how to parse. In order to use the feature, user has to pass a custom `Comparator` as an option to the database during open or column family creation. Within one column family, the length/format of timestamp has to be fixed.
+Applications can assign timestamps of custom format to their data on a per-column-family basis.
 
 In the current implementation, user-specified timestamp is stored between user key and RocksDB internal sequence number, as follows.
 ```
@@ -7,7 +7,8 @@ In the current implementation, user-specified timestamp is stored between user k
 ```
 
 # API
-At present, `DB::Get()`, `DB::NewIterator()`, `DB::Put()`, `DB::Delete()`, `DB::SingleDelete()` and `DB::Write()` are supported. Details of the API can be found in db.h. This list is not complete, and we plan to add more API functions in the future.
+To use this feature, applications need to set `ColumnFamilyOptions::comparator` to a timestamp-aware `Comparator` object.
+At present, `DB::Get()`, `DB::NewIterator()`, `DB::Put()`, `DB::Delete()`, `DB::SingleDelete()` and `DB::Write()` are supported. Details of the API can be found in db.h.
 
 ## Open DB
 ```
