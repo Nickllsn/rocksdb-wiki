@@ -55,30 +55,22 @@ it->Seek("foo");
 it->SeekForPrev("foo");
 ```
 ## Put
-When using `DB::Put` with user timestamp, the user needs to set `WriteOptions.timestamp`.
+When using `DB::Put` with user timestamp, the user needs to pass an additional argument `ts`.
 ```
-WriteOptions write_opts;
-write_opts.timestamp  = &ts;
-s = db->Put(write_opts, key, value);
+db->Put(WriteOptions(), key, ts, value);
 ```
 ## Delete
-When using `DB::Delete` with user timestamp, the user needs to set `WriteOptions.timestamp`.
+When using `DB::Delete` with user timestamp, the user needs to pass an additional argument `ts`.
 ```
-WriteOptions write_opts;
-write_opts.timestamp  = &ts;
-s = db->Delete(write_opts, key, value);
+db->Delete(WriteOptions(), key, ts);
 ```
 ## SingleDelete
-When using `DB::SingleDelete` with user timestamp, the user needs to set `WriteOptions.timestamp`.
+When using `DB::SingleDelete` with user timestamp, the user needs to pass an additional argument `ts`.
 ```
-WriteOptions write_opts;
-write_opts.timestamp  = &ts;
-s = db->Put(write_opts, key, value);
-write_opts.timestamp = &ts1;
-s = db->SingleDelete(write_opts, key);
+db->SingleDelete(WriteOptions(), key, ts);
 ```
 ## Write
-When using `DB::Write` API, the user creates a `WriteBatch`. The user does not need to set `WriteOptions.timestamp`. Instead, the user can either append the timestamp to the key or construct a `SliceParts` object with both key and timestamp. Then, the user can write the key and timestamp together to the write batch. It is possible that the timestamp is unknown when the key is being written to the batch. In this case, the application can first write a dummy timestamp as placeholder and call `WriteBatch::AssignTimestamp(...)` before calling `DB::Write`.
+When using `DB::Write` API, the user creates a `WriteBatch`. The user can either append the timestamp to the key or construct a `SliceParts` object with both key and timestamp. Then, the user can write the key and timestamp together to the write batch. It is possible that the timestamp is unknown when the key is being written to the batch. In this case, the application can first write a dummy timestamp as placeholder and call `WriteBatch::AssignTimestamp(...)` before calling `DB::Write`.
 ```
 WriteBatch wb;
 std::string key1;
