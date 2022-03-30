@@ -10,7 +10,8 @@ In the current implementation, user-specified timestamp is stored between user k
 To use this feature, applications need to set `ColumnFamilyOptions::comparator` to a timestamp-aware `Comparator` object.
 At present, `DB::Get()`, `DB::NewIterator()`, `DB::Put()`, `DB::Delete()`, `DB::SingleDelete()` and `DB::Write()` are supported as part of the `DB` interface whose details can be found in db.h. In addition, we also support user-defined timestamps as part of the `Transaction` interface (transaction.h) for write-committed transactions.
 
-## DB open and column family creation
+## Timestamp-aware comparator
+The `Comparator` class has a few virtual methods related to user-defined timestamps. By implementing these virtual methods, applications can make a subclass of `Comparator` capable of comparing timestamps.
 ```
 class MyComparator : public Comparator {
  public:
@@ -22,16 +23,16 @@ class MyComparator : public Comparator {
   int CompareWithoutTimestamp(const Slice& a, const Slice& b) const override {...}
   int CompareWithoutTimestamp(const Slice& a, bool a_has_ts, const Slice& b, bool b_has_ts) {...}
 };
+```
 
-int main() {
-  Options options;
-  options.comparator = ComparatorWithU64Ts();
-  // Set other fields of options and open DB
-  DB::Open(options, "/path/to/db/dir/", &db);
-  ...
-  // Create a new column family
-  db->CreateColumnFamily(options, "new_cf", &column_family);
-}
+## DB open and column family creation
+```
+Options options;
+options.comparator = ComparatorWithU64Ts();
+// Set other fields of options and open DB
+DB::Open(options, "/path/to/db/dir/", &db);
+// Create a new column family
+db->CreateColumnFamily(options, "new_cf", &column_family);
 ```
 ## DB::Get()
 `DB::Get()` with a timestamp `ts` specified in `ReadOptions` will return the most recent key/value whose timestamp is smaller than or equal to `ts`, in addition to the visibility based on sequence numbers. Note that if the database enables timestamp, then caller of `DB::Get()` 
@@ -55,28 +56,28 @@ it->SeekToLast();
 it->Seek("foo");
 it->SeekForPrev("foo");
 ```
-## DB::Put
+## DB::Put()
 When using `DB::Put` with user timestamp, the user needs to pass an additional argument `ts`.
 ```
 db->Put(WriteOptions(), key, ts, value);
 ```
-## DB::Delete
+## DB::Delete()
 When using `DB::Delete` with user timestamp, the user needs to pass an additional argument `ts`.
 ```
 db->Delete(WriteOptions(), key, ts);
 ```
-## DB::SingleDelete
+## DB::SingleDelete()
 When using `DB::SingleDelete` with user timestamp, the user needs to pass an additional argument `ts`.
 ```
 db->SingleDelete(WriteOptions(), key, ts);
 ```
-## DB::Write
-When using `DB::Write` API, the user needs to create a `WriteBatch`.
+## DB::Write()
+When using `DB::Write` API, the user needs to create a `WriteBatch` specifying the size (in bytes) of the timestamps of the default column family.
 If timestamp is known when writing the key to the write batch, then user can call `WriteBatch::Put(key, ts, value)`, `WriteBatch::Delete(key, ts)`, `WriteBatch::SingleDelete(key, ts)`.
 If timestamp is not known when writing the key to the write batch, then user can call `WriteBatch::Put(key, value)`, `WriteBatch::Delete(key)`, `WriteBatch::SingleDelete(key)`. Later, when the timestamp is known, the user can call `WriteBatch::UpdateTimestamps(ts)` to update the timestamps for all the keys in the write batch.
 Once timestamps are written, user can call `DB::Write(batch)` to write to the database.
 ```
-WriteBatch wb1, wb2;
+WriteBatch wb1(0, 0, 0, /*ts_sz=*/8), wb2(0, 0, 0, /*ts_sz=*/8);
 // Timestamp is already known when writing keys to the batch.
 wb1.Put(key1, ts1, value1);
 db->Write(WriteOptions(), &wb1);
