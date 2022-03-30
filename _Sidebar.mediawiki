@@ -10,6 +10,7 @@
 * [[ RocksDB-Public-Communication-and-Information-Channels | RocksDB Public Communication and Information Channels]]
 * [[Basic-Operations | Basic Operations]]
 ** [[Iterator | Iterator]]
+***[[Prefetching-in-RocksDB | Prefetching in RocksDB]]
 ** [[Prefix-Seek | Prefix seek]]
 ** [[SeekForPrev | SeekForPrev]]
 ** [[Tailing-Iterator | Tailing Iterator]]
