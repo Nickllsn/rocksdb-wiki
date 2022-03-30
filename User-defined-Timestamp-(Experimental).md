@@ -77,6 +77,8 @@ If timestamp is known when writing the key to the write batch, then user can cal
 If timestamp is not known when writing the key to the write batch, then user can call `WriteBatch::Put(key, value)`, `WriteBatch::Delete(key)`, `WriteBatch::SingleDelete(key)`. Later, when the timestamp is known, the user can call `WriteBatch::UpdateTimestamps(ts)` to update the timestamps for all the keys in the write batch.
 Once timestamps are written, user can call `DB::Write(batch)` to write to the database.
 ```
+// Two write batches. The default column family enables timestamp
+// and the size of a timestamp is 8 bytes.
 WriteBatch wb1(0, 0, 0, /*ts_sz=*/8), wb2(0, 0, 0, /*ts_sz=*/8);
 // Timestamp is already known when writing keys to the batch.
 wb1.Put(key1, ts1, value1);
