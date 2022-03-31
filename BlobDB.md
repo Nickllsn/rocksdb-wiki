@@ -124,6 +124,8 @@ In addition to the BlobDB options above, consider tuning the following non-BlobD
 * `max_bytes_for_level_base`: consider setting this to a multiple (e.g. 8x or 10x) of `target_file_size_base`.
 * `compaction_readahead_size`: this is the readahead size for SST files during compactions. Again, it might make sense to set this when the database is on slower storage.
 * `writable_file_max_buffer_size`: buffer size used when writing SST and blob files. Increasing it results in larger I/Os, which might be beneficial on certain types of storage.
+* `max_background_flushes`, `max_background_compactions`, and corresponding thread pool sizes: one thing to keep in mind here is that while flushes write roughly the same amount of data with or without BlobDB, compactions can be much more lightweight with BlobDB than without
+ (unless heavy garbage collection is involved). Thus, it might make sense to allow relatively more parallel flushes, and relatively fewer parallel compactions.
 
 ## Future work
 
