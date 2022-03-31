@@ -1,18 +1,14 @@
 ## Overview
 
-BlobDB is essentially RocksDB for large-value use cases. The basic idea, which was proposed in the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf), is key-value separation (see the figure below): by storing large values in dedicated blob files and storing only small pointers to them in the LSM tree, we avoid copying the values over and over again during compaction, thus reducing write amplification. This has several potential benefits like improved SSD lifetime, and better write and read performance.
-
-
-![KV_sep](https://user-images.githubusercontent.com/47607618/161122801-2fa1fbc3-ac1d-42c5-8869-f28668b087cc.png)
-
+BlobDB is essentially RocksDB for large-value use cases. The basic idea, which was proposed in the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf), is key-value separation (see the figure below): by storing large values in dedicated blob files and storing only small pointers to them in the LSM tree, we avoid copying the values over and over again during compaction. This reduces write amplification, which has several potential benefits like improved SSD lifetime, and better write and read performance. On the other hand, this comes with the cost of some space amplification due to the presence of blobs that are no longer referenced by the LSM tree, which have to be garbage collected.
 
 ## Design
 
 > ⚠️ **WARNING:** There are two BlobDB implementations in the codebase: the legacy `StackableDB` based one (see `rocksdb::blob_db::BlobDB`) and the new integrated one (which uses the well-known `rocksdb::DB` interface).
 > The legacy implementation is primarily geared towards FIFO/TTL use cases that can tolerate some data loss. It is incompatible with many widely used RocksDB features, for example, `Merge`, column families, checkpoints, backup/restore, transactions etc., and its performance is significantly worse than that of the integrated implementation. 
-> Note that the API for this version is not in the public header directory, it is not actively developed, and we expect it to be eventually deprecated. In the following, we focus on the new integrated BlobDB.
+> Note that the API for this version is not in the public header directory, it is not actively developed, and we expect it to be eventually deprecated. This page focuses on the new integrated BlobDB.
 
-The new version can be used via the well-known `rocksdb::DB` API, and can be configured simply by using a few column family options (see below). It targets general use cases and has garbage collection capabilities in order to be able to clean up blobs whose keys have been overwritten or deleted. In addition, the new implementation extends RocksDB’s consistency guarantees and various write options (like using the WAL or synchronous writes) to blobs as well, and tracks blob files in the MANIFEST.
+BlobDB can be used via the well-known `rocksdb::DB` API, and can be configured simply by using a few column family options (see below). It targets general use cases and has garbage collection capabilities in order to be able to clean up blobs whose keys have been overwritten or deleted. In addition, the new implementation extends RocksDB’s consistency guarantees and various write options (like using the WAL or synchronous writes) to blobs as well, and tracks blob files in the MANIFEST.
 
 Blob file building is offloaded to RocksDB’s background jobs, i.e. flushes and compactions. This means that similarly to SSTs, any given blob file is written by a single background thread, eliminating the need for locking, flushing, or performing compression in the application thread. Note that this approach is also a better fit for network-based file systems where small writes might be expensive and opens up the possibility of file format optimizations that involve buffering (like dictionary compression).
 
