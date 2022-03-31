@@ -8,7 +8,7 @@ In the current implementation, user-defined timestamp is stored between user key
 |<-------internal key-------->|
 ```
 
-# API
+# APIs
 To enable user-defined timestamp feature, applications need to set `ColumnFamilyOptions::comparator` to a timestamp-aware `Comparator` object.
 At present, `DB::Get()`, `DB::NewIterator()`, `DB::Put()`, `DB::Delete()`, `DB::SingleDelete()` and `DB::Write()` are supported as part of the `DB` interface whose details can be found in db.h. In addition, we also support user-defined timestamps as part of the `Transaction` interface (transaction.h) for **write-committed** transactions.
 
