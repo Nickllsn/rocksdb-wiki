@@ -110,6 +110,10 @@ txn->Get(read_opts, key, &value);
 ```
 
 ## Transaction::SetReadTimestampForValidation()
+Each transaction can have a read timestamp. The transaction will use this timestamp to read data from the database. Any data with timestamp after this read timestamp should be considered invisible to this transaction. This very read timestamp is also used for validation.
+```
+txn->SetReadTimestampForValidation(/*ts=*/1000);
+```
 
 ## Transaction::GetForUpdate()
 Applications use `GetForUpdate()` to read a key and express the intention of writing to the key later.
