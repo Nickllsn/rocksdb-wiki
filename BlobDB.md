@@ -1,10 +1,12 @@
-BlobDB is essentially RocksDB for large-value use cases. The basic idea, which was proposed in the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf), is key-value separation: by storing large values in dedicated blob files and storing only small pointers to them in the LSM tree, we avoid copying the values over and over again during compaction, thus reducing write amplification.
+## Overview
 
-> ⚠️ **WARNING:** There are two BlobDB implementations in the codebase: the legacy `StackableDB` based one (see `rocksdb::blob_db::BlobDB`) and the new integrated one (which uses the well-known `rocksdb::DB` interface and can be configured using column family options).
-> The legacy implementation is primarily geared towards FIFO/TTL use cases that can tolerate some data loss. It is incompatible with many widely used RocksDB features, for example, `Merge`, column families, checkpoints, backup/restore, transactions etc., and its performance is significantly worse than the integrated implementation. 
-> Note that the API for this version is not in the public header directory, it is not actively developed, and we expect it to be eventually deprecated. In the following, we focus on the new integrated BlobDB.
+BlobDB is essentially RocksDB for large-value use cases. The basic idea, which was proposed in the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf), is key-value separation: by storing large values in dedicated blob files and storing only small pointers to them in the LSM tree, we avoid copying the values over and over again during compaction, thus reducing write amplification. This has several potential benefits like improved SSD lifetime, and better write and read performance.
 
 ## Design
+
+> ⚠️ **WARNING:** There are two BlobDB implementations in the codebase: the legacy `StackableDB` based one (see `rocksdb::blob_db::BlobDB`) and the new integrated one (which uses the well-known `rocksdb::DB` interface).
+> The legacy implementation is primarily geared towards FIFO/TTL use cases that can tolerate some data loss. It is incompatible with many widely used RocksDB features, for example, `Merge`, column families, checkpoints, backup/restore, transactions etc., and its performance is significantly worse than that of the integrated implementation. 
+> Note that the API for this version is not in the public header directory, it is not actively developed, and we expect it to be eventually deprecated. In the following, we focus on the new integrated BlobDB.
 
 The new version can be used via the well-known `rocksdb::DB` API, and can be configured simply by using a few column family options (see below). It targets general use cases and has garbage collection capabilities in order to be able to clean up blobs whose keys have been overwritten or deleted. In addition, the new implementation extends RocksDB’s consistency guarantees and various write options (like using the WAL or synchronous writes) to blobs as well, and tracks blob files in the MANIFEST.
 
