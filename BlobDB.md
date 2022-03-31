@@ -25,6 +25,7 @@ Offloading blob file building to RocksDB’s background jobs, i.e. flushes and c
 * Compressing blobs in the background can improve latencies.
 * Blob files are immutable, which enables making blob files a part of the [Version](https://github.com/facebook/rocksdb/wiki/Terminology). This in turn makes the read-path essentially lock-free.
 * Similarly to SST files, blob files are sorted by key, which enables performance improvements like using readahead during compaction and iteration.
+* When it comes to garbage collection, blobs can be relocated and the corresponding blob references can be updated at the same time, as they are encountered during compaction (without any additional LSM tree operations).
 * It opens up the possibility of file format optimizations that involve buffering (like dictionary compression).
 
 ## Features
