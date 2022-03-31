@@ -17,7 +17,7 @@ At `DB` layer, a user-defined timestamp is a byte array. In contrast, we have ma
 ## Timestamp-aware comparator
 The `Comparator` class has a few virtual methods related to user-defined timestamps. By implementing these virtual methods, applications can make a subclass of `Comparator` capable of comparing timestamps.
 ```
-class MyComparator : public Comparator {
+class ComparatorWithU64TsImpl : public Comparator {
  public:
   // Compare lhs and rhs, taking timestamp, if exists, into consideration.
   int Compare(const Slice& lhs, const Slice& rhs) const override {...}
