@@ -25,9 +25,7 @@ Offloading blob file building to RocksDB’s background jobs, i.e. flushes and c
 * Similarly to SST files, blob files are sorted by key, which enables performance improvements like using readahead.
 * It opens up the possibility of file format optimizations that involve buffering (like dictionary compression).
 
-BlobDB can be used via the well-known `rocksdb::DB` API, and can be configured simply by using a few column family options (see below). It targets general use cases and has garbage collection capabilities in order to be able to clean up blobs whose keys have been overwritten or deleted. In addition, the new implementation extends RocksDB’s consistency guarantees and various write options (like using the WAL or synchronous writes) to blobs as well, and tracks blob files in the MANIFEST.
-
-In addition, it features a blob file cache that can be utilized to keep frequently used blob files open.
+## Features
 
 When it comes to functionality, the new BlobDB is near feature parity with vanilla RocksDB. In particular, it supports the following:
 
@@ -36,6 +34,7 @@ When it comes to functionality, the new BlobDB is near feature parity with vanil
 * flush including atomic and manual flush
 * compaction (with integrated garbage collection), subcompactions, and the manual compaction APIs `CompactFiles` and `CompactRange`
 * WAL and the various recovery modes
+* tracking blob files in the MANIFEST
 * snapshots
 * per-blob compression and checksums (CRC32c)
 * column families
@@ -45,18 +44,23 @@ When it comes to functionality, the new BlobDB is near feature parity with vanil
 * transactions
 * per-file checksums
 * SST file manager integration for tracking and rate-limited deletion of blob files
+* blob file cache of frequently used blob files
 * statistics
 * DB properties
-* metadata APIs: `GetColumnFamilyMetaData` and `GetAllColumnFamilyMetaData`
+* metadata APIs: `GetColumnFamilyMetaData`, `GetAllColumnFamilyMetaData`, and `GetLiveFilesStorageInfo`
 * `EventListener` interface
 * direct I/O
 * I/O rate limiting
 * I/O tracing
-* C bindings
+* C and Java bindings
 
 The BlobDB-specific aspects of some of these features are detailed below.
 
 ### API
+BlobDB can be used via the well-known `rocksdb::DB` API, and can be configured simply by using a few column family options (see below). It targets general use cases and has garbage collection capabilities in order to be able to clean up blobs whose keys have been overwritten or deleted. In addition, the new implementation extends RocksDB’s consistency guarantees and various write options (like using the WAL or synchronous writes) to blobs as well, and tracks blob files in the MANIFEST.
+
+In addition, it features a 
+
 
 The new BlobDB can be configured (on a per-column family basis if needed) simply by using the following options:
 
