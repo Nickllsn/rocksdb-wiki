@@ -1,4 +1,6 @@
-Applications can assign timestamps of custom format to their data on a per-column-family basis.
+Applications can assign timestamps of custom format to the keys.
+
+Whether user-defined timestamp is enabled or not is a column family setting.
 
 In the current implementation, user-defined timestamp is stored between user key and sequence number, as follows.
 ```
