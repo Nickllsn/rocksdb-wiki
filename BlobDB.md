@@ -8,15 +8,15 @@ BlobDB is essentially RocksDB for large-value use cases. The basic idea, which w
 > The legacy implementation is primarily geared towards FIFO/TTL use cases that can tolerate some data loss. It is incompatible with many widely used RocksDB features, for example, `Merge`, column families, checkpoints, backup/restore, transactions etc., and its performance is significantly worse than that of the integrated implementation. 
 > Note that the API for this version is not in the public header directory, it is not actively developed, and we expect it to be eventually deprecated. This page focuses on the new integrated BlobDB.
 
-In general, RocksDB's LSM tree works by buffering writes in memtables, which are then written to SST files during flush. SST files form a tree, and are continuously merged and rewritten in the background by compactions:
+RocksDB's LSM tree works by buffering writes in memtables, which are then written to SST files during flush. SST files form a tree, and are continuously merged and rewritten in the background by compactions:
 
 ![LSM](https://user-images.githubusercontent.com/47607618/161127024-7180217c-6bd3-4c42-9cdc-da64d8267100.png)
 
-BlobDB changes this by writing large values to a dedicated set of blob files during flush/compaction. (Values smaller than a configurable threshold are stored in the LSM tree as usual.) Blobs written to blob files are then accessed via pointers (called blob references) stored in the LSM tree. Because key-values can be overwritten or deleted, in general we have some unreferenced/garbage blobs in the blob files. In order to be able to reclaim this space, BlobDB has garbage collection capabilities.
+BlobDB changes this by writing large values to a dedicated set of blob files during flush/compaction. (Values smaller than a configurable threshold are stored in the LSM tree as usual.) Blobs written to blob files are then accessed via pointers (called blob references) stored in the LSM tree. Note that overwriting or deleting key-values results unreferenced/garbage blobs in the blob files. In order to be able to reclaim this space, BlobDB has garbage collection capabilities.
 
 ![LSM_with_KV_separation](https://user-images.githubusercontent.com/47607618/161127048-5cdc7001-caba-4d6b-a21d-dfef10394e51.png)
 
-Offloading blob file building this way to RocksDB’s background jobs, i.e. flushes and compactions, has several advantages. It enables BlobDB to provide the same consistency guarantees as RocksDB itself. There are also several performance benefits:
+Offloading blob file building to RocksDB’s background jobs, i.e. flushes and compactions, has several advantages. It enables BlobDB to provide the same consistency guarantees as RocksDB itself. There are also several performance benefits:
 
 * Similarly to SSTs, any given blob file is written by a single background thread, which eliminates the need for synchronization.
 * Blob files can be written using large I/Os; there is no need to flush them after each write like in the case of the old BlobDB for example. This approach is also a better fit for network-based file systems where small writes might be expensive.
