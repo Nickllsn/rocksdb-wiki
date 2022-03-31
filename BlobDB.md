@@ -12,13 +12,19 @@ In general, RocksDB's LSM tree works by buffering writes in memtables, which are
 
 ![LSM](https://user-images.githubusercontent.com/47607618/161127024-7180217c-6bd3-4c42-9cdc-da64d8267100.png)
 
-BlobDB changes this by writing large values to a dedicated set of blob files during flush/compaction. (Values smaller than a configurable threshold are stored in the LSM tree as usual.) Blobs written to blob files are then accessed via pointers (called blob references) stored in the LSM tree:
+BlobDB changes this by writing large values to a dedicated set of blob files during flush/compaction. (Values smaller than a configurable threshold are stored in the LSM tree as usual.) Blobs written to blob files are then accessed via pointers (called blob references) stored in the LSM tree. Because key-values can be overwritten or deleted, in general we have a some unreferenced/garbage blobs in the blob files. In order to be able to reclaim this space, BlobDB has garbage collection capabilities.
 
 ![LSM_with_KV_separation](https://user-images.githubusercontent.com/47607618/161127048-5cdc7001-caba-4d6b-a21d-dfef10394e51.png)
 
-BlobDB can be used via the well-known `rocksdb::DB` API, and can be configured simply by using a few column family options (see below). It targets general use cases and has garbage collection capabilities in order to be able to clean up blobs whose keys have been overwritten or deleted. In addition, the new implementation extends RocksDB’s consistency guarantees and various write options (like using the WAL or synchronous writes) to blobs as well, and tracks blob files in the MANIFEST.
+Offloading blob file building this way to RocksDB’s background jobs, i.e. flushes and compactions, has several advantages. It enables BlobDB to provide the same consistency guarantees as RocksDB itself. There are also several performance benefits:
 
-Blob file building is offloaded to RocksDB’s background jobs, i.e. flushes and compactions. This means that similarly to SSTs, any given blob file is written by a single background thread, eliminating the need for locking, flushing, or performing compression in the application thread. Note that this approach is also a better fit for network-based file systems where small writes might be expensive and opens up the possibility of file format optimizations that involve buffering (like dictionary compression).
+* Similarly to SSTs, any given blob file is written by a single background thread, which eliminates the need for synchronization.
+* Blob files can be written using large I/Os; there is no need to flush them after each write like in the case of the old BlobDB for example.
+* Compressing blobs in the background can improve latencies.
+* This approach is also a better fit for network-based file systems where small writes might be expensive.
+* Opens up the possibility of file format optimizations that involve buffering (like dictionary compression).
+
+BlobDB can be used via the well-known `rocksdb::DB` API, and can be configured simply by using a few column family options (see below). It targets general use cases and has garbage collection capabilities in order to be able to clean up blobs whose keys have been overwritten or deleted. In addition, the new implementation extends RocksDB’s consistency guarantees and various write options (like using the WAL or synchronous writes) to blobs as well, and tracks blob files in the MANIFEST.
 
 In terms of read performance, the new implementation makes blob files a part of the [Version](https://github.com/facebook/rocksdb/wiki/Terminology), which has performance benefits like making the read-path essentially lock-free. In addition, it features a blob file cache that can be utilized to keep frequently used blob files open.
 
