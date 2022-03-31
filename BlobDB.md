@@ -1,6 +1,6 @@
 BlobDB is essentially RocksDB for large-value use cases. The basic idea, which was proposed in the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf), is key-value separation: by storing large values in dedicated blob files and storing only small pointers to them in the LSM tree, we avoid copying the values over and over again during compaction, thus reducing write amplification.
 
-> ⚠️ *WARNING:* There are two BlobDB implementations in the codebase: the legacy `StackableDB` based one (see `rocksdb::blob_db::BlobDB`) and the new integrated one (which uses the well-known `rocksdb::DB` interface and can be configured using column family options).
+> ⚠️ _WARNING:_ There are two BlobDB implementations in the codebase: the legacy `StackableDB` based one (see `rocksdb::blob_db::BlobDB`) and the new integrated one (which uses the well-known `rocksdb::DB` interface and can be configured using column family options).
 > The legacy implementation is primarily geared towards FIFO/TTL use cases that can tolerate some data loss. It is incompatible with many widely used RocksDB features, for example, `Merge`, column families, checkpoints, backup/restore, transactions etc., and its performance is significantly worse than the integrated implementation. 
 > Note that the API for this version is not in the public header directory, it is not actively developed, and we expect it to be eventually deprecated. In the following, we focus on the new integrated BlobDB.
 
