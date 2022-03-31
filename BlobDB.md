@@ -21,7 +21,8 @@ Offloading blob file building to RocksDB’s background jobs, i.e. flushes and c
 * Similarly to SSTs, any given blob file is written by a single background thread, which eliminates the need for synchronization.
 * Blob files can be written using large I/Os; there is no need to flush them after each write like in the case of the old BlobDB for example. This approach is also a better fit for network-based file systems where small writes might be expensive.
 * Compressing blobs in the background can improve latencies.
-* Regarding read performance, it enables making blob files a part of the [Version](https://github.com/facebook/rocksdb/wiki/Terminology), which in turn makes the read-path essentially lock-free.
+* Blob files are immutable, which enables making blob files a part of the [Version](https://github.com/facebook/rocksdb/wiki/Terminology). This in turn makes the read-path essentially lock-free.
+* Similarly to SST files, blob files are sorted by key, which enables performance improvements like using readahead.
 * It opens up the possibility of file format optimizations that involve buffering (like dictionary compression).
 
 BlobDB can be used via the well-known `rocksdb::DB` API, and can be configured simply by using a few column family options (see below). It targets general use cases and has garbage collection capabilities in order to be able to clean up blobs whose keys have been overwritten or deleted. In addition, the new implementation extends RocksDB’s consistency guarantees and various write options (like using the WAL or synchronous writes) to blobs as well, and tracks blob files in the MANIFEST.
