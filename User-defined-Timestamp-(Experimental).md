@@ -12,7 +12,7 @@ In the current implementation, user-defined timestamp is stored between user key
 To enable user-defined timestamp feature, applications need to set `ColumnFamilyOptions::comparator` to a timestamp-aware `Comparator` object.
 At present, `DB::Get()`, `DB::NewIterator()`, `DB::Put()`, `DB::Delete()`, `DB::SingleDelete()` and `DB::Write()` are supported as part of the `DB` interface whose details can be found in db.h. In addition, we also support user-defined timestamps as part of the `Transaction` interface (transaction.h) for **write-committed** transactions.
 
-At `DB` layer, a user-defined timestamp is a byte array. In contrast, `Transaction` relies on the layer of `TransactionDB` which is a layer above `DB`. We have made the choice of using `uint64_t` to represent a timestamp used by `Transaction` because it meets the requirements of major use cases.
+At `DB` layer, a user-defined timestamp is a byte array. In contrast, we have made the choice of using `uint64_t` to represent a timestamp used by `Transaction` because it meets the requirements of major use cases and `Transaction` relies on `TransactionDB` which is a layer above `DB`.
 
 ## Timestamp-aware comparator
 The `Comparator` class has a few virtual methods related to user-defined timestamps. By implementing these virtual methods, applications can make a subclass of `Comparator` capable of comparing timestamps.
