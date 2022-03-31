@@ -30,7 +30,7 @@ Offloading blob file building to RocksDB’s background jobs, i.e. flushes and c
 
 ## Features
 
-When it comes to functionality, BlobDB is near feature parity with vanilla RocksDB. In particular, it supports the following:
+In terms of functionality, BlobDB is near feature parity with vanilla RocksDB. In particular, it supports the following:
 
 * write APIs: `Put`, `Merge`, `Delete`, `SingleDelete`, `DeleteRange`, `Write` with all write options 
 * read APIs: `Get`, `MultiGet` (including batched `MultiGet`), iterators, and `GetMergeOperands`
