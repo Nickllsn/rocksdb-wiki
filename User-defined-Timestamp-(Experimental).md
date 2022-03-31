@@ -116,7 +116,7 @@ txn->SetReadTimestampForValidation(/*ts=*/1000);
 ```
 
 ## Transaction::GetForUpdate()
-Applications use `GetForUpdate()` to read a key and express the intention of writing to the key later.
+Applications use `GetForUpdate(key)` to read a key and express the intention of writing to the key later. Furthermore, `GetForUpdate()` also performs validation (after locking the key) to make sure that this calling transaction can proceed only if no other transaction has committed a version of the key tagged with a timestamp equal to or newer than the calling transaction's `read_timestamp_`.
 ```
 std::unique_ptr<Transaction> txn(txn_db->BeginTransaction(WriteOptions(), TransactionOptions()));
 txn->SetReadTimestampForValidation();
