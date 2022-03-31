@@ -1,8 +1,10 @@
 ## Overview
 
-BlobDB is essentially RocksDB for large-value use cases. The basic idea, which was proposed in the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf), is key-value separation: by storing large values in dedicated blob files and storing only small pointers to them in the LSM tree, we avoid copying the values over and over again during compaction, thus reducing write amplification. This has several potential benefits like improved SSD lifetime, and better write and read performance.
+BlobDB is essentially RocksDB for large-value use cases. The basic idea, which was proposed in the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf), is key-value separation (see the figure below): by storing large values in dedicated blob files and storing only small pointers to them in the LSM tree, we avoid copying the values over and over again during compaction, thus reducing write amplification. This has several potential benefits like improved SSD lifetime, and better write and read performance.
+
 
 ![KV_sep](https://user-images.githubusercontent.com/47607618/161122801-2fa1fbc3-ac1d-42c5-8869-f28668b087cc.png)
+
 
 ## Design
 
