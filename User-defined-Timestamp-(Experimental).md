@@ -102,6 +102,7 @@ db->Write(WriteOptions(), &wb2);
 
 ## Transaction::Get()
 Similar to `DB::Get()`. `Transaction::Get()` reads from both the transaction's write batch and the database. Data in the transaction's write batch do not have timestamps associated with them because timestamps are assigned only at commit time. Actually, the data in the transaction's write batch is written by this transaction itself, thus is newer than any data in the database.
+`Transaction::Get(read_opts)` is non-locking read in the terminology of SQL databases. The argument `read_opts` can take any timestamp for read, but the result of `Transaction::Get()` can be stale and should not be used for subsequent writes in the same transaction because `Transaction::Get()` bypasses validation.
 ```
 std::unique_ptr<Transaction> txn(txn_db->BeginTransaction(WriteOptions(), TransactionOptions()));
 ReadOptions read_opts;
@@ -116,7 +117,9 @@ txn->SetReadTimestampForValidation(/*ts=*/1000);
 ```
 
 ## Transaction::GetForUpdate()
-Applications use `GetForUpdate(key)` to read a key and express the intention of writing to the key later. Furthermore, `GetForUpdate()` also performs validation (after locking the key) to make sure that this calling transaction can proceed only if no other transaction has committed a version of the key tagged with a timestamp equal to or newer than the calling transaction's `read_timestamp_`.
+Applications use `GetForUpdate(key)` to read a key and express the intention of writing to the key later. In contrast to `Transaction::Get(read_opts)`, `Transaction::GetForUpdate()` is locking read and should always see most up-to-dated data. Therefore, `GetForUpdate()` also performs validation (after locking the key) to make sure that this calling transaction can proceed only if no other transaction has committed a version of the key tagged with a timestamp equal to or newer than the calling transaction's `read_timestamp_`.
+
+`Transaction::GetForUpdate()` does not get the read timestamp from `ReadOptions` argument. Instead, it always uses the transaction's `read_timestamp` (set by `Transaction::SetReadTimestampForValidation()`) for read.
 ```
 std::unique_ptr<Transaction> txn(txn_db->BeginTransaction(WriteOptions(), TransactionOptions()));
 txn->SetReadTimestampForValidation();
