@@ -40,6 +40,9 @@ DB::Open(options, "/path/to/db/dir/", &db);
 // Create a new column family
 db->CreateColumnFamily(options, "new_cf", &column_family);
 ```
+
+Some applications may want to delete the most recent data after one RocksDB instance is recovered because these data may not be reliably replicated. To do so, applications can call `DB::OpenAndTrimHistory()`.
+
 ## DB::Get()
 `DB::Get()` with a timestamp `ts` specified in `ReadOptions` will return the most recent key/value whose timestamp is smaller than or equal to `ts`, in addition to the visibility based on sequence numbers. Note that if the database enables timestamp, then caller of `DB::Get()` 
 should always set `ReadOptions.timestamp`.
