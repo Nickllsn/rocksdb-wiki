@@ -85,6 +85,7 @@ When using `DB::Write` API, the user needs to create a `WriteBatch` specifying t
 If timestamp is known when writing the key to the write batch, then user can call `WriteBatch::Put(key, ts, value)`, `WriteBatch::Delete(key, ts)`, `WriteBatch::SingleDelete(key, ts)`.
 If timestamp is not known when writing the key to the write batch, then user can call `WriteBatch::Put(key, value)`, `WriteBatch::Delete(key)`, `WriteBatch::SingleDelete(key)`. Later, when the timestamp is known, the user can call `WriteBatch::UpdateTimestamps(ts)` to update the timestamps for all the keys in the write batch.
 Once timestamps are written, user can call `DB::Write(batch)` to write to the database.
+Remember that applications can enable user-defined timestamps on a per-column-family basis. Therefore, it is possible for a write batch to have some keys from column families enabling user-defined timestamps and other keys from column families without user-defined timestamps. RocksDB internally handles this case. `WriteBatch::UpdateTimestamps(ts, get_ts_sz)` takes a second argument `get_ts_sz` as a callable object which returns the timestamp size given a column family id. `WriteBatch::UpdateTimestamps()` uses `get_ts_sz` to skip keys from column families that disable user-defined timestamp.
 ```
 // Two write batches. The default column family enables timestamp
 // and the size of a timestamp is 8 bytes.
