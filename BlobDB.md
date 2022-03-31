@@ -56,6 +56,7 @@ In terms of functionality, BlobDB is near feature parity with vanilla RocksDB. I
 * I/O rate limiting
 * I/O tracing
 * C and Java bindings
+* tooling (`ldb` and `sst_dump` integration, `blob_dump` tool) 
 
 The BlobDB-specific aspects of some of these features are detailed below.
 
