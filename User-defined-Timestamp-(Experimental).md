@@ -80,7 +80,7 @@ When using `DB::SingleDelete` with user timestamp, the user needs to pass an add
 ```
 db->SingleDelete(WriteOptions(), key, ts);
 ```
-## DB::Write()
+## WriteBatch and DB::Write()
 When using `DB::Write` API, the user needs to create a `WriteBatch` specifying the size (in bytes) of the timestamps of the default column family.
 If timestamp is known when writing the key to the write batch, then user can call `WriteBatch::Put(key, ts, value)`, `WriteBatch::Delete(key, ts)`, `WriteBatch::SingleDelete(key, ts)`.
 If timestamp is not known when writing the key to the write batch, then user can call `WriteBatch::Put(key, value)`, `WriteBatch::Delete(key)`, `WriteBatch::SingleDelete(key)`. Later, when the timestamp is known, the user can call `WriteBatch::UpdateTimestamps(ts)` to update the timestamps for all the keys in the write batch.
