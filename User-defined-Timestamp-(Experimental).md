@@ -10,7 +10,7 @@ In the current implementation, user-defined timestamp is stored between user key
 
 # API
 To enable user-defined timestamp feature, applications need to set `ColumnFamilyOptions::comparator` to a timestamp-aware `Comparator` object.
-At present, `DB::Get()`, `DB::NewIterator()`, `DB::Put()`, `DB::Delete()`, `DB::SingleDelete()` and `DB::Write()` are supported as part of the `DB` interface whose details can be found in db.h. In addition, we also support user-defined timestamps as part of the `Transaction` interface (transaction.h) for write-committed transactions.
+At present, `DB::Get()`, `DB::NewIterator()`, `DB::Put()`, `DB::Delete()`, `DB::SingleDelete()` and `DB::Write()` are supported as part of the `DB` interface whose details can be found in db.h. In addition, we also support user-defined timestamps as part of the `Transaction` interface (transaction.h) for **write-committed** transactions.
 
 At `DB` layer, a user-defined timestamp is a byte array. In contrast, `Transaction` relies on the layer of `TransactionDB` which is a layer above `DB`. We have made the choice of using `uint64_t` to represent a timestamp used by `Transaction` because it meets the requirements of major use cases.
 
@@ -30,10 +30,12 @@ class MyComparator : public Comparator {
 ```
 
 ## DB open and column family creation
+Currently, whether a column family enables user-defined timestamp is a configuration which is immutable once the column family is created. For the default column family, whether the feature is enabled is determined when the database is first created.
 ```
 Options options;
+options.create_if_missing = true;
 options.comparator = ComparatorWithU64Ts();
-// Set other fields of options and open DB
+// Create a new db
 DB::Open(options, "/path/to/db/dir/", &db);
 // Create a new column family
 db->CreateColumnFamily(options, "new_cf", &column_family);
@@ -94,6 +96,35 @@ wb2.Put(key2, value2);
 wb.AssignTimestamp(ts2);
 db->Write(WriteOptions(), &wb2);
 ```
+
+## Transaction::Get()
+Similar to `DB::Get()`. `Transaction::Get()` reads from both the transaction's write batch and the database. Data in the transaction's write batch do not have timestamps associated with them because timestamps are assigned only at commit time. Actually, the data in the transaction's write batch is written by this transaction itself, thus is newer than any data in the database.
+```
+std::unique_ptr<Transaction> txn(txn_db->BeginTransaction(WriteOptions(), TransactionOptions()));
+ReadOptions read_opts;
+read_opts.timestamp = &ts;
+txn->Get(read_opts, key, &value);
+```
+
+## Transaction::SetReadTimestampForValidation()
+
+## Transaction::GetForUpdate()
+Applications use `GetForUpdate()` to read a key and express the intention of writing to the key later.
+```
+std::unique_ptr<Transaction> txn(txn_db->BeginTransaction(WriteOptions(), TransactionOptions()));
+txn->SetReadTimestampForValidation();
+txn->GetForUpdate(ReadOptions(), key, &value);
+```
+
+## Transaction::GetIterator()
+
+## Transaction::Put()
+
+## Transaction::Delete()
+
+## Transaction::SingleDelete()
+
+## Transaction::SetCommitTimestamp()
 
 ## SstFileWriter
 We have extended `SstFileWriter` so that we can generate external SST files in which each key can have a user-defined timestamp. This will be useful to support bulk loading with timestamps, which is planned in the future.
