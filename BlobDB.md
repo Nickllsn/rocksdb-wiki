@@ -37,7 +37,7 @@ In terms of functionality, BlobDB is near feature parity with vanilla RocksDB. I
 * flush including atomic and manual flush
 * compaction (with integrated garbage collection), subcompactions, and the manual compaction APIs `CompactFiles` and `CompactRange`
 * WAL and the various recovery modes
-* tracking blob files in the MANIFEST
+* keeping track of blob file metadata (like number and total size of all blobs, as well as number and total size of garbage blobs in each blob file) in the MANIFEST
 * snapshots
 * per-blob compression and checksums (CRC32c)
 * column families
