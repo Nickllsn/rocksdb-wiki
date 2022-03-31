@@ -65,7 +65,7 @@ BlobDB can be configured (on a per-column family basis if needed) simply by usin
 
 * `enable_blob_files`: set it to `true` to enable key-value separation.
 * `min_blob_size`: values at or above this threshold will be written to blob files during flush or compaction.
-* `blob_file_size`: the size limit for blob files.
+* `blob_file_size`: the size limit for blob files. (Note that a single flush or (sub)compaction may write multiple blob files.) Since the space is reclaimed in blob file increments, the value of this parameter heavily influences space amplification.
 * `blob_compression_type`: the compression type to use for blob files. All blobs in the same file are compressed using the same algorithm.
 * `enable_blob_garbage_collection`: set this to `true` to make BlobDB actively relocate valid blobs from the oldest blob files as they are encountered during compaction.
 * `blob_garbage_collection_age_cutoff`: the cutoff that the GC logic uses to determine which blob files should be considered “old.” For example, the default value of 0.25 signals to RocksDB that blobs residing in the oldest 25% of blob files should be relocated by GC. This parameter can be tuned to adjust the trade-off between write amplification and space amplification.
