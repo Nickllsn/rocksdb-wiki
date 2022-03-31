@@ -61,7 +61,10 @@ In terms of functionality, BlobDB is near feature parity with vanilla RocksDB. I
 The BlobDB-specific aspects of some of these features are detailed below.
 
 ## API
-BlobDB can be configured (on a per-column family basis if needed) simply by using the following column family options:
+
+### Column family options
+
+BlobDB can be configured (on a per-column family basis if needed) simply by using the following options:
 
 * `enable_blob_files`: set it to `true` to enable key-value separation.
 * `min_blob_size`: values at or above this threshold will be written to blob files during flush or compaction.
@@ -100,7 +103,7 @@ For BlobDB, the `ColumnFamilyMetaData` structure has been extended with the foll
 * a vector of `BlobMetaData` objects, one for each live blob file, which contain the file number, file name and path, file size, total number and size of all blobs in the file, total number and size of all garbage blobs in the file, as well as the file checksum method and checksum value.
 * the total number and size of all live blob files.
 
-This information can be retrieved using the `GetColumnFamilyMetaData` API for any given column family. You can also retrieve a consistent view of all column families using the `GetAllColumnFamilyMetaData` API.
+This information can be retrieved using the `GetColumnFamilyMetaData` API for any given column family. You can also retrieve a consistent view of all column families using the `GetAllColumnFamilyMetaData` API. In addition, the `GetLiveFilesStorageInfo` API also provides information about blob files.
 
 ### EventListener interface
 
