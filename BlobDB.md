@@ -27,7 +27,7 @@ Offloading blob file building to RocksDB’s background jobs, i.e. flushes and c
 
 ## Features
 
-When it comes to functionality, the new BlobDB is near feature parity with vanilla RocksDB. In particular, it supports the following:
+When it comes to functionality, BlobDB is near feature parity with vanilla RocksDB. In particular, it supports the following:
 
 * write APIs: `Put`, `Merge`, `Delete`, `SingleDelete`, `DeleteRange`, `Write` with all write options 
 * read APIs: `Get`, `MultiGet` (including batched `MultiGet`), iterators, and `GetMergeOperands`
@@ -57,7 +57,7 @@ When it comes to functionality, the new BlobDB is near feature parity with vanil
 The BlobDB-specific aspects of some of these features are detailed below.
 
 ## API
-The new BlobDB can be configured (on a per-column family basis if needed) simply by using the following column family options:
+BlobDB can be configured (on a per-column family basis if needed) simply by using the following column family options:
 
 * `enable_blob_files`: set it to `true` to enable key-value separation.
 * `min_blob_size`: values at or above this threshold will be written to blob files during flush or compaction.
@@ -118,6 +118,6 @@ We expose the following BlobDB-related information via the `EventListener` inter
 
 ## Future work
 
-There is a couple of remaining features that are not yet supported by the new BlobDB; namely, we don’t currently support secondary instances and ingestion of blob files. We will continue to work on closing this gap.
+There is a couple of remaining features that are not yet supported by BlobDB; namely, we don’t currently support secondary instances and ingestion of blob files. We will continue to work on closing this gap.
 
 We also have further plans when it comes to performance. These include optimizing garbage collection, introducing a dedicated cache for blobs, improving iterator performance, and evolving the blob file format amongst others.
