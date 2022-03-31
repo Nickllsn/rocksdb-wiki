@@ -1,14 +1,16 @@
 Applications can assign timestamps of custom format to their data on a per-column-family basis.
 
-In the current implementation, user-specified timestamp is stored between user key and RocksDB internal sequence number, as follows.
+In the current implementation, user-defined timestamp is stored between user key and sequence number, as follows.
 ```
 |user key|timestamp|seqno|type|
 |<-------internal key-------->|
 ```
 
 # API
-To use this feature, applications need to set `ColumnFamilyOptions::comparator` to a timestamp-aware `Comparator` object.
+To enable user-defined timestamp feature, applications need to set `ColumnFamilyOptions::comparator` to a timestamp-aware `Comparator` object.
 At present, `DB::Get()`, `DB::NewIterator()`, `DB::Put()`, `DB::Delete()`, `DB::SingleDelete()` and `DB::Write()` are supported as part of the `DB` interface whose details can be found in db.h. In addition, we also support user-defined timestamps as part of the `Transaction` interface (transaction.h) for write-committed transactions.
+
+At `DB` layer, a user-defined timestamp is a byte array. `Transaction` relies on the layer of `TransactionDB` which is a layer above `DB`. We have made the choice of using `uint64_t` to represent a timestamp used by `Transaction` because it meets the requirements of major use cases.
 
 ## Timestamp-aware comparator
 The `Comparator` class has a few virtual methods related to user-defined timestamps. By implementing these virtual methods, applications can make a subclass of `Comparator` capable of comparing timestamps.
