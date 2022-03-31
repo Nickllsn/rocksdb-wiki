@@ -56,13 +56,8 @@ When it comes to functionality, the new BlobDB is near feature parity with vanil
 
 The BlobDB-specific aspects of some of these features are detailed below.
 
-### API
-BlobDB can be used via the well-known `rocksdb::DB` API, and can be configured simply by using a few column family options (see below). It targets general use cases and has garbage collection capabilities in order to be able to clean up blobs whose keys have been overwritten or deleted. In addition, the new implementation extends RocksDB’s consistency guarantees and various write options (like using the WAL or synchronous writes) to blobs as well, and tracks blob files in the MANIFEST.
-
-In addition, it features a 
-
-
-The new BlobDB can be configured (on a per-column family basis if needed) simply by using the following options:
+## API
+The new BlobDB can be configured (on a per-column family basis if needed) simply by using the following column family options:
 
 * `enable_blob_files`: set it to `true` to enable key-value separation.
 * `min_blob_size`: values at or above this threshold will be written to blob files during flush or compaction.
@@ -85,21 +80,21 @@ In addition to the above, consider tuning the following non-BlobDB specific opti
 * `compaction_readahead_size`: this is the readahead size for SST files during compactions. Again, it might make sense to set this when the database is on slower storage.
 * `writable_file_max_buffer_size`: buffer size used when writing SST and blob files. Increasing it results in larger I/Os, which might be beneficial on certain types of storage.
 
-#### Compaction filters
+### Compaction filters
 
 As mentioned above, BlobDB now also supports compaction filters. Key-value separation actually enables an optimization here: if the compaction filter of an application can make a decision about a key-value solely based on the key, it is unnecessary to read the value from the blob file. Applications can take advantage of this optimization by implementing the new `FilterBlobByKey` method of the `CompactionFilter` interface. This method gets called by RocksDB first whenever it encounters a key-value where the value is stored in a blob file. If this method returns a “final” decision like `kKeep`, `kRemove`, `kChangeValue`, or `kRemoveAndSkipUntil`, RocksDB will honor that decision; on the other hand, if the method returns `kUndetermined`, RocksDB will read the blob from the blob file and call `FilterV2` with the value in the usual fashion.
 
-#### Statistics
+### Statistics
 
 The integrated implementation supports the tickers `BLOB_DB_BLOB_FILE_BYTES_{READ,WRITTEN}`, `BLOB_DB_BLOB_FILE_SYNCED`, and `BLOB_DB_GC_{NUM_KEYS,BYTES}_RELOCATED`, as well as the histograms `BLOB_DB_BLOB_FILE_{READ,WRITE,SYNC}_MICROS` and `BLOB_DB_(DE)COMPRESSION_MICROS`. Note that the vast majority of the legacy BlobDB's tickers/histograms are not applicable to the new implementation, since they e.g. pertain to calling dedicated BlobDB APIs (which the integrated BlobDB does not have) or are tied to the legacy BlobDB's design of writing blob files synchronously when a write API is called. Such statistics are marked "legacy BlobDB only" in
 `statistics.h`.
 
-#### DB properties
+### DB properties
 
 We support the following BlobDB-related properties:
 
 * `rocksdb.num-blob-files`: number of blob files in the current Version.
-* `rocksdb.blob-stats`: returns the total number and size of all blob files, as well as the total amount of garbage (in bytes) in the blob files in the current Version.
+* `rocksdb.blob-stats`: returns the total number and size of all blob files, as well as the total amount of garbage (in bytes) in the blob files in the current Version and the corresponding space amplification.
 * `rocksdb.total-blob-file-size`: the total size of all blob files aggregated across all Versions.
 * `rocksdb.live-blob-file-size`: the total size of all blob files in the current Version.
 * `rocksdb.estimate-live-data-size`: this is a non-BlobDB specific property that was extended to also consider the live data bytes residing in blob files (which can be computed exactly by subtracting garbage bytes from total bytes and summing over all blob files in the current Version).
