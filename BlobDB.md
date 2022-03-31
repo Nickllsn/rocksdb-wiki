@@ -22,7 +22,7 @@ Offloading blob file building to RocksDB’s background jobs, i.e. flushes and c
 * Blob files can be written using large I/Os; there is no need to flush them after each write like in the case of the old BlobDB for example. This approach is also a better fit for network-based file systems where small writes might be expensive.
 * Compressing blobs in the background can improve latencies.
 * Blob files are immutable, which enables making blob files a part of the [Version](https://github.com/facebook/rocksdb/wiki/Terminology). This in turn makes the read-path essentially lock-free.
-* Similarly to SST files, blob files are sorted by key, which enables performance improvements like using readahead.
+* Similarly to SST files, blob files are sorted by key, which enables performance improvements like using readahead during compaction and iteration.
 * It opens up the possibility of file format optimizations that involve buffering (like dictionary compression).
 
 ## Features
@@ -99,7 +99,7 @@ We support the following BlobDB-related properties:
 * `rocksdb.live-blob-file-size`: the total size of all blob files in the current Version.
 * `rocksdb.estimate-live-data-size`: this is a non-BlobDB specific property that was extended to also consider the live data bytes residing in blob files (which can be computed exactly by subtracting garbage bytes from total bytes and summing over all blob files in the current Version).
 
-#### Metadata APIs
+### Metadata APIs
 
 For BlobDB, the `ColumnFamilyMetaData` structure has been extended with the following information:
 
@@ -108,7 +108,7 @@ For BlobDB, the `ColumnFamilyMetaData` structure has been extended with the foll
 
 This information can be retrieved using the `GetColumnFamilyMetaData` API for any given column family. You can also retrieve a consistent view of all column families using the `GetAllColumnFamilyMetaData` API.
 
-#### EventListener interface
+### EventListener interface
 
 We expose the following BlobDB-related information via the `EventListener` interface:
 
@@ -116,7 +116,7 @@ We expose the following BlobDB-related information via the `EventListener` inter
 * File-level information: RocksDB notifies the listener about events related to the lifecycle of any given blob file through the functions `OnBlobFileCreationStarted`, `OnBlobFileCreated`, and `OnBlobFileDeleted`.
 * Operation-level information: the `OnFile*Finish` notifications are also supported for blob files.
 
-### Future work
+## Future work
 
 There is a couple of remaining features that are not yet supported by the new BlobDB; namely, we don’t currently support secondary instances and ingestion of blob files. We will continue to work on closing this gap.
 
