@@ -8,7 +8,11 @@ BlobDB is essentially RocksDB for large-value use cases. The basic idea, which w
 > The legacy implementation is primarily geared towards FIFO/TTL use cases that can tolerate some data loss. It is incompatible with many widely used RocksDB features, for example, `Merge`, column families, checkpoints, backup/restore, transactions etc., and its performance is significantly worse than that of the integrated implementation. 
 > Note that the API for this version is not in the public header directory, it is not actively developed, and we expect it to be eventually deprecated. This page focuses on the new integrated BlobDB.
 
-![LSM](https://user-images.githubusercontent.com/47607618/161127024-7180217c-6bd3-4c42-9cdc-da64d8267100.png|width=400px)
+In general, RocksDB's LSM tree works by buffering writes in memtables, which are then written to SST files during flush. SST files form a tree, and are continuously merged and rewritten in the background by compactions:
+
+![LSM](https://user-images.githubusercontent.com/47607618/161127024-7180217c-6bd3-4c42-9cdc-da64d8267100.png)
+
+BlobDB changes this by writing large values to a dedicated set of blob files during flush/compaction. (Values smaller than a configurable threshold are stored in the LSM tree as usual.) Blobs written to blob files are then accessed via pointers (called blob references) stored in the LSM tree:
 
 ![LSM_with_KV_separation](https://user-images.githubusercontent.com/47607618/161127048-5cdc7001-caba-4d6b-a21d-dfef10394e51.png)
 
