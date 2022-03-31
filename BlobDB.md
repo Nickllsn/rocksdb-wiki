@@ -1,9 +1,7 @@
 BlobDB is essentially RocksDB for large-value use cases. The basic idea, which was proposed in the [WiscKey paper](https://www.usenix.org/system/files/conference/fast16/fast16-papers-lu.pdf), is key-value separation: by storing large values in dedicated blob files and storing only small pointers to them in the LSM tree, we avoid copying the values over and over again during compaction, thus reducing write amplification.
 
-|     |
 | --- |
 | ⚠️ There are two BlobDB implementations in the codebase: the legacy `StackableDB` based one (see `rocksdb::blob_db::BlobDB`) and the new integrated one. The legacy implementation is geared towards (primarily FIFO/TTL) use cases that can tolerate some data loss, since there is no recovery mechanism for blobs, and blob files are not tracked. With this implementation, blobs are extracted and immediately written to blob files by the BlobDB layer in the application thread. This has several drawbacks when it comes to performance: it requires synchronization, involves flushing blob files after each blob, and also means that expensive operations like compression are performed in the foreground thread. In addition to the above, this implementation is incompatible with many widely used RocksDB features, for example, `Merge`, column families, checkpoints, backup/restore, transactions etc. Note that the API for this version is not in the public header directory, it is not actively developed, and we expect it to be eventually deprecated. In the following, we focus on the new integrated BlobDB. |
-| --- |
 
 ## Integrated implementation
 
