@@ -147,18 +147,25 @@ txn->Put("key", "value");
 ```
 
 ## Transaction::Delete()
+`Transaction::Delete(key)` writes a tombstone of 'key' to the transaction's write batch. The data in the write batch won't have timestamp until `Transaction::SetCommitTimestamp()` is called before committing the transaction.
+If `read_timestamp` is set, then `Transaction::Delete()` also performs validation (after locking 'key') to make sure that no other transaction has committed a newer version of 'key' since `read_timestamp`.
 ```
 std::unique_ptr<Transaction> txn(txn_db->BeginTransaction(WriteOptions(), TransactionOptions()));
 txn->Delete("key");
 ```
 
 ## Transaction::SingleDelete()
+`Transaction::SingleDelete(key)` writes a single-delete tombstone of 'key' to the transaction's write batch. The data in the write batch won't have timestamp until `Transaction::SetCommitTimestamp()` is called before committing the transaction.
+If `read_timestamp` is set, then `Transaction::SingleDelete()` also performs validation (after locking 'key') to make sure that no other transaction has committed a newer version of 'key' since `read_timestamp`.
 ```
 std::unique_ptr<Transaction> txn(txn_db->BeginTransaction(WriteOptions(), TransactionOptions()));
 txn->SingleDelete("key");
 ```
 
 ## Transaction::SetCommitTimestamp()
+If a transaction's write batch includes at least one key for a column family that enables user-defined timestamp, then the transaction must be assigned a commit timestamp in order to commit. `Transaction::SetCommitTimestamp()` should be called before transaction commits. If two-phase commit (2PC) is enabled, then `Transaction::SetCommitTimestamp()` should be called after `Transaction::Prepare()` succeeds.
+
+When transaction commits, the keys in the write batch will have the specified commit timestamp.
 ```
 txn->SetCommitTimestamp(2000);
 txn->Commit();
