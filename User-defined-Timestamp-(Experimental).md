@@ -147,10 +147,22 @@ txn->Put("key", "value");
 ```
 
 ## Transaction::Delete()
+```
+std::unique_ptr<Transaction> txn(txn_db->BeginTransaction(WriteOptions(), TransactionOptions()));
+txn->Delete("key");
+```
 
 ## Transaction::SingleDelete()
+```
+std::unique_ptr<Transaction> txn(txn_db->BeginTransaction(WriteOptions(), TransactionOptions()));
+txn->SingleDelete("key");
+```
 
 ## Transaction::SetCommitTimestamp()
+```
+txn->SetCommitTimestamp(2000);
+txn->Commit();
+```
 
 ## SstFileWriter
 We have extended `SstFileWriter` so that we can generate external SST files in which each key can have a user-defined timestamp. This will be useful to support bulk loading with timestamps, which is planned in the future.
