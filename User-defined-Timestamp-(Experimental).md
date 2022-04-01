@@ -165,7 +165,7 @@ txn->SingleDelete("key");
 ## Transaction::SetCommitTimestamp()
 If a transaction's write batch includes at least one key for a column family that enables user-defined timestamp, then the transaction must be assigned a commit timestamp in order to commit. `Transaction::SetCommitTimestamp()` should be called before transaction commits. If two-phase commit (2PC) is enabled, then `Transaction::SetCommitTimestamp()` should be called after `Transaction::Prepare()` succeeds.
 
-When transaction commits, the keys in the write batch will have the specified commit timestamp.
+When transaction commits and writes its write batch to the database, the keys of column families that enable user-defined timestamps will have the specified commit timestamp. The keys of column families that disable user-defined timestamps are unchanged.
 ```
 txn->SetCommitTimestamp(2000);
 txn->Commit();
