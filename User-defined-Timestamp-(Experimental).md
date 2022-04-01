@@ -129,8 +129,22 @@ txn->GetForUpdate(ReadOptions(), key, &value);
 ```
 
 ## Transaction::GetIterator()
+Similar to `DB::NewIterator()`, `Transaction::GetIterator(read_opts)` also creates an iterator to iterate over data both in the transaction's write batch and the database. The data in the transaction's write batch is considered newer than any other data in the database.
+The iterator returned by `Transaction::GetIterator()` performs non-locking read, and reads from the database using the timestamp specified via `read_opts.timestamp`. Data returned by `Transaction::GetIterator()` should not be used to determine any subsequent write in the same transaction.
+```
+std::unique_ptr<Transaction> txn(txn_db->BeginTransaction(WriteOptions(), TransactionOptions()));
+std::unique_ptr<Iterator> it(txn->GetIterator());
+it->Seek("key");
+it->Next();
+```
 
 ## Transaction::Put()
+`Transaction::Put(key, value)` writes {'key'=>'value'} to the transaction's write batch. The data in the write batch won't have timestamp until `Transaction::SetCommitTimestamp()` is called before committing the transaction.
+If `read_timestamp` is set, then `Transaction::Put()` also performs validation (after locking 'key') to make sure that no other transaction has committed a newer version of 'key' since `read_timestamp`.
+```
+std::unique_ptr<Transaction> txn(txn_db->BeginTransaction(WriteOptions(), TransactionOptions()));
+txn->Put("key", "value");
+```
 
 ## Transaction::Delete()
 
