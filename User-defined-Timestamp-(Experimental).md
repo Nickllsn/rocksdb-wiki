@@ -197,4 +197,4 @@ In normal case, compaction will preserve both of them, so that we preserve full 
 Due to space constraint, we sometimes want to 'trim' history older than a certain per-column-family threshold, `full_history_ts_low`.
 In the above example, if `ts2 < full_history_ts_low`, then compaction will drop both keys, assuming there is no snapshot between `seq1`
 and `seq2`.
-`full_history_ts_low` can be set by application and only increase over time. Currently, we repurposed `DB::CompactRange(compact_range_options)` API to set `full_history_ts_low` and trigger a full compaction.
+`full_history_ts_low` can be set by application and only increase over time. Currently, we repurposed `DB::CompactRange(compact_range_options)` API to set `full_history_ts_low` and trigger a full compaction. In addition, applications can call `DB::IncreaseFullHistoryTsLow()` to increase a column family's `full_history_ts_low` without incurring an immediate full compaction. Future compactions will honor the increased `full_history_ts_low` and trim history when possible.
