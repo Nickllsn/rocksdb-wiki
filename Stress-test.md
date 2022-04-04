@@ -58,7 +58,7 @@ While it already covers a wide range of database operations, it doesn’t cover 
 Data is validated using several ways: 
 
 1. In one test case, when we add a key to the database, the value is deterministically determined by the key itself. When we read the key back, we assert the value is expected.
-2. Before data crashes, RocksDB remembers whether a key should exist or not. We keep querying random keys and see whether it shows up or doesn’t show up in the database as expected. 
+2. Before the database crashes, RocksDB remembers whether a key should exist or not. We keep querying random keys and see whether it shows up or doesn’t show up in the database as expected. 
 3. While writing anything to the database, we also write to an external log file. Between after restarts, the database state is compared with the log file. 
 4. In another test case, we write the same key/value to multiple column families in a single write batch. We verify whether each column family contains completely the same data. 
 
