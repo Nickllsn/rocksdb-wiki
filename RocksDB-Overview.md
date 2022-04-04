@@ -98,7 +98,7 @@ Some applications may want to process keys at compaction time. For example, a da
 #### ReadOnly Mode
 A database may be opened in ReadOnly mode, in which the database guarantees that the application may not modify anything in the database. This results in much higher read performance because oft-traversed code paths avoid locks completely.
 
-#### Database Debug Logs
+#### Database Debug Logs(aka. Info Logs)
 By default, RocksDB writes detailed logs to a file named LOG*. These are mostly used for debugging and analyzing a running system. Users can choose different log levels. This LOG may be configured to roll at a specified periodicity. The logging interface is pluggable. Users can plug in a different logger. See [[Logger]].
 
 #### Data Compression
