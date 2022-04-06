@@ -25,7 +25,7 @@
 ** [[Snapshot | Snapshot]]
 ** [[DeleteRange | DeleteRange]]
 ** [[Atomic flush | Atomic flush]]
-** [[Read-only and Secondary instances | Secondary instance ]]
+** [[Read-only and Secondary instances | Read-only and Secondary instances]]
 ** [[Approximate Size | Approximate Size]]
 ** [[User-defined Timestamp (Experimental) | User-defined Timestamp (Experimental)]]
 ** [[BlobDB | BlobDB]]
