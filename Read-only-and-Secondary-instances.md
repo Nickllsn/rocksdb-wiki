@@ -5,7 +5,7 @@ RocksDB database can be opened in read-write mode (aka. **Primary Instance**) or
 
 The Primary Instance is a regular RocksDB instance capable of read, write, flush and compaction. The Read-only and Secondary Instances supports read operations alone.
 
-**Only single instance of Primary is allowed; but many concurrent Read-only/Secondary Instances are allowed. **
+**Only single instance of Primary is allowed; but many concurrent Read-only and Secondary Instances are allowed.**
 
 The Read-only/Secondary instances can be run as a different process on the same host (as Primary) or run on a different host (when Primary DB resides in a distributed File System). Read-only and Secondary instances can be used to distribute read workloads and to scale read performance. 
 
