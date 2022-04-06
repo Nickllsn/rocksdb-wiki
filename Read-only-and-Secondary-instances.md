@@ -30,6 +30,13 @@ Secondary Instance supports ability to catch-up with the Primary - users have to
 |Multiple concurrent instances allowed?| No | Yes| Yes |
 |Read Operations | Yes | Yes | Yes |
 |Write Operations and Automatic/Manual Flush/Compaction | Yes | No | No (but, supports a special form of compaction used for Remote Compaction feature(see notes in “Feature overview” section))|
+| Support for Open() with subset of Column-Families | No | Yes (but – default CF (CF-0) cannot be skipped) |Yes (but – default CF (CF-0) cannot be skipped) |
+| Ability to Catch-up with Primary | N/A | No | Yes |
+| "`options.max_open_files = -1`” mandatory? | No | No | Yes |
+| Support for failing `Open` if WAL is present | N/A| Yes | No |
+| Support for Tailing Iterators | Yes | N/A| No |
+| Support for Snapshots based read (`read_options.snapshot`)| Yes | Yes | No |
+| Default location where info logs are created | Under the Primary DB Path Directory | No info log files created | Under the Secondary DB Path Directory |
 
 ## Example usage (Read-Only Instance)
 ```
