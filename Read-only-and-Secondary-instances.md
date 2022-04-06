@@ -13,6 +13,9 @@ The Secondary Instance is also used as the building block for the new RocksDB fe
 
 On the Primary Instance, all the flushed data will be in the SST files and the unflushed data will be in the memtables (with corresponding log entry in the WAL file (if WAL is enabled)).  The Read-Only/Secondary instance can access the SST files (under the Primary DB Path specified in the `OpenForReadOnly()/OpenAsSecondary()` call) – but, will not have access to memtables of the primary instance (because it is in different process space or in a different host). So, during the Read-only/Secondary instance setup, their memtables are constructed by replaying the log entries in the WAL files. These memtables are never flushed.
 
+![image](https://user-images.githubusercontent.com/62277872/161965517-296f1f0c-ab47-4c61-af45-6220b489f5c2.png)
+
+
 Read-only Instance does not have support to catch-up with the Primary Instance. 
 
 Secondary Instance supports ability to catch-up with the Primary - users have to call `TryCatchupWithPrimary()` to catchup with the Primary. On this call, the Secondary Instance:
