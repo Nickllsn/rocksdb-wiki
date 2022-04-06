@@ -70,16 +70,21 @@ const std::string kDbPath = "/tmp/rocksdbtest";
 // Assume we have already opened a regular RocksDB instance db_primary
 // whose database directory is kDbPath.
 assert(db_primary);
+
 Options options;
 options.max_open_files = -1;
+
 // Secondary instance needs its own directory to store info logs (LOG)
 const std::string kSecondaryPath = "/tmp/rocksdb_secondary/";
 DB* db_secondary = nullptr;
+
 Status s = DB::OpenAsSecondary(options, kDbPath, kSecondaryPath, &db_secondary);
 assert(!s.ok() || db_secondary);
+
 // Let secondary **try** to catch up with primary
 s = db_secondary->TryCatchUpWithPrimary();
 assert(s.ok());
+
 // Read operations
 std::string value;
 s = db_secondary->Get(ReadOptions(), "foo", &value);
