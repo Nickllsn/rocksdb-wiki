@@ -27,7 +27,9 @@ Secondary Instance supports ability to catch-up with the Primary - users have to
 
 |   | Primary Instance | Read-Only Instance | Secondary Instance |
 |---| :--------------- | :----------------- | :----------------- |
-|Multiple concurrent instances allowed?| No | Yes| Yes
+|Multiple concurrent instances allowed?| No | Yes| Yes |
+|Read Operations | Yes | Yes | Yes |
+|Write Operations and Automatic/Manual Flush/Compaction | Yes | No | No (but, supports a special form of compaction used for Remote Compaction feature(see notes in “Feature overview” section))|
 
 ## Example usage (Read-Only Instance)
 ```
