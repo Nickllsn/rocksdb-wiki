@@ -24,7 +24,10 @@ Secondary Instance supports ability to catch-up with the Primary - users have to
 * Checks for Column families that were dropped on the Primary after the Secondary was created or after previous invocation of this call. However, if the Secondary does not delete the corresponding column family handle(s), the data of that column family is still accessible to the Secondary
 
 ## Feature Comparison
-TODO
+
+|   | Primary Instance | Read-Only Instance | Secondary Instance |
+|---| :--------------- | :----------------- | :----------------- |
+|Multiple concurrent instances allowed?| No | Yes| Yes
 
 ## Example usage (Read-Only Instance)
 ```
