@@ -93,10 +93,10 @@ s = db_secondary->Get(ReadOptions(), "foo", &value);
 More detailed example can be found in [multi_processes_example.cc](https://github.com/facebook/rocksdb/blob/main/examples/multi_processes_example.cc).
 
 ## Current Limitations and Caveats
-* If the writes on Primary Instance does not have WAL enabled (WriteOptions.disableWAL == true), the Read-only/Secondary Instances will not have visibility of data residing in Primary’s memtables – resulting in partial view of the database.
-* RocksDB relies heavily on compaction to improve read performance. If TryCatchUpWithPrimary() was invoked on the Secondary right before a compaction (on Primary), then Secondary could achieve lower read performance (compared to Primary) until next invocation of TryCatchUpWithPrimary().
+* If the writes on Primary Instance does not have WAL enabled (`WriteOptions.disableWAL == true`), the Read-only/Secondary Instances will not have visibility of data residing in Primary’s memtables – resulting in partial view of the database.
+* RocksDB relies heavily on compaction to improve read performance. If `TryCatchUpWithPrimary()` was invoked on the Secondary right before a compaction (on Primary), then Secondary could achieve lower read performance (compared to Primary) until next invocation of `TryCatchUpWithPrimary()`.
 * The Secondary Instance specific limitations:
-    * Secondary must be opened with max_open_files = -1, indicating it must keep all file descriptors open to prevent them from becoming inaccessible after the primary unlinks them, which does not work on some non-POSIX file systems. We have a plan to relax this limitation in the future.
-    * Reads from a specific snapshot (ReadOptions.snapshot) is not currently supported
+    * Secondary must be opened with `max_open_files = -1`, indicating it must keep all file descriptors open to prevent them from becoming inaccessible after the primary unlinks them, which does not work on some non-POSIX file systems. We have a plan to relax this limitation in the future.
+    * Reads from a specific snapshot (`ReadOptions.snapshot`) is not currently supported
     * Tailing Iterators are not supported.
     * Column families created on the Primary after the Secondary Instance starts will be ignored unless the Secondary Instance closes and restarts with the newly created column families.
