@@ -11,7 +11,7 @@ The Read-only/Secondary instances can be run as a different process on the same 
 
 Read-only and Secondary instances can be used to distribute read workloads and to scale read performance.
 
-The Secondary Instance is also used as the building block for the new RocksDB feature called "Remote Compaction" which allows distributing/offloading the Compaction operation to a different host. Remote Compaction is triggered using a call (on a remote host) to `DB::OpenAndCompact()`, which internally creates a Secondary instance and runs compaction **without installing the compaction result in the primary's MANIFEST**.
+The Secondary Instance is also used as the building block for the new RocksDB feature called ["Remote Compaction"](https://github.com/facebook/rocksdb/wiki/Remote-Compaction-%28Experimental%29) which allows distributing/offloading the Compaction operation to a different host. Remote Compaction is triggered using a call (on a remote host) to `DB::OpenAndCompact()`, which internally creates a Secondary instance and runs compaction **without installing the compaction result in the primary's MANIFEST**.
 
 On the Primary Instance, all the flushed data will be in the SST files and the unflushed data will be in the memtables (with corresponding log entry in the WAL file (if WAL is enabled)).  The Read-Only/Secondary instance can access the SST files (under the Primary DB Path specified in the `OpenForReadOnly()/OpenAsSecondary()` call) – but, may not have access to memtables of the primary instance (when it is in different process space or in a different host). So, during the Read-only/Secondary instance setup, their memtables are constructed by replaying the log entries in the WAL files. These memtables are never flushed.
 
