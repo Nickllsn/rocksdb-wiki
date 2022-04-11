@@ -16,7 +16,7 @@ Another common reason that WAL files to replay is too large is that, one of the 
 ## Reading footer and meta blocks of all the SST files
 When `options.max_open_files` is set to `-1`, during DB open, all the SST files will be opened, with their footer and metadata blocks to be read. This is random reads from disk. If you have a lot of files and a relatively high latency device, especially spinning disks, those random reads can take a long time. Two options can help mitigate the problem:
 * `options.max_file_opening_threads` allows reading those files in parallel. Making this number higher usually works well on high bandwidth devices, like SSD.
-* Set `options.skip_stats_update_on_db_open=false`. This allows RocksDB to do one fewer read per file.
+* Set `options.skip_stats_update_on_db_open=true`. This allows RocksDB to do one fewer read per file.
 * Tune the LSM-tree to reduce the number of SST file is also helpful.
 
 ## Opening DB with `options.paranoid_checks == true && options.skip_checking_sst_file_sizes_on_db_open == false`
