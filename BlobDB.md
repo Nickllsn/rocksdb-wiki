@@ -94,6 +94,7 @@ We support the following BlobDB-related properties:
 * `rocksdb.blob-stats`: returns the total number and size of all blob files, as well as the total amount of garbage (in bytes) in the blob files in the current Version and the corresponding space amplification.
 * `rocksdb.total-blob-file-size`: the total size of all blob files aggregated across all Versions.
 * `rocksdb.live-blob-file-size`: the total size of all blob files in the current Version.
+* `rocksdb.live-blob-file-garbage-size`: the total amount of garbage in all blob files in the current Version.
 * `rocksdb.estimate-live-data-size`: this is a non-BlobDB specific property that was extended to also consider the live data bytes residing in blob files (which can be computed exactly by subtracting garbage bytes from total bytes and summing over all blob files in the current Version).
 
 ### Metadata APIs
