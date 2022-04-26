@@ -101,7 +101,7 @@ make analyze
 ```
 # Code Style
 
-RocksDB follows _Google C++ Style_: https://google.github.io/styleguide/cppguide.html  Note: a common pattern in existing RocksDB code is using non-nullable `Type*` for output parameters, in [the old Google C++ Style](https://stackoverflow.com/questions/26441220/googles-style-guide-about-input-output-parameters-as-pointers), but this guideline [has changed](https://github.com/google/styleguide/commit/7a7a2f510efe7d7fc#diff-bcadcf8be931ffdd5d6a65c60c266039cf1f96b7f35bfb772662db811214c5a0R1713). The new guideline is to use references for output parameters.
+RocksDB follows _Google C++ Style_: https://google.github.io/styleguide/cppguide.html  Note: a common pattern in existing RocksDB code is using non-nullable `Type*` for output parameters, in [the old Google C++ Style](https://stackoverflow.com/questions/26441220/googles-style-guide-about-input-output-parameters-as-pointers), but this guideline [has changed](https://github.com/google/styleguide/commit/7a7a2f510efe7d7fc#diff-bcadcf8be931ffdd5d6a65c60c266039cf1f96b7f35bfb772662db811214c5a0R1713). [The new guideline](https://google.github.io/styleguide/cppguide.html#Inputs_and_Outputs) prefers (non-const) references for output parameters.
 
 For formatting, we limit each line to 80 characters. Most formatting can be done automatically by running
 ```
