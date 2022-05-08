@@ -1,8 +1,8 @@
 '''Contents'''
 * [[Home | RocksDB Wiki]]
 * [[RocksDB-Overview | Overview]]
-* [[RocksDB FAQ | RocksDB FAQ]]
-* [[Terminology|Terminology ]]
+* [[RocksDB FAQ | RocksDB FAQs]]
+* [[Terminology|Terminology]]
 * [[Platform-Requirements| Requirements]]
 * [[RocksDB-Contribution-Guide|Contributors' Guide]]
 * [[RocksDB-Release-Methodology|Release Methodology]]
