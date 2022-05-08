@@ -1,7 +1,7 @@
 '''Contents'''
 * [[Home | RocksDB Wiki]]
 * [[RocksDB-Overview | Overview]]
-* [[RocksDB FAQs | RocksDB FAQ]]
+* [[RocksDB FAQ | RocksDB FAQ]]
 * [[Terminology|Terminology]]
 * [[Platform-Requirements| Requirements]]
 * [[RocksDB-Contribution-Guide|Contributors' Guide]]
