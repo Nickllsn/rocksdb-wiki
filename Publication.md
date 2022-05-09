@@ -10,4 +10,4 @@
 
 **RocksDB: Evolution of Development Priorities in a Key-value Store Serving Large-scale Applications**, Siying Dong, Andrew Kryczka, and Yanqin Jin, Facebook Inc.; Michael Stumm, Priorities in a Key-value Store Serving Large-scale Applications. ACM Trans. Storage 17, 4, Article 26 (October 2021). [link](https://dl.acm.org/doi/pdf/10.1145/3483840) (Expanded version of the FAST21 paper)
 
-**Fast Succinct Retrieval and Approximate Membership using Ribbon**, Peter C. Dillinger, Lorenz Hübschle-Schneider, Peter Sanders and Stefan Walzer, 20th Symposium on Experimental Algorithms (SEA 2022). [arXiv version](https://arxiv.org/abs/2109.01892), [earlier tech report](https://arxiv.org/abs/2103.02515)
+**Fast Succinct Retrieval and Approximate Membership using Ribbon**, Peter C. Dillinger, Lorenz Hübschle-Schneider, Peter Sanders and Stefan Walzer, 20th Symposium on Experimental Algorithms (Best Paper @ SEA 2022). [arXiv version](https://arxiv.org/abs/2109.01892), [earlier tech report](https://arxiv.org/abs/2103.02515), [engineering blog post](https://engineering.fb.com/2021/07/09/data-infrastructure/ribbon-filter/)
