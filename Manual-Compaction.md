@@ -47,6 +47,19 @@ The <code>CompactRangeOptions</code> supports the following options -
 <li><code>CompactRangeOptions::target_path_id</code> Compaction outputs will be placed in options.db_paths[target_path_id] directory.
 
 <li><code>CompactRangeOptions::bottommost_level_compaction</code> When set to <code>BottommostLevelCompaction::kSkip</code>, or when set to <code>BottommostLevelCompaction::kIfHaveCompactionFilter</code> (default) and a compaction filter is **not** defined for the column family, the bottommost level files are not compacted. <code>BottommostLevelCompaction::kForce</code> can force the compaction, which could also avoid trivial move to the bottommost level.
+
+<li><code>CompactRangeOptions::allow_write_stall</code> When set to true, it will execute immediately even if doing so would cause the DB to enter write stall mode. Otherwise, it'll sleep until load is low enough. Default value is <code>false</code>
+
+<li><code>CompactRangeOptions::max_subcompactions</code> If > 0, it will replace the option in the <code>DBOptions</code> for this compaction.
+
+<li><code>CompactRangeOptions::full_history_ts_low</code> Set user-defined timestamp low bound, the data with older timestamp than low bound maybe GCed by compaction.
+
+<li><code>CompactRangeOptions::canceled</code> Allows cancellation of an in-progress manual compaction. Cancellation can be delayed waiting on automatic compactions when used together with <code>exclusive_manual_compaction == true</code>.
+
+<li><code>CompactRangeOptions::enable_blob_garbage_collection</code> When set to true, it will replace the option in the <code>ColumnFamilyOptions</code> for this compaction. The compaction will perform garbage collection (GC) of blobs that are no longer referenced by any live SST files. Also, valid blobs residing in blob files older than a cutoff get relocated to new files as they are encountered during compaction. Default value is <code>false</code>
+
+<li><code>CompactRangeOptions::blob_garbage_collection_age_cutoff</code> The cutoff in terms of blob file age for garbage collection. <code>CompactRangeOptions::enable_blob_garbage_collection</code> has to be set in order for this option to have any effect. Default value is <code>0.25</code>
+
 </ul>
 
 ##  CompactFiles
