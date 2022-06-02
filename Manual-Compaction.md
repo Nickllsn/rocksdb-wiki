@@ -1,4 +1,4 @@
-Compaction can be triggered manually by calling the <code>DB::CompactRange</code> or <code>DB::CompactFiles</code> method. This is meant to be used by advanced users to implement custom compaction strategies, including but not limited to the following use cases -
+Compaction can be triggered manually by calling the <code>DB::CompactRange</code> or <code>DB::CompactFiles</code> method. This is meant to be used by advanced users to implement custom compaction strategies, including but not limited to the following use cases:
 
 1. Optimize for read heavy workloads by compacting to lowest level after ingesting a large amount of data
 2. Force the data to go through the compaction filter in order to consolidate it
