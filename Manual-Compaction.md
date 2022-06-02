@@ -56,9 +56,9 @@ The <code>CompactRangeOptions</code> supports the following options -
 
 <li><code>CompactRangeOptions::canceled</code> Allows cancellation of an in-progress manual compaction. Cancellation can be delayed waiting on automatic compactions when used together with <code>exclusive_manual_compaction == true</code>.
 
-<li><code>CompactRangeOptions::enable_blob_garbage_collection</code> When set to true, it will replace the option in the <code>ColumnFamilyOptions</code> for this compaction. The compaction will perform garbage collection (GC) of blobs that are no longer referenced by any live SST files. Also, valid blobs residing in blob files older than a cutoff get relocated to new files as they are encountered during compaction. Default value is <code>false</code>
+<li><code>CompactRangeOptions::blob_garbage_collection_policy</code> If set to kForce, RocksDB will override <code>enable_blob_file_garbage_collection</code> to true; if set to kDisable, RocksDB will override it to false, and kUseDefault leaves the setting in effect. This enables customers to both force-enable and force-disable GC when calling <code>CompactRange</code>. Default value is <code>kUseDefault</code>.
 
-<li><code>CompactRangeOptions::blob_garbage_collection_age_cutoff</code> The cutoff in terms of blob file age for garbage collection. <code>CompactRangeOptions::enable_blob_garbage_collection</code> has to be set in order for this option to have any effect. Default value is <code>0.25</code>
+<li><code>CompactRangeOptions::blob_garbage_collection_age_cutoff</code> If set to < 0 or > 1, RocksDB leaves <code>enable_blob_file_garbage_collection</code> from <code>ColumnFamilyOptions</code> in effect. Otherwise, it will override the user-provided setting. This enables customers to selectively override the age cutoff. Default value is <code>-1</code>.
 
 </ul>
 
