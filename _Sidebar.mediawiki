@@ -2,7 +2,7 @@
 * [[Home | RocksDB Wiki]]
 * [[RocksDB-Overview | Overview]]
 * [[RocksDB FAQ | RocksDB FAQ]]
-* [[Terminology|Terminology]]
+* [[Terminology|Terminology
 * [[Platform-Requirements| Requirements]]
 * [[RocksDB-Contribution-Guide|Contributors' Guide]]
 * [[RocksDB-Release-Methodology|Release Methodology]]
