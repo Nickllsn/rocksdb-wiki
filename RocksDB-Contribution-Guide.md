@@ -1,5 +1,5 @@
 # Ways to Contribute
-Other than contributing code changes, there're lots of other ways to contribute to the RocksDB community. For example:
+Othe than contributing code changes, there're lots of other ways to contribute to the RocksDB community. For example:
 * Add or update document, our github wiki is open for anyone to edit;
 * Answer questions on the [user group](https://groups.google.com/g/rocksdb), [stackoverflow](https://stackoverflow.com/questions/tagged/rocksdb), [facebook group](https://www.facebook.com/groups/rocksdb.dev/);
 * Report issue with detailed information, if possible attache a test with that;
