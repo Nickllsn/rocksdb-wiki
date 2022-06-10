@@ -286,7 +286,7 @@ Following are options affecting universal compactions:
 * options.target_file_size_base: effective if options.num_levels > 1. Files of levels other than level 0 will be cut to file size not larger than this threshold.
 * options.target_file_size_multiplier: it is effective, but we don't know a way to use this option in universal compaction that makes sense. So we don't recommend you to tune it.
 * options.compaction_options_universal.compression_size_percent - set to -1 to compress all sorted runs including those produced by memtable flushes. Set to a value greater than 0 to compress the larger sorted runs.
-* options.compaction_options_universal.allow_trivial_move - set to True to enable trivial moves during an initial bulk load that is done in key order. Consider setting compression_size_percent to -1 if compression is desired.
+* options.compaction_options_universal.allow_trivial_move - set to True to enable trivial moves during an initial bulk load that is done in key order. Trivial move will be triggered if input files are not overlapping and output level is not L0. If num_levels isn't large enough and a L0->L0 compaction is triggered, trivial move won't happen. Consider setting compression_size_percent to -1 if compression is desired.
 
 Following options **DO NOT** affect universal compactions:
 * options.max_bytes_for_level_base: only for level-based compaction
