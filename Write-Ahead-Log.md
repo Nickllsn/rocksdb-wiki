@@ -103,3 +103,5 @@ Transaction log iterator provides a way to replicate the data between RocksDB in
 [[Write Ahead Log File Format]]
 
 [[WAL Performance]]
+
+[[WAL Compression]]
