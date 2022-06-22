@@ -87,6 +87,10 @@ This config is self explanatory.
 Through `DBOptions::wal_filter`, users can provide a filter object to be invoked while processing WALs during recovery. 
 _Note: Not supported in ROCKSDB_LITE mode_
 
+#### DBOptions::wal_compression
+
+Compression algorithm to use for compressing WAL records. Default is ``kNoCompression```. See [[WAL Compression]] for more details.
+
 #### WriteOptions::disableWAL
 
 `WriteOptions::disableWAL` is useful when users rely on other logging or don't care about data loss.
