@@ -382,7 +382,7 @@ By default, we keep the data in memory in skiplist memtable and the data on disk
 
 Since one of the goals of RocksDB is to have different parts of the system easily pluggable, we support different implementations of both memtable and table format. You can supply your own memtable factory by setting <code>Options::memtable_factory</code> and your own table factory by setting <code>Options::table_factory</code>. For available memtable factories, please refer to <code>rocksdb/memtablerep.h</code> and for table factories to <code>rocksdb/table.h</code>. These features are both in active development and please be wary of any API changes that might break your application going forward.
 
-You can also read more about memtables [here](https://github.com/facebook/rocksdb/wiki/RocksDB-Basics#memtables) and [[here|MemTable]].
+You can also read more about memtable [[here|MemTable]].
 
 ## Performance
 
@@ -606,5 +606,5 @@ To set up RocksDB options:
 Details about the <code>rocksdb</code> implementation may be found in the following documents:
 * [RocksDB Overview and Architecture](https://github.com/facebook/rocksdb/wiki/RocksDB-Overview)
 * [Format of an immutable Table file](https://github.com/facebook/rocksdb/wiki/Rocksdb-Table-Format)
-* <a href="log_format.txt">Format of a log file</a>
+* [Format of a Write Ahead Log file](https://github.com/facebook/rocksdb/wiki/Write-Ahead-Log-File-Format)
 </ul>
