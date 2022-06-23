@@ -146,3 +146,8 @@ _**NOTE for future edits:** Please maintain entries in alphabetical order_
 
 **WriteUnprepared** A write policy in pessimistic transactions that avoid the need for larger memory buffers by writing data to the DB as they are sent by the transaction. See https://github.com/facebook/rocksdb/wiki/WritePrepared-Transactions
 
+**Base Level** The first level that is sorted, so typically it is level 1, but when [`level_compaction_dynamic_level_bytes`](https://github.com/facebook/rocksdb/blob/b52620ab0ea049cb0e6c17b09779065337662e01/include/rocksdb/advanced_options.h#L644) is enabled, it might not be true. It could be any lower level, as long as there's no data between level 0 and base level ([details](https://github.com/facebook/rocksdb/wiki/Leveled-Compaction#level_compaction_dynamic_level_bytes-is-true)).
+
+**Last Level** The last level is the lowest level in LSM tree, for example, if the [`num_levels`](https://github.com/facebook/rocksdb/blob/b52620ab0ea049cb0e6c17b09779065337662e01/include/rocksdb/advanced_options.h#L527) is 7, the level 6 is the last level.
+
+**Bottommost File** A SST file that doesn't overlap with any lower level files. So a bottommost file might not be the **Last Level** file, but the **Last Level** file is always a bottommost file.
