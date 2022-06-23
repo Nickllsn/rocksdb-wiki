@@ -54,5 +54,5 @@ For performance related questions, it may be helpful to check [[How to ask a per
 While RocksDB developers can also follow the troubleshooting advice for RocksDB users, a handful of other tools may be more suited writing new features or updating existing parts of the code.
 
 * `ROCKS_LOG_INFO` : print statements written to the RocksDB LOGs can come in very handy. This macro can be used virtually anywhere in the code base, and follow a syntax similar to `printf` statements: `ROCKS_LOG_INFO(db_options_.info_log, "Foo bar: %d", baz)` where `db_options_` is an `ImmutableDBOptions` object, `"Foo bar: %d"` is the printed statements, where `%d` is replaced by the integer value of `baz`.
-* `gdb` is an excellent, general debugging tool for C and C++. You can find many tutorials online (e.g.: [here](http://www.cs.toronto.edu/~krueger/csc209h/tut/gdb_tutorial.html)). To use `gdb` for RocksDB, compile the executable with the `DEBUG_LEVEL=0` to access certain internal variables commonly optimized by the compiler. 
+* `gdb` is an excellent, general debugging tool for C and C++. You can find many tutorials online (e.g.: [here](http://www.cs.toronto.edu/~krueger/csc209h/tut/gdb_tutorial.html)). To use `gdb` for RocksDB, compile the executable with the `DEBUG_LEVEL=2` to access certain internal variables commonly optimized by the compiler. 
 
