@@ -1,5 +1,7 @@
 A snapshot captures a point-in-time view of the DB at the time it's created. Snapshots do not persist across DB restarts.
 
+A snapshot is associated with an internal sequence number assigned by RocksDB when taking the snapshot without application intervention. By taking a snapshot, application registers an object with the DB so that the DB will preserve the point-in-time view at the specified sequence number. In most cases, if a key's sequence number is greater than the sequence number of the snapshot, then we know the key is invisible to the snapshot. If a key's sequence number is smaller than or equal to that of a snapshot, then the key is visible to the snapshot. Things can be more complex for `WritePreparedTxnDB` and `WriteUnpreparedTxnDB` which rely on `SnapshotCheckers` to perform more sophisticated visibility checking.
+
 We can associate rocksdb snapshots with user-specified timestamps, e.g. HLC. Since a snapshot is a volatile object representing a sequence number, timestamped snapshots establish an explicit bi-directional mapping between sequence numbers and timestamps. This is helpful because it allows applications to perform consistent reads on multiple rocksdb snapshots each of which is taken from a different RocksDB instance as long as the snapshots have the same timestamp. This is not possible in the past, because original snapshots/sequence numbers from different RocksDB instances are not comparable/related. Currently, this functionality is exposed to the layer of rocksdb transactions.
 
 Applications can take a timestamped snapshot with T when all writes that correspond to timestamps <= T have been acknowledged by RocksDB. Applications also need to ensure that any two timestamped snapshots should satisfy the following:
@@ -57,6 +59,7 @@ void TransactionDB::ReleaseTimestampedSnapshotsOlderThan(TxnTimestamp ts);
 ## Implementation
 
 ### Flush/compaction
+Both flush and compaction use `CompactionIterator` to process key-value pairs and determine if each key-value pair should be dropped or output to resulting file. `CompactionIterator` is aware of all the snapshots and ensures that the data visible to each snapshot is preserved.
 
 ### Representation
 
