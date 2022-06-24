@@ -22,7 +22,6 @@ SingleDelete is a new database operation. In contrast to the conventional Delete
 ```
 
 ## Notes
-* Callers have to ensure that `SingleDelete` only applies to a _key_ having not been deleted using `Delete()` or written using `Merge()`.  Mixing `SingleDelete()` operations with `Delete()` and `Merge()` can result in undefined behavior (other keys are not affected by this)
+* Callers have to ensure that `SingleDelete` only applies to a _key_ having not been deleted using `Delete()` or written using `Merge()`.  Mixing `SingleDelete()` operations with `Delete()` and `Merge()` can result in undefined behavior (other keys are not affected by this). If `CompactionIterator` sees a `SingleDelete` followed by a `Delete` for the same user key, an error message will be logged to the LOG file and compaction will fail.
 * `SingleDelete` is NOT compatible with cuckoo hash tables, which means you should not call `SingleDelete` if you set `options.memtable_factory` with [`NewHashCuckooRepFactory`](https://github.com/facebook/rocksdb/blob/522de4f59e6314698286cf29d8a325a284d81778/include/rocksdb/memtablerep.h#L325)
-* Consecutive single deletions are currently not allowed
-* Consider setting `write_options.sync = true`([Asynchronous Writes](https://github.com/facebook/rocksdb/wiki/Basic-Operations#asynchronous-writes))
+* Applications are not encouraged to issue multiple `SingleDelete` for the same key. However, it is possible for compaction to see multiple consecutive `SingleDelete` for the same user key in certain cases, e.g. (when write-prepared transaction is enabled). RocksDB internally is able to handle this case correctly by skipping the older `SingleDelete`s.
