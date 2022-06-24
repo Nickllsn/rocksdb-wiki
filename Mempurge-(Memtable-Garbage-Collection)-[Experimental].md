@@ -42,3 +42,7 @@ options.experimental_mempurge_threshold = 1.0; // Default value is 0.0 (no mempu
 When activating the MemPurge feature, we recommend to use a threshold value of `1.0`. Therefore, when the estimated amount of useful payload is inferior or equal to `experimental_mempurge_threshold`% (`1.0`=>100%) of a memtable size, we mempurge, else we flush.
 In practice, we don't see solid reasons why we would use a value different than `1.0` for `experimental_mempurge_threshold` when one wants to activate `MemPurge`.
 Note that, as explained in the "MemPurge Workflow" section: regardless of the `threshold`, if the mempurge output (the actual useful payload, not to be confused with the "estimated useful payload from the sampling") cannot be contained on a single memtable, the mempurge process is aborted and rerouted to a regular flush. Therefore, an `experimental_mempurge_threshold` value of more than `1.0` is only really used to counter any consistent biases in the sampling. In other words, inputing a value `>1.0` for `experimental_mempurge_threshold` is only really useful when the useful payload is consistently overestimated and therefore the Decider leads to more flushes than it should.
+
+# Important
+
+Note that the current implementation of the MemPurge feature is not compatible with atomic flushes. When `options.atomic_flush = true`, the mempurge option is ignored and the priority is given to atomic flushes.
