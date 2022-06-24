@@ -134,4 +134,4 @@ In addition to the BlobDB options above, consider tuning the following non-BlobD
 
 There is a couple of remaining features that are not yet supported by BlobDB; namely, we don’t currently support secondary instances and ingestion of blob files. We will continue to work on closing this gap.
 
-We also have further plans when it comes to performance. These include optimizing garbage collection, introducing a dedicated cache for blobs (work in progress #10156), improving iterator performance, and evolving the blob file format amongst others.
+We also have further plans when it comes to performance. These include optimizing garbage collection, introducing a dedicated cache for blobs (work in progress [#10156](https://github.com/facebook/rocksdb/issues/10156)), improving iterator performance, and evolving the blob file format amongst others.
