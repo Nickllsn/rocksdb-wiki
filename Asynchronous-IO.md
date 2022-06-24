@@ -20,3 +20,7 @@ Known limitations -
 * No parallelism across levels. The lookup in each LSM level will happen only after the previous level is finished.
 * No parallelism in L0.
 * This works best with larger batch sizes with IO bound workloads. CPU usage may increase due to the coroutine overhead.
+
+# Configuration
+
+Asynchronous IO for scans and MultiGet can be enabled by setting the ```async_io``` option in ```ReadOptions```. For MultiGet async IO, RocksDB has to be compiled using c++ 20 and ```-DUSE_COROUTINES``` compiler flag, and linked with [folly](https://github.com/facebook/folly).
