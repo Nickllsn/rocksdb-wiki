@@ -116,6 +116,10 @@ We expose the following BlobDB-related information via the `EventListener` inter
 * File-level information: RocksDB notifies the listener about events related to the lifecycle of any given blob file through the functions `OnBlobFileCreationStarted`, `OnBlobFileCreated`, and `OnBlobFileDeleted`.
 * Operation-level information: the `OnFile*Finish` notifications are also supported for blob files.
 
+### Manual compactions
+
+When using the `CompactRange` API, it is possible for users to temporarily override the garbage collection options. Note that these overrides affect only the given manual compaction. An example use case for this would be doing a full key-space manual compaction with the garbage collection age cutoff set to 1.0 (100%) in order to eliminate all garbage both from the LSM tree and the blob files and minimize the space occupied by the database. See more details about these `CompactRange` options [here](https://github.com/facebook/rocksdb/wiki/Manual-Compaction#compactrange).
+
 ## Performance tuning
 
 In terms of compaction styles, we recommend using leveled compaction with BlobDB. The rationale behind universal compaction in general is to provide lower write amplification at the expense of higher read amplification; however, according to our benchmarks, BlobDB can provide very low write amp and good read performance with leveled compaction. Therefore, there is really no reason to take the hit in read performance that comes with universal compaction.
