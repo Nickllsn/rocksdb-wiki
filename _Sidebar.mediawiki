@@ -39,6 +39,7 @@
 *** [[Write Ahead Log File Format | Write Ahead Log File Format]]
 *** [[WAL Recovery Modes | WAL Recovery Modes]]
 *** [[WAL Performance]]
+*** [[WAL Compression]]
 ** [[MANIFEST | MANIFEST]]
 ** [[Track-WAL-in-MANIFEST | Track WAL in MANIFEST]]
 * [[Block-Cache | Block Cache]]
