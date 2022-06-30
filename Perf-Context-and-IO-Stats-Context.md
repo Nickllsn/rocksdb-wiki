@@ -63,6 +63,15 @@ We are giving some typical examples of how to use those stats to solve your prob
 
 In many setting of RocksDB, we rely on OS page cache to reduce I/O from the device. In fact, in the most common hardware setting, we suggest users tune the OS page cache size to be large enough to hold all the data except the last level so that we can limit a ready query to issue no more than one I/O. With this setting, we will issue multiple file system calls but at most one of them end up with reading from the device. To verify whether, it is the case, we can use counter `block_read_time` to see whether total time spent on reading the blocks from file system is expected.
 
+#### Blob Cache
+
+- `blob_cache_hit_count`: how many times we read blobs from blob cache
+- `blob_read_count`: how many times we have to read blobs from the file system (either blob cache is disabled or it is a cache miss). We can evaluate the blob cache efficiency by looking at the two counters (`blob_cache_hit_count` and `blob_read_count`) over time.
+- `blob_read_byte`: how many total bytes of blob records we read from the file system. It is important when measuring the performance of blobs of different sizes.
+- `blob_read_time`: how long we take to read a blob. Note: not applicable to `MultiGetBlob()`.
+- `blob_checksum_time`: how long we take to verify a blob.
+- `blob_decompress_time`: how long we take to decompress a blob.
+
 #### Tombstones
 When deleting a key, RocksDB simply puts a marker, called tombstone to memtable. The original value of the key will not be removed until we compact the files containing the keys with the tombstone. The tombstone may even live longer even after the original value is removed. So if we have lots of consecutive keys deleted, a user may experience slowness when iterating across these tombstones. Counters `internal_delete_skipped_count` tells us how many tombstones we skipped. `internal_key_skipped_count` covers some other keys we skip.
 
