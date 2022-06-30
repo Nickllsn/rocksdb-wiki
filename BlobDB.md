@@ -98,6 +98,9 @@ We support the following BlobDB-related properties:
 * `rocksdb.live-blob-file-size`: the total size of all blob files in the current Version.
 * `rocksdb.live-blob-file-garbage-size`: the total amount of garbage in all blob files in the current Version.
 * `rocksdb.estimate-live-data-size`: this is a non-BlobDB specific property that was extended to also consider the live data bytes residing in blob files (which can be computed exactly by subtracting garbage bytes from total bytes and summing over all blob files in the current Version).
+* `rocksdb.blob-cache-capacity`: blob cache capacity.
+* `rocksdb.blob-cache-usage`: the memory size for the entries residing in blob cache.
+* `rocksdb.blob-cache-pinned-usage`: the memory size for the entries being pinned in blob cache.
 
 ### Metadata APIs
 
