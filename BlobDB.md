@@ -88,6 +88,8 @@ As mentioned above, BlobDB now also supports compaction filters. Key-value separ
 The integrated implementation supports the tickers `BLOB_DB_BLOB_FILE_BYTES_{READ,WRITTEN}`, `BLOB_DB_BLOB_FILE_SYNCED`, and `BLOB_DB_GC_{NUM_KEYS,BYTES}_RELOCATED`, as well as the histograms `BLOB_DB_BLOB_FILE_{READ,WRITE,SYNC}_MICROS` and `BLOB_DB_(DE)COMPRESSION_MICROS`. Note that the vast majority of the legacy BlobDB's tickers/histograms are not applicable to the new implementation, since they e.g. pertain to calling dedicated BlobDB APIs (which the integrated BlobDB does not have) or are tied to the legacy BlobDB's design of writing blob files synchronously when a write API is called. Such statistics are marked "legacy BlobDB only" in
 `statistics.h`.
 
+For integrated BlobDB, we add new tickers `BLOB_DB_CACHE_MISS`, `BLOB_DB_CACHE_HIT`, `BLOB_DB_CACHE_ADD`, `BLOB_DB_CACHE_ADD_FAILURES`, `BLOB_DB_CACHE_BYTES_READ` and `BLOB_DB_CACHE_BYTES_WRITE` for blob cache.
+
 ### DB properties
 
 We support the following BlobDB-related properties:
