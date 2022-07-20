@@ -42,7 +42,8 @@
 *** [[WAL Compression]]
 ** [[MANIFEST | MANIFEST]]
 ** [[Track-WAL-in-MANIFEST | Track WAL in MANIFEST]]
-* [[Block-Cache | Block Cache]]
+* '''Cache'''
+** [[Block-Cache | Block Cache]]
 * [[Write-Buffer-Manager | Write Buffer Manager]]
 * [[Compaction | Compaction]]
 ** [[Leveled Compaction]]
