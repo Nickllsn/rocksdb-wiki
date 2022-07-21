@@ -6,11 +6,12 @@ To build a concrete `SecondaryCache`, you need to prepare the implementations of
 * The callbacks in `CacheItemHelper` must be implemented for saving items to and restoring them from the secondary cache.
 * `SecondaryCache` includes the essential abstract functions of the secondary cache.
 
-To integrate the secondary cache into the primary cache, a `SecondaryCache` can be configured by adding a pointer to it in `LRUCacheOptions`.  
+To integrate the secondary cache with the primary cache, a `SecondaryCache` can be configured by adding a pointer to it in `LRUCacheOptions`.  
 
 # CompressedSecondaryCache
+`CompressedSecondaryCache` 
 
-## Usage
+
 
 
 # References
