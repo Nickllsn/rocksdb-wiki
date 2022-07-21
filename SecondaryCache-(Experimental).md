@@ -1,9 +1,17 @@
-`SecondaryCache` is the interface for caching blocks on a secondary tier, which can be a non-volatile media or alternate forms of caching such as compressed data. It can be viewed as an extension of RocksDB’s current volatile block cache. The RocksDB team has created two concrete implementations of `SecondaryCache`, a `Cachelib` based implementation on non-volatile media and a `LRUCache` based implementation (`CompressedSecondaryCache`) on DRAM.      
+`SecondaryCache` is the interface for caching blocks on a secondary tier, which can be a non-volatile media or alternate forms of caching such as compressed data. The purpose of the secondary cache is to support other ways of caching the object, such as persistent or compressed data. It can be viewed as an extension of RocksDB’s current volatile block cache. The RocksDB team has created two concrete implementations of `SecondaryCache`, a `Cachelib` based implementation on non-volatile media and a `LRUCache` based implementation (`CompressedSecondaryCache`) on DRAM.      
 
 # APIs
-[This blog](http://rocksdb.org/blog/2021/05/27/rocksdb-secondary-cache.html) includes the introduction to the APIs.
+To build a concrete `SecondaryCache`, you need to prepare the implementations of `SecondaryCacheResultHandle`, `SecondaryCache`, and some callbacks. Their details can be found in `secondary_cache.h` and `cache.h`.
+* `SecondaryCacheResultHandle` refers to an item in the secondary cache. 
+* The callbacks in `CacheItemHelper` must be implemented for saving items to and restoring them from the secondary cache.
+* `SecondaryCache` includes the essential abstract functions of the secondary cache.
 
+To integrate the secondary cache into the primary cache, a `SecondaryCache` can be configured by adding a pointer to it in `LRUCacheOptions`.  
 
 # CompressedSecondaryCache
 
 ## Usage
+
+
+# References
+[This blog](http://rocksdb.org/blog/2021/05/27/rocksdb-secondary-cache.html) includes the initial introduction to `SecondaryCache`.
