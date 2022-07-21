@@ -9,10 +9,9 @@ To build a concrete `SecondaryCache`, you need to prepare the implementations of
 To integrate the secondary cache with the primary cache, a `SecondaryCache` can be configured by adding a pointer to it in `LRUCacheOptions`.  
 
 # CompressedSecondaryCache
-`CompressedSecondaryCache` 
-
-
-
+`CompressedSecondaryCache` leverages compression libraries (e.g. LZ4) to compress items and stores the compressed blocks into an `LRUCache`. User can create a secondary cache instance by calling `NewCompressedSecondaryCache`. The options can be passed in respectively or together in `CompressedSecondaryCacheOptions`. The options extend `LRUCacheOptions` by adding the following two options for compression.
+* `compression_type`: The compression method (if any) that is used to compress data.
+* `compress_format_version`: The format version needed by some compression methods.    
 
 # References
 [This blog](http://rocksdb.org/blog/2021/05/27/rocksdb-secondary-cache.html) includes the initial introduction to `SecondaryCache`.
