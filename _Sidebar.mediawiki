@@ -44,6 +44,7 @@
 ** [[Track-WAL-in-MANIFEST | Track WAL in MANIFEST]]
 * '''Cache'''
 ** [[Block-Cache | Block Cache]]
+** [[SecondaryCache-(Experimental) | SecondaryCache (Experimental)]]
 * [[Write-Buffer-Manager | Write Buffer Manager]]
 * [[Compaction | Compaction]]
 ** [[Leveled Compaction]]
