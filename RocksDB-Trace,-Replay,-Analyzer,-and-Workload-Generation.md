@@ -298,7 +298,7 @@ The trace analyzer options
       Output the query correlations between the pairs of query types listed in
       the parameter, input should select the operations from:
       get, put, delete, single_delete, rangle_delete, merge. No space between
-      the pairs separated by commar. Example: =[get,get]... It will print out
+      the pairs separated by comma. Example: =[get,get]... It will print out
       the number of pairs of 'A after B' and the average time interval between
       the two query.) type: string default: ""
     -print_overall_stats ( Print the stats of the whole trace, like total
