@@ -62,7 +62,7 @@ Each `Put` has a flag, set via `WriteOptions`, which specifies whether or not th
 Internally, RocksDB uses a batch-commit mechanism to batch transactions into the log so that it can potentially commit multiple transactions using a single `fsync` call.
 
 #### Data Checksuming
-RocksDB uses a checksum to detect corruptions in storage. These checksums are for each SST file block (typically between `4K` to `128K` in size). A block, once written to storage, is never modified. RocksDB also maintains a [[Full File Checksum]].
+RocksDB uses a checksum to detect corruptions in storage. These checksums are for each SST file block (typically between `4K` to `128K` in size). A block, once written to storage, is never modified. RocksDB also maintains a [[Full File Checksum]] and optionally [per key-value checksum](http://rocksdb.org/blog/2022/07/18/per-key-value-checksum.html).
 
 RocksDB dynamically detects and utilizes CPU checksum offload support. 
 
