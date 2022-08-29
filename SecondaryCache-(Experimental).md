@@ -11,7 +11,22 @@ To integrate the secondary cache with the primary cache, a `SecondaryCache` can 
 # CompressedSecondaryCache
 `CompressedSecondaryCache` leverages compression libraries (e.g. LZ4) to compress items and stores the compressed blocks into an `LRUCache`. User can create a secondary cache instance by calling `NewCompressedSecondaryCache`. The options can be passed in respectively or together in `CompressedSecondaryCacheOptions`. The options extend `LRUCacheOptions` by adding the following two options for compression.
 * `compression_type`: The compression method (if any) that is used to compress data.
-* `compress_format_version`: The format version needed by some compression methods.    
+* `compress_format_version`: The format version needed by some compression methods.   
+## Example 1:
+```
+CompressedSecondaryCacheOptions secondary_cache_opts;
+secondary_cache_opts.capacity = sec_cache_capacity;
+LRUCacheOptions lru_cache_opts(cache_capacity);
+lru_cache_opts.secondary_cache = NewCompressedSecondaryCache(secondary_cache_opts);
+std::shared_ptr<Cache> cache = NewLRUCache(lru_cache_opts);
+```
+
+## Example 2:
+```
+LRUCacheOptions lru_cache_opts(cache_capacity);
+lru_cache_opts.secondary_cache = NewCompressedSecondaryCache(secondary_cache_capacity);
+std::shared_ptr<Cache> cache = NewLRUCache(lru_cache_opts);
+```
 
 # References
 [This blog](http://rocksdb.org/blog/2021/05/27/rocksdb-secondary-cache.html) includes the initial introduction to `SecondaryCache`.
