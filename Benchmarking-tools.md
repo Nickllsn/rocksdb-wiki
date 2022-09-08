@@ -352,7 +352,7 @@ USAGE:
       	--dump_malloc_stats
       	--num_multi_db
       ) type: string default: ""
-    -perf_level (Level of perf collection) type: int32 default: 1
+    -perf_level (Level of perf collection for PerfContext) type: int32 default: 1
     -pin_l0_filter_and_index_blocks_in_cache (Pin index/filter blocks of L0
       files in block cache.) type: bool default: false
     -pin_slice (use pinnable slice for point lookup) type: bool default: true
