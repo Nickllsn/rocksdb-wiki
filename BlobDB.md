@@ -48,7 +48,7 @@ In terms of functionality, BlobDB is near feature parity with vanilla RocksDB. I
 * per-file checksums
 * SST file manager integration for tracking and rate-limited deletion of blob files
 * blob file cache of frequently used blob files
-* blob cache of frequently used blobs
+* blob cache of frequently used blobs (including support for cache warming and using a secondary cache)
 * statistics
 * DB properties
 * metadata APIs: `GetColumnFamilyMetaData`, `GetAllColumnFamilyMetaData`, and `GetLiveFilesStorageInfo`
