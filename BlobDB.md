@@ -150,6 +150,6 @@ In addition to the BlobDB options above, consider tuning the following non-BlobD
 
 ## Future work
 
-There is a couple of remaining features that are not yet supported by BlobDB; namely, we don’t currently support secondary instances and ingestion of blob files. We will continue to work on closing this gap.
+There is a couple of remaining features that are not yet supported by BlobDB; namely, we don’t currently support secondary instances and ingestion of blob files. Also, some newer features (e.g. tiered storage) might not support BlobDB yet. We will continue to work on closing these gaps.
 
 We also have further plans when it comes to performance. These include improving iterator performance and evolving the blob file format amongst others.
