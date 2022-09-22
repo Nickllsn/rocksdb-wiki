@@ -92,6 +92,10 @@ The integrated implementation supports the tickers `BLOB_DB_BLOB_FILE_BYTES_{REA
 
 For integrated BlobDB, we add new tickers `BLOB_DB_CACHE_MISS`, `BLOB_DB_CACHE_HIT`, `BLOB_DB_CACHE_ADD`, `BLOB_DB_CACHE_ADD_FAILURES`, `BLOB_DB_CACHE_BYTES_READ` and `BLOB_DB_CACHE_BYTES_WRITE` for blob cache.
 
+### Performance context
+
+See details [here](https://github.com/facebook/rocksdb/wiki/Perf-Context-and-IO-Stats-Context#blob-cache).
+
 ### DB properties
 
 We support the following BlobDB-related properties:
