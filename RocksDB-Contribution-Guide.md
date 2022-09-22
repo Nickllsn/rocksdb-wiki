@@ -99,6 +99,31 @@ To run `llvm`'s analyzer, run
 ```
 make analyze
 ```
+# Folly Integration
+
+RocksDB supports integration with (Folly)[https://github.com/facebook/folly] in order to provide certain features, such as better ```LRUCache``` locking using ```folly::DistributedMutex```, faster hash tables using ```folly::F14FastMap```, async IO in ```MultiGet``` using folly coroutines etc. This is experimental as of now and can be enabled as follows -
+
+## Checkout and build folly
+This is a pre-requisite and is only required once.
+
+```
+make checkout_folly
+make build_folly
+```
+
+## Build RocksDB with folly integration enabled
+There are several flavors of folly integration. The coroutines functionality requires gcc 10 or newer, and cmake.
+
+Build with full folly integration, including coroutines -
+```
+CC=gcc-10 CXX=g++-10 mkdir build && cd build && cmake -DUSE_COROUTINES=1 -DWITH_GFLAGS=1 -DROCKSDB_BUILD_SHARED=0 .. && make -j
+```
+
+Build with partial folly integration (no coroutines) (requires gcc 7 or newer) -
+```
+USE_FOLLY=1 make -j
+```
+
 # Code Style
 
 RocksDB follows _Google C++ Style_: https://google.github.io/styleguide/cppguide.html  Note: a common pattern in existing RocksDB code is using non-nullable `Type*` for output parameters, in [the old Google C++ Style](https://stackoverflow.com/questions/26441220/googles-style-guide-about-input-output-parameters-as-pointers), but this guideline [has changed](https://github.com/google/styleguide/commit/7a7a2f510efe7d7fc#diff-bcadcf8be931ffdd5d6a65c60c266039cf1f96b7f35bfb772662db811214c5a0R1713). [The new guideline](https://google.github.io/styleguide/cppguide.html#Inputs_and_Outputs) prefers (non-const) references for output parameters.
