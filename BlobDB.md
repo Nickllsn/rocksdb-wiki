@@ -110,6 +110,8 @@ We support the following BlobDB-related properties:
 * `rocksdb.blob-cache-usage`: the memory size for the entries residing in blob cache.
 * `rocksdb.blob-cache-pinned-usage`: the memory size for the entries being pinned in blob cache.
 
+Note that the properties `rocksdb.blob-cache-capacity`, `rocksdb.blob-cache-usage`, and `rocksdb.blob-cache-pinned-usage` simply return the capacity, usage, and pinned usage of the blob cache object. This means that if you use a shared block/blob cache, the usage values returned will include the memory footprint of both blocks and blobs.
+
 ### Metadata APIs
 
 For BlobDB, the `ColumnFamilyMetaData` structure has been extended with the following information:
