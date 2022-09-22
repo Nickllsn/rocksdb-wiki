@@ -146,9 +146,10 @@ In addition to the BlobDB options above, consider tuning the following non-BlobD
 * `writable_file_max_buffer_size`: buffer size used when writing SST and blob files. Increasing it results in larger I/Os, which might be beneficial on certain types of storage.
 * `max_background_flushes`, `max_background_compactions`, and corresponding thread pool sizes: one thing to keep in mind here is that while flushes write roughly the same amount of data with or without BlobDB, compactions can be much more lightweight with BlobDB than without
  (unless heavy garbage collection is involved). Thus, it might make sense to allow relatively more parallel flushes, and relatively fewer parallel compactions.
+* `high_pri_pool_ratio` and `low_pri_pool_ratio` in `LRUCacheOptions`: ratio of the high and low priority pools in the LRU cache, respectively. When using a shared block/blob cache, having these dedicated pools can improve performance by making it more likely that more valuable SST blocks can remain in the cache, or, looking at it the other way, less valuable blobs get evicted sooner.
 
 ## Future work
 
 There is a couple of remaining features that are not yet supported by BlobDB; namely, we don’t currently support secondary instances and ingestion of blob files. We will continue to work on closing this gap.
 
-We also have further plans when it comes to performance. These include optimizing garbage collection, introducing a dedicated cache for blobs (work in progress [#10156](https://github.com/facebook/rocksdb/issues/10156)), improving iterator performance, and evolving the blob file format amongst others.
+We also have further plans when it comes to performance. These include improving iterator performance and evolving the blob file format amongst others.
