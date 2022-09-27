@@ -108,7 +108,7 @@
 ** [[Two-Phase-Commit-Implementation | Two Phase Commit]]
 ** [[Iterator-Implementation | Iterator's Implementation]]
 ** [[Simulation-Cache | Simulation Cache]]
-** [[Persistent Read Cache | Persistent Read Cache]]
+** [[[To Be Deprecated] Persistent Read Cache | [To Be Deprecated] Persistent Read Cache]]
 ** [[DeleteRange-Implementation | DeleteRange Implementation]]
 ** [[unordered_write | unordered_write]]
 * '''Extending RocksDB'''
