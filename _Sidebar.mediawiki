@@ -72,6 +72,7 @@
 * [[Full-File-Checksum-and-Checksum-Handoff | Full File Checksum and Checksum Handoff]]
 * [[Background Error Handling]]
 * [[Allocating-Some-Indexes-and-Bloom-Filters-using-Huge-Page-TLB | Huge Page TLB Support]]
+* [[Tiered-Storage-(Experimental) | Tiered Storage (Experimental)]]
 * '''Logging and Monitoring'''
 ** [[Logger | Logger]]
 ** [[Statistics | Statistics]]
