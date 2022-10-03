@@ -275,12 +275,12 @@ DYLD_INSERT_LIBRARIES=/Applications/Xcode.app/Contents/Developer/Toolchains/Xcod
 "interceptors not installed" && 0
 ```
 
-Then you need to fist execute:
+Then you need to first execute:
 ```
-$ export DYLD_INSERT_LIBRARIES=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/8.1.0/lib/darwin/libclang_rt.asan_osx_dynamic.dylib
+$ export 
+DYLD_INSERT_LIBRARIES=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/14.0.0/lib/darwin/libclang_rt.asan_osx_dynamic.dylib
 ```
-
-NOTE: Also: https://bugs.llvm.org/show_bug.cgi?id=31861
+NOTE [bug](https://bugs.llvm.org/show_bug.cgi?id=31861) that this MAY NOT WORK on the command line, but in which case set `DYLD_INSERT_LIBRARIES` in the environment of your *IntelliJ* run configuration, and try that.
 
 If ASAN detects an issue, you will see output similar to the following:
 ```bash
