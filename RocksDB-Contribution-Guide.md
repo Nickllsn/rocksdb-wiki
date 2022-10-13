@@ -101,7 +101,7 @@ make analyze
 ```
 # Folly Integration
 
-RocksDB supports integration with (Folly)[https://github.com/facebook/folly] in order to provide certain features, such as better ```LRUCache``` locking using ```folly::DistributedMutex```, faster hash tables using ```folly::F14FastMap```, async IO in ```MultiGet``` using folly coroutines etc. This is experimental as of now and can be enabled as follows -
+RocksDB supports integration with [Folly](https://github.com/facebook/folly) in order to provide certain features, such as better ```LRUCache``` locking using ```folly::DistributedMutex```, faster hash tables using ```folly::F14FastMap```, async IO in ```MultiGet``` using folly coroutines etc. This is experimental as of now and can be enabled as follows -
 
 ## Checkout and build folly
 This is a pre-requisite and is only required once.
