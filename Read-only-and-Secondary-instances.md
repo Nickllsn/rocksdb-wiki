@@ -21,7 +21,7 @@ On the Primary Instance, all the flushed data will be in the SST files and the u
 Read-only Instance does not have support to catch-up with the Primary Instance. 
 
 Secondary Instance supports ability to catch-up with the Primary - users have to call `TryCatchupWithPrimary()` to catchup with the Primary. On this call, the Secondary Instance:
-* Catches up with the MANIFEST changes (SST file additions/deletions). Based on the latest MANIFEST information, it closes obsoleted SST files and opens the new SST files.
+* Catches up with the MANIFEST changes (SST file additions/deletions). Based on the latest MANIFEST information, it closes obsolete SST files and opens the new SST files.
 * Drops old memtables and recreates its memtables based on the current WAL contents
 * Checks for Column families that were dropped on the Primary after the Secondary was created or after previous invocation of this call. However, if the Secondary does not delete the corresponding column family handle(s), the data of that column family is still accessible to the Secondary
 
