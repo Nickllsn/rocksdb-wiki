@@ -119,7 +119,7 @@ make build_folly
 ```
 
 ## Build RocksDB with folly integration enabled
-There are several flavors of folly integration. The coroutines functionality requires gcc 10 or newer, and cmake.
+There are several flavors of folly integration. The coroutines functionality requires gcc 10 or newer, and cmake. The cmake command lines below are for an optimized build. Search cmake docs to learn about CMAKE_BUILD_TYPE if you want a debug build.
 
 Build with full folly integration, including coroutines but without compression libraries
 ```
