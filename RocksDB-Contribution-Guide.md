@@ -103,6 +103,13 @@ make analyze
 
 RocksDB supports integration with [Folly](https://github.com/facebook/folly) in order to provide certain features, such as better ```LRUCache``` locking using ```folly::DistributedMutex```, faster hash tables using ```folly::F14FastMap```, async IO in ```MultiGet``` using folly coroutines etc. This is experimental as of now and can be enabled as follows -
 
+## Install dependencies
+
+This list is likely incomplete, but on Ubuntu I did:
+```
+sudo apt-get install openssl libssl-dev autoconf
+```
+
 ## Checkout and build folly
 This is a pre-requisite and is only required once.
 
@@ -114,9 +121,14 @@ make build_folly
 ## Build RocksDB with folly integration enabled
 There are several flavors of folly integration. The coroutines functionality requires gcc 10 or newer, and cmake.
 
-Build with full folly integration, including coroutines -
+Build with full folly integration, including coroutines but without compression libraries
 ```
-CC=gcc-10 CXX=g++-10 mkdir build && cd build && cmake -DUSE_COROUTINES=1 -DWITH_GFLAGS=1 -DROCKSDB_BUILD_SHARED=0 .. && make -j
+CC=gcc-10 CXX=g++-10 mkdir -p build && cd build && cmake -DUSE_COROUTINES=1 -DWITH_GFLAGS=1 -DROCKSDB_BUILD_SHARED=0 .. && make -j
+```
+
+Build with full folly integration, including coroutines and lz4 and zstd compression libraries but without setting CC or CXX paths
+```
+CC=gcc-10 CXX=g++-10 mkdir -p build && cd build && cmake -DWITH_LZ4=1 -DWITH_ZSTD=1 -DUSE_COROUTINES=1 -DWITH_GFLAGS=1 -DROCKSDB_BUILD_SHARED=0 .. && make -j
 ```
 
 Build with partial folly integration (no coroutines) (requires gcc 7 or newer) -
