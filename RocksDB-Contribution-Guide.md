@@ -123,12 +123,12 @@ There are several flavors of folly integration. The coroutines functionality req
 
 Build with full folly integration, including coroutines but without compression libraries
 ```
-CC=gcc-10 CXX=g++-10 mkdir -p build && cd build && cmake -DUSE_COROUTINES=1 -DWITH_GFLAGS=1 -DROCKSDB_BUILD_SHARED=0 .. && make -j
+CC=gcc-10 CXX=g++-10 mkdir -p build && cd build && cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DUSE_COROUTINES=1 -DWITH_GFLAGS=1 -DROCKSDB_BUILD_SHARED=0 .. && make -j
 ```
 
 Build with full folly integration, including coroutines and lz4 and zstd compression libraries but without setting CC or CXX paths
 ```
-mkdir -p build && cd build && cmake -DWITH_LZ4=1 -DWITH_ZSTD=1 -DUSE_COROUTINES=1 -DWITH_GFLAGS=1 -DROCKSDB_BUILD_SHARED=0 .. && make -j
+mkdir -p build && cd build && cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_LZ4=1 -DWITH_ZSTD=1 -DUSE_COROUTINES=1 -DWITH_GFLAGS=1 -DROCKSDB_BUILD_SHARED=0 .. && make -j
 ```
 
 Build with partial folly integration (no coroutines) (requires gcc 7 or newer) -
