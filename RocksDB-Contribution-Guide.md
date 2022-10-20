@@ -111,7 +111,7 @@ sudo apt-get install openssl libssl-dev autoconf
 ```
 
 ## Checkout and build folly
-This is a pre-requisite and is only required once.
+This is a pre-requisite and is only required once. The build_folly step uses about 4G of space in /tmp.
 
 ```
 make checkout_folly
