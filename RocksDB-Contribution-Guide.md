@@ -126,9 +126,9 @@ Build with full folly integration, including coroutines but without compression 
 CC=gcc-10 CXX=g++-10 mkdir -p build && cd build && cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DUSE_COROUTINES=1 -DWITH_GFLAGS=1 -DROCKSDB_BUILD_SHARED=0 .. && make -j
 ```
 
-Build with full folly integration, including coroutines and lz4 and zstd compression libraries but without setting CC or CXX paths
+Build only db_bench full folly integration, including coroutines and lz4 and zstd compression libraries but without setting CC or CXX paths. This avoids the time and space needed to compile all binaries.
 ```
-mkdir -p build && cd build && cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_LZ4=1 -DWITH_ZSTD=1 -DUSE_COROUTINES=1 -DWITH_GFLAGS=1 -DROCKSDB_BUILD_SHARED=0 .. && make -j
+mkdir -p build && cd build && cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DWITH_LZ4=1 -DWITH_ZSTD=1 -DUSE_COROUTINES=1 -DWITH_GFLAGS=1 -DROCKSDB_BUILD_SHARED=0 .. && make -j db_bench
 ```
 
 Build with partial folly integration (no coroutines) (requires gcc 7 or newer) -
