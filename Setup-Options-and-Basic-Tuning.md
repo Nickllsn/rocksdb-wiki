@@ -100,8 +100,7 @@ Below are a number of options, where we feel the values set achieve reasonable o
 
 ```c++
 cf_options.level_compaction_dynamic_level_bytes = true;
-options.max_background_compactions = 4;
-options.max_background_flushes = 2;
+opts.max_background_jobs = 6;
 options.bytes_per_sync = 1048576;
 options.compaction_pri = kMinOverlappingRatio;
 table_options.block_size = 16 * 1024;
