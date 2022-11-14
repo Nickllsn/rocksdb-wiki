@@ -90,7 +90,7 @@ We can convert the generated binary trace file into human readable trace file in
 | Column family name | string   | |
 | Level | unsigned long  | The LSM tree level of this block. |
 | SST file number | unsigned long     | The SST file this block belongs to. | 
-| Caller |  See [Caller](https://github.com/facebook/rocksdb/blob/main/table/table_reader_caller.h) | The caller that accesses this block, e.g., Get, Iterator, Compaction, etc. |
+| Caller |  See [Caller](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/table_reader_caller.h) | The caller that accesses this block, e.g., Get, Iterator, Compaction, etc. |
 | No insert | 0: do not insert the block upon a miss <br> 1: insert the block upon a cache miss   |  | 
 | Get ID | unsigned long | A unique ID associated with the Get request. |
 | Get key ID | unsigned long | The referenced key of the Get request. |
