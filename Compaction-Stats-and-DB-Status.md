@@ -1,4 +1,4 @@
-** Where to find it?
+Where to find it?
 You can find compaction stats in following ways:
 1. RocksDB dump statistics to LOG file every `stats_dump_period_sec` seconds. This is 600 by default, which means that stats will be dumped every 10 minutes in LOG files.
 2. You can get the same data in the application by calling `db->GetProperty("rocksdb.stats");`
