@@ -14,6 +14,11 @@ At present, `DB::Get()`, `DB::NewIterator()`, `DB::Put()`, `DB::Delete()`, `DB::
 
 At `DB` layer, a user-defined timestamp is a byte array. In contrast, we have made the choice of using `uint64_t` to represent a timestamp used by `Transaction` because it meets the requirements of major use cases and `Transaction` relies on `TransactionDB` which is a layer above `DB`.
 
+### Timestamp-sequence ordering constraint
+For any two internal keys of the same user key, (key, ts1, seq1) and (key, ts2, seq2)
+- If seq1 < seq2, then ts1 <= ts2
+- If ts1 < ts2, then seq1 < seq2
+
 ## Timestamp-aware comparator
 The `Comparator` class has a few virtual methods related to user-defined timestamps. By implementing these virtual methods, applications can make a subclass of `Comparator` capable of comparing timestamps. For example, the following code snippet shows a comparator capable of comparing timestamps as unsigned 64-bit integers.
 ```
@@ -79,6 +84,16 @@ db->Delete(WriteOptions(), key, ts);
 When using `DB::SingleDelete` with user timestamp, the user needs to pass an additional argument `ts`.
 ```
 db->SingleDelete(WriteOptions(), key, ts);
+```
+## DB::DeleteRange()
+When using `DB::DeleteRange` with user timestamp, the user needs to pass an additional argument `ts`.
+```
+db->DeleteRange(WriteOptions, begin_key, end_key, ts);
+```
+## DB::Merge()
+When using `DB::Merge` with user timestamp, the user needs to pass an additional argument `ts`.
+```
+db->Merge(WriteOptions(), key, ts, value);
 ```
 ## WriteBatch and DB::Write()
 When using `DB::Write` API, the user needs to create a `WriteBatch` specifying the size (in bytes) of the timestamps of the default column family.
