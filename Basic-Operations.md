@@ -134,7 +134,7 @@ Or
   }
   values.resize(keys.size());
 
-  std::vector<Status> statuses = db->MultiGet(ReadOptions(), column_families, keys, values);
+  std::vector<Status> statuses = db->MultiGet(ReadOptions(), column_families, keys, &values);
 ```
 
 For a more in-depth discussion of performance benefits of using MultiGet, see [[MultiGet Performance]].
