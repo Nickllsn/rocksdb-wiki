@@ -40,5 +40,5 @@ Internally, the file temperature information is tracked by the Manifest file: ht
 ### 1. Key-range base hot/cold data
 Currently, only time based hot/cold data separation is supported, which assumes the new data is hot. Which may not be the case, in some case, the specified key range is hotter than other. It maybe supported in the future (currently, as a workaround, the user could separate the hot and cold key-ranges into different column families if it's possible.)
 
-### 2. Tiered Compaction only support universal compaction
+### 2. Tiered Storage only support universal compaction
 Universal compaction is more likely to compact recent inserted data to the cold tier (the last level), so the tiered compaction feature is first adapted universal compaction. For level compaction, it may cause infinite auto compaction if majority of data is hot, which cause large penultimate level which has compaction score > 1. But compaction is unable to place the data to the last level as majority of the data is hot. A improved compaction score calculation needs to be introduced for level compaction.
