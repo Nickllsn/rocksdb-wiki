@@ -100,7 +100,7 @@ With the new Merge operation, we actually need to look backward. And how far do 
 
 For the above example, Get should return something like:
 
-`Merge(...Merge(Merge(operand(OP2), operand(OP3)), operand(OP4)..., operand(OPk))))`
+`Merge(...Merge(Merge(operand(OP2), operand(OP3)), operand(OP4))..., operand(OPk))`
 
 Internally, RocksDB traverses the key history from new to old. The internal data structures for RocksDB support a nice "binary-search" style Seek function. So, provided a sequence number, it can actually return: k = max(i) {seq(OPi) <= Get.seq} relatively efficiently. Then, beginning with OPk, it will iterate through history from new to old as mentioned until a Put/Delete is found.
 
