@@ -30,17 +30,16 @@ Not all WBWI functions are supported in both modes, see the table below:
 | Put                 | Yes                 | Yes                |
 | Delete              | Yes                 | Yes                |
 | DeleteRange         | No                  | No                 |
-| Merge               | Yes (1)             | Yes (1)            |
-| GetFromBatch        | Yes (2)             | Yes (3)            |
-| GetFromBatchAndDB   | Yes (4)             | Yes (5)            |
+| Merge               | Yes                 | Yes                |
+| GetFromBatch        | Yes (1)             | Yes (2)            |
+| GetFromBatchAndDB   | Yes (3)             | Yes (4)            |
 | NewIterator         | One-or-more entries per Key in the batch | One entry per Key in the batch |
 | NewIteratorWithBase | No - nullptr        | Yes                |
 
-1. Merge is not yet readable using RYOW on a WBWI as the Merge Operation is never applied (Work in progress, see: [#8135](https://github.com/facebook/rocksdb/pull/8135)).
-2. If a Merge happened before GetFromBatch the value of the Merge Operator and the values of any previous Put operations on the batch are returned; **not** the result of the Merged Operation.
-3. If a Merge happened before GetFromBatch the error status `kMergeInProgress` is returned.
-4. If a Merge happened before GetFromBatchAndDB the value of the Merge Operator, the values of any previous Put operations on the batch, and the values of any matching keys in the DB are returned; **not** the result of the Merged Operation.
-5. If a Merge happened before GetFromBatchAndDB the error status `kMergeInProgress` is returned.
+1. If a Merge happened before GetFromBatch the value of the Merge Operator and the values of any previous Put operations on the batch are returned; **not** the result of the Merged Operation.
+2. If a Merge happened before GetFromBatch the error status `kMergeInProgress` is returned.
+3. If a Merge happened before GetFromBatchAndDB the value of the Merge Operator, the values of any previous Put operations on the batch, and the values of any matching keys in the DB are returned; **not** the result of the Merged Operation.
+4. If a Merge happened before GetFromBatchAndDB the error status `kMergeInProgress` is returned.
 
 ## Index Entries when `overwrite_key=false`
 
