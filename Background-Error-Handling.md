@@ -1,5 +1,7 @@
 Currently in RocksDB, an error during a write operation (write to WAL, Memtable Flush, background compaction etc) may cause the database instance to go into read-only mode and further user writes may not be accepted. The variable ```ErrorHandler::bg_error_``` is set to the failure ```Status```. The ```DBOptions::paranoid_checks``` option controls how aggressively RocksDB will check and flag errors. The default value of this option is true. The table below shows the various scenarios where errors are considered and potentially affect database operations.
 
+> _NOTE: ErrorHandler is not a public API class, so this article discusses implementation details_
+
 When error occurs, ```ErrorHandler::SetBGError``` is called. If the error status is I/O related, failure ```IOStatus``` is passed in with more I/O related information. Auto recovery logic may be triggered.
 
 | Error Reason | When bg_error_ is set |
