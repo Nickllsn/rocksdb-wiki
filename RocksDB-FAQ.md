@@ -303,7 +303,7 @@ A: We are working toward making RocksJava feature compatible.  However, you're m
 ## Backup
 **Q: Can I preserve a “snapshot” of RocksDB and later roll back the DB state to it?**
 
-A: Yes, via the [BackupEngine](https://github.com/facebook/rocksdb/wiki/How-to-backup-RocksDB%3F) or [[Checkpoints]].
+A: Yes, via the [BackupEngine](https://github.com/facebook/rocksdb/wiki/How-to-backup-RocksDB) or [[Checkpoints]].
 
 **Q: Does `BackupableDB` create a point-in-time snapshot of the database?**
 
