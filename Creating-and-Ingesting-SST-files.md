@@ -46,7 +46,7 @@ Now we have our SST file located at `/home/usr/file1.sst`.
 Please note that:  
 *    Options passed to SstFileWriter will be used to figure out the table type, compression options, etc that will be used to create the SST file.
 *    The Comparator that is passed to the SstFileWriter must be exactly the same as the Comparator used in the DB that this file will be ingested into.
-*    Rows must be inserted in a strictly increasing order. 
+*    Rows must be inserted in a strictly increasing order (one exception is range tombstones, which can be out-of-order and contain overlapping ranges). 
 
 You can learn more about the SstFileWriter by checking [include/rocksdb/sst_file_writer.h](https://github.com/facebook/rocksdb/blob/main/include/rocksdb/sst_file_writer.h)
 ## Ingesting SST files
