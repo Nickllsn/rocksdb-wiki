@@ -38,7 +38,7 @@ High write amplification also decreases flash lifetime. There are two ways in wh
 
 **Space amplification** is the ratio of the size of database files on disk to data size. If you Put 10MB in the database and it uses 100MB on disk, then the space amplification is 10. You will usually want to set a hard limit on space amplification so you don't run out of disk space or memory. See [[Space Tuning]] for a guideline to reduce space amplification.
 
-To learn more about the three amplification factors in context of different database algorithms, we strongly recommend [Mark Callaghan's talk at Highload](http://vimeo.com/album/2920922/video/98428203).
+To learn more about the three amplification factors in context of different database algorithms, we strongly recommend [Mark Callaghan's talk at Highload](https://youtu.be/jvmvezq8Twg).
 
 ### Slowness while system metrics are not saturated ###
 Often, the system metrics are not saturated, but still RocksDB isn't as fast as users want. It could be due to different reasons. Here are some common scenarios:
