@@ -35,7 +35,7 @@
 ** [[RocksDB-Options-File | RocksDB Options File]]
 * [[MemTable | MemTable]]
 * [[Journal]]
-** [[Write Ahead Log]]
+** [[Write Ahead Log (WAL)]]
 *** [[Write Ahead Log File Format | Write Ahead Log File Format]]
 *** [[WAL Recovery Modes | WAL Recovery Modes]]
 *** [[WAL Performance]]
