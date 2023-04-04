@@ -1,10 +1,11 @@
 Block cache is where RocksDB caches data in memory for reads. User can pass in a `Cache` object to a RocksDB instance with a desired capacity (size). A `Cache` object can be shared by multiple RocksDB instances in the same process, allowing users to control the overall cache capacity. The block cache stores uncompressed blocks. Optionally user can set a second block cache storing compressed blocks. Reads will fetch data blocks first from uncompressed block cache, then compressed block cache. The compressed block cache can be a replacement of OS page cache, if [[Direct-IO]] is used.
 
-There are two cache implementations in RocksDB, namely `LRUCache` and `ClockCache`. Both types of the cache are sharded to mitigate lock contention. Capacity is divided evenly to each shard and shards don't share capacity. By default each cache will be sharded into at most 64 shards, with each shard has no less than 512k bytes of capacity.
+There are two cache implementations in RocksDB, namely `LRUCache` and `ClockCache`. Both types of the cache are sharded to mitigate lock contention. Capacity is divided evenly to each shard and shards don't share capacity. By default each cache will be sharded into at most 64 shards, which provides a reasonable balance of scalability with parallel reads and locality of block cache metadata with lighter read loads. The minimum capacity for cache shards is 512KB, to limit the risk of random assignments thrashing one shard.
 
 ### Usage
 
-Out of box, RocksDB will use LRU-based block cache implementation with 8MB capacity. To set a customized block cache, call `NewLRUCache()` or `NewClockCache()` to create a cache object, and set it to block based table options. Users can also have their own cache implementation by implementing the `Cache` interface.
+Out of box, RocksDB will use LRU-based block cache implementation with 32MB capacity (8MB before version 8.2). This is only recommended for applications that are not heavily dependent on RocksDB read performance but prefer RocksDB to keep a modest memory footprint.
+To set a customized block cache, call `NewLRUCache()` or `HyperClockCacheOptions::MakeSharedCache()` to create a cache object, and set it to block based table options.
 
     std::shared_ptr<Cache> cache = NewLRUCache(capacity);
     BlockBasedTableOptions table_options;
@@ -12,47 +13,24 @@ Out of box, RocksDB will use LRU-based block cache implementation with 8MB capac
     Options options;
     options.table_factory.reset(NewBlockBasedTableFactory(table_options));
 
-**[To be deprecated]** To set compressed block cache:
-
-    table_options.block_cache_compressed = another_cache;
-
 RocksDB will create the default block cache if `block_cache` is set to `nullptr`. To disable block cache completely:
 
     table_options.no_block_cache = true;
 
+Advanced users can customize Cache behavior with a CacheWrapper, but block cache implementations have become so specialized and evolving that it is not practical for users to build and maintain their own implementation.
+
 ### LRU Cache
 
-Out of box, RocksDB will use LRU-based block cache implementation with 8MB capacity. Each shard of the cache maintains its own LRU list and its own hash table for lookup. Synchronization is done via a per-shard mutex. Both lookup and insert to the cache would require a locking mutex of the shard. User can create a LRU cache by calling `NewLRUCache()`. The function provides several useful options to set to the cache:
+Out of box, RocksDB will use LRU-based block cache implementation with 32MB capacity. Each shard of the cache maintains its own LRU list and its own hash table for lookup. Synchronization is done via a per-shard mutex. Both lookup and insert to the cache would require a locking mutex of the shard, because the LRU list makes every cache read a likely write to the cache metadata. User can create an LRU cache by calling `NewLRUCache()`. The function provides several useful options to set to the cache:
 
 * `capacity`: Total size of the cache.
-* `num_shard_bits`: The number of bits from cache keys to be use as shard id. The cache will be sharded into `2^num_shard_bits` shards.
-* `strict_capacity_limit`: In rare case, block cache size can go larger than its capacity. This is when ongoing reads or iterations over DB pin blocks in block cache, and the total size of pinned blocks exceeds the capacity. If there are further reads which try to insert blocks into block cache, if `strict_capacity_limit=false`(default), the cache will fail to respect its capacity limit and allow the insertion. This can create undesired OOM error that crashes the DB if the host don't have enough memory. Setting the option to `true` will reject further insertion to the cache and fail the read or iteration. The option works on per-shard basis, means it is possible one shard is rejecting insert when it is full, while another shard still have extra unpinned space.
+* `num_shard_bits`: The number of bits from cache keys to use as shard id. The cache will be sharded into `2^num_shard_bits` shards.
+* `strict_capacity_limit`: In rare case, block cache size can go larger than its capacity. This is when ongoing reads or iterations over DB pin blocks in block cache, and the total size of pinned blocks exceeds the capacity. If there are further reads which try to insert blocks into block cache, if `strict_capacity_limit=false`(default), the cache will fail to respect its capacity limit and allow the insertion. This can create undesired OOM error that crashes the DB if the host don't have enough memory. Setting the option to `true` will reject further insertion to the cache and fail the read or iteration, though this can have undesired effects. The option works on per-shard basis, means it is possible one shard is rejecting insert when it is full, while another shard still have extra unpinned space.
 * `high_pri_pool_ratio`: The ratio of capacity reserved for high priority blocks. See [[Caching Index, Filter, and Compression Dictionary Blocks|Block-Cache#caching-index-filter-and-compression-dictionary-blocks]] section below for more information.
 
-### Clock Cache
+### HyperClockCache
 
-_WARNING: The ClockCache implementation has [at least one remaining bug](https://github.com/facebook/rocksdb/issues/9075) that could lead to crash or data corruption. Please do not use ClockCache until this is fixed._
-
-`ClockCache` implements the [CLOCK algorithm](https://en.wikipedia.org/wiki/Page_replacement_algorithm#Clock). Each shard of clock cache maintains a circular list of cache entries. A clock handle runs over the circular list looking for unpinned entries to evict, but also giving each entry a second chance to stay in cache if it has been used since last scan. A `tbb::concurrent_hash_map` is used for lookup.
-
-The benefit over `LRUCache` is it has finer-granularity locking. In case of LRU cache, the per-shard mutex has to be locked even on lookup, since it needs to update its LRU-list. Looking up from a clock cache won't require locking per-shard mutex, but only looking up the concurrent hash map, which has fine-granularity locking. Only inserts needs to lock the per-shard mutex. With clock cache we see boost of read throughput over LRU cache in contented environment (see inline comments in `cache/clock_cache.cc` for benchmark setup):
-
-    Threads Cache     Cache               ClockCache               LRUCache
-            Size  Index/Filter Throughput(MB/s)   Hit Throughput(MB/s)    Hit
-        32   2GB       yes               466.7  85.9%           433.7   86.5%
-        32   2GB       no                529.9  72.7%           532.7   73.9%
-        32  64GB       yes               649.9  99.9%           507.9   99.9%
-        32  64GB       no                740.4  99.9%           662.8   99.9%
-        16   2GB       yes               278.4  85.9%           283.4   86.5%
-        16   2GB       no                318.6  72.7%           335.8   73.9%
-        16  64GB       yes               391.9  99.9%           353.3   99.9%
-        16  64GB       no                433.8  99.8%           419.4   99.8%
-
-To create a clock cache, call `NewClockCache()`. To make clock cache available, RocksDB needs to be linked with [Intel TBB](https://www.threadingbuildingblocks.org/) library. Again there are several options users can set when creating a clock cache:
-
-* `capacity`: Same as LRUCache.
-* `num_shard_bits`: Same as LRUCache.
-* `strict_capacity_limit`: Same as LRUCache.
+Due to limitations, this feature is currently for advanced usage only. We hope to make it more generally applicable soon. [Some performance data is here.](http://smalldatum.blogspot.com/2022/10/hyping-hyper-clock-cache-in-rocksdb.html)
 
 ### Caching Index, Filter, and Compression Dictionary Blocks
 
