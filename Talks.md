@@ -1,3 +1,27 @@
+### [2022 RocksDB Meetup at Meta Headquarters](https://www.youtube.com/watch?v=TM5XzoSRxQI&pp=ygUOcm9ja3NkYiBtZWV0dXA%3D)
+* [01:35](https://www.youtube.com/watch?v=TM5XzoSRxQI&t=95s) Kickoff/Introduction
+* [05:20](https://www.youtube.com/watch?v=TM5XzoSRxQI&t=320s) XDP-Rocks: a Hardware-Accelerated RocksDB by Pliops
+* [25:50](https://www.youtube.com/watch?v=TM5XzoSRxQI&t=1550s) Speedb: Memory Management as a Stepping Stone to Auto-Tuning
+* [1:01:00](https://www.youtube.com/watch?v=TM5XzoSRxQI&t=3660s) Evolution of RocksDB at Nutanix
+* [1:12:05](https://www.youtube.com/watch?v=TM5XzoSRxQI&t=4325s) RocksDB Vision
+* [1:33:55](https://www.youtube.com/watch?v=TM5XzoSRxQI&t=5635s) DBtune : Database Tuning Software as a Service
+* [1:45:26](https://www.youtube.com/watch?v=TM5XzoSRxQI&t=6326s) Hyper-Clock Cache
+* [1:55:10](https://www.youtube.com/watch?v=TM5XzoSRxQI&t=6910s) Time Aware Tiered Storage
+* [2:03:37](https://www.youtube.com/watch?v=TM5XzoSRxQI&t=7417s) Parallel Iterator IO
+* [2:14:15](https://www.youtube.com/watch?v=TM5XzoSRxQI&t=8055s) Range Deletion Performance Improvement
+
+### [RocksDB meetup - August 2021](https://www.youtube.com/watch?v=7QHI7JQEc5c&pp=ygUOcm9ja3NkYiBtZWV0dXA%3D)
+* How Rockset built a Clustered Search Index using RocksDB (Rockset)
+* Rolling with RocksDB (Miovision)
+* Ribbon Filter Update (Facebook)
+* RocksDB on Disaggregated Storage (Facebook)
+
+### [RocksDB Meetup for October 2020 featuring Facebook, VMware, and Rockset](https://www.youtube.com/watch?v=XfwxUBL8xT8&pp=ygUOcm9ja3NkYiBtZWV0dXA%3D)
+
+### [RocksDB Meetup 2020 at Rockset](https://www.youtube.com/watch?v=Z7yF7zQEGqc&pp=ygUOcm9ja3NkYiBtZWV0dXA%3D)
+* Stateful Stream Processing with Samza and RocksDB by Abhishek Shivanna and Ray Matharu, both from LinkedIn
+* Characterizing, Modeling, and Benchmarking RocksDB Key-Value Workloads at Facebook by Zhichao Cao and Siying Dong, both from Facebook
+
 ### 2019.12 6th Annual RocksDB Summit at Facebook
 
 * 
