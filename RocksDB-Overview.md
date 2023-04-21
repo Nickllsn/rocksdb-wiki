@@ -53,7 +53,7 @@ RocksDB supports multi-operational transactions. It supports both of optimistic 
 Most LSM-tree engines cannot support an efficient range scan API because it needs to look into multiple data files. But, most applications do not do pure-random scans of key ranges in the database; instead, applications typically scan within a key-prefix. RocksDB uses this to its advantage. Applications can configure a `Options.prefix_extractor` to enable a key-prefix based filtering. When `Options.prefix_extractor` is set, a hash of the prefix is also added to the Bloom. An `Iterator` that specifies a key-prefix (in `ReadOptions`) will use the [Bloom Filter](https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter) to avoid looking into data files that do not contain keys with the specified key-prefix. See [[Prefix-Seek]].
 
 #### Persistence
-RocksDB has a [[Write Ahead Log]] (WAL). All write operations (`Put`, `Delete` and `Merge`) are stored in an in-memory buffer called the memtable as well as optionally inserted into WAL. On restart, it re-processes all the transactions that were recorded in the log.
+RocksDB has a [[Write Ahead Log (WAL)]]. All write operations (`Put`, `Delete` and `Merge`) are stored in an in-memory buffer called the memtable as well as optionally inserted into WAL. On restart, it re-processes all the transactions that were recorded in the log.
 
 WAL can be configured to be stored in a directory different from the directory where the SST files are stored. This is necessary for those cases in which you might want to store all data files in non-persistent fast storage. At the same time, you can ensure no data loss by putting all transaction logs on slower but persistent storage.
 
@@ -62,7 +62,7 @@ Each `Put` has a flag, set via `WriteOptions`, which specifies whether or not th
 Internally, RocksDB uses a batch-commit mechanism to batch transactions into the log so that it can potentially commit multiple transactions using a single `fsync` call.
 
 #### Data Checksuming
-RocksDB uses a checksum to detect corruptions in storage. These checksums are for each SST file block (typically between `4K` to `128K` in size). A block, once written to storage, is never modified. RocksDB also maintains a [[Full File Checksum]] and optionally [per key-value checksum](http://rocksdb.org/blog/2022/07/18/per-key-value-checksum.html).
+RocksDB uses a checksum to detect corruptions in storage. These checksums are for each SST file block (typically between `4K` to `128K` in size). A block, once written to storage, is never modified. RocksDB also maintains a Full File Checksum (see [[Full File Checksum and Checksum Handoff]]) and optionally [per key-value checksum](http://rocksdb.org/blog/2022/07/18/per-key-value-checksum.html).
 
 RocksDB dynamically detects and utilizes CPU checksum offload support. 
 
