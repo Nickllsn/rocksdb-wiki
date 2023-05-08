@@ -27,6 +27,7 @@
 ** [[Read-only and Secondary instances | Read-only and Secondary instances]]
 ** [[Approximate Size | Approximate Size]]
 ** [[User-defined Timestamp (Experimental) | User-defined Timestamp (Experimental)]]
+** [[Wide Columns]]
 ** [[BlobDB | BlobDB]]
 ** [[Online Verification]]
 * '''Options'''
