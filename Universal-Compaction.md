@@ -147,25 +147,25 @@ If options.compaction_options_universal.max_size_amplification_percent = 25, whi
 1 1  =>  2
 ```
 
-After another mem table flush we have
+After another memtable flush we have
 
 ```
 1 2   =>  3
 ```
 
-Which again triggers a full compaction becasue 1/2 > 25%. And in the same way:
+Which again triggers a full compaction because 1/2 > 25%. And in the same way:
 
 ```
 1 3  =>  4
 ```
 
-But after another flush, the compaction is not triggered:
+After another flush because 1/3 > 25%:
 
 ```
 1 4
 ```
 
-Because 1/4 <= 25%. Another mem table flush will trigger another compaction:
+The compaction is not triggered, because 1/4 <= 25%. Another memtable flush will trigger another compaction:
 
 ```
 1 1 4  =>  6
