@@ -4,6 +4,6 @@ Journals are key to RocksDB' integrity and recovery. RocksDB has two types of jo
 
 More details in:
 
-* [WAL](https://github.com/facebook/rocksdb/wiki/Write-Ahead-Log)
+* [WAL](https://github.com/facebook/rocksdb/wiki/Write-Ahead-Log-%28WAL%29)
 * [MANIFEST](https://github.com/facebook/rocksdb/wiki/MANIFEST)
 * [Track WAL in MANIFEST](https://github.com/facebook/rocksdb/wiki/Track-WAL-in-MANIFEST)
