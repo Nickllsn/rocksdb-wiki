@@ -95,6 +95,7 @@ s = db_secondary->Get(ReadOptions(), "foo", &value);
 ...
 ```
 ```
+...
 RocksDB secDb = null;
 File dbDir = new File("/tmp/rocksdbtest");
 // Secondary instance needs its own directory to store info logs (LOG)
