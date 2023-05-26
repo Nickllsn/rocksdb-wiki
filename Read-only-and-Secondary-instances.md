@@ -94,7 +94,36 @@ std::string value;
 s = db_secondary->Get(ReadOptions(), "foo", &value);
 ...
 ```
-More detailed example can be found in [multi_processes_example.cc](https://github.com/facebook/rocksdb/blob/main/examples/multi_processes_example.cc).
+```
+RocksDB secDb = null;
+File dbDir = new File("/tmp/rocksdbtest");
+// Secondary instance needs its own directory to store info logs (LOG)
+File secDir = new File("/tmp/rocksdb_secondary/");
+
+try {
+      Files.createDirectories(dbDir.getAbsoluteFile().toPath());
+      Files.createDirectories(secDir.getAbsoluteFile().toPath());
+      Options options;
+      options.max_open_files = -1;
+      secDb = Rocksdb.openAsSecondary(options,
+                    dbDir.getAbsolutePath(),
+                    secDir.getAbsolutePath());
+     }
+catch (IOException | RocksDBException ex) {
+    throw new RuntimeException("Exception during open Secondary db", ex);
+ }
+
+
+// Let secondary **try** to catch up with primary
+secDb..tryCatchUpWithPrimary();
+
+
+// Read operations
+byte[] value = secDb.get("foo".getBytes());
+...
+```
+More detailed example can be found in [multi_processes_example.cc]
+(https://github.com/facebook/rocksdb/blob/main/examples/multi_processes_example.cc).
 
 ## Current Limitations and Caveats
 * If the writes on Primary Instance does not have WAL enabled (`WriteOptions.disableWAL == true`), the Read-only/Secondary Instances will not have visibility of data residing in Primary’s memtables – resulting in partial view of the database.
