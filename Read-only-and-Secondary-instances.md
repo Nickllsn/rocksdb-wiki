@@ -103,4 +103,4 @@ More detailed example can be found in [multi_processes_example.cc](https://githu
     * Secondary must be opened with `max_open_files = -1`, indicating it must keep all file descriptors open to prevent them from becoming inaccessible after the primary unlinks them, which does not work on some non-POSIX file systems. We have a plan to relax this limitation in the future.
     * Reads from a specific snapshot (`ReadOptions.snapshot`) is not currently supported
     * Tailing Iterators are not supported.
-    * Column families created on the Primary after the Secondary Instance starts will be ignored unless the Secondary Instance closes and restarts with the newly created column families.
+    * Column families created on the Primary after the Secondary Instance starts will be ignored unless the Secondary Instance closes and restarts with the newly created column families..
