@@ -67,6 +67,7 @@ For example, if `max_bytes_for_level_base = 16384`, `max_bytes_for_level_multipl
 
 ### `level_compaction_dynamic_level_bytes` is `true` (Recommended)
 
+Note that `max_bytes_for_level_multiplier_additional` is ignored when this option is true.
 
 #### Guaranteed Space Amp Upper Bound
 Target size of the last level (`num_levels`-1) will be actual size of largest level (which is usually the last level). And then `Target_Size(Ln-1) = Target_Size(Ln) / max_bytes_for_level_multiplier`. We won't fill any level whose target will be lower than `max_bytes_for_level_base / max_bytes_for_level_multiplier `. These levels will be kept empty and all L0 compaction will skip those levels and directly go to the first level with valid target size.
