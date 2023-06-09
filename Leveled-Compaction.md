@@ -59,12 +59,13 @@ We compare the score of each level, and the level with highest score takes the p
 Which file(s) to compact from the level are explained in [[Choose Level Compaction Files]].
 
 ## Levels' Target Size
+There are two flavors of leveled compaction depending on the option `level_compaction_dynamic_level_bytes`:
 ### `level_compaction_dynamic_level_bytes` is `false`
 If `level_compaction_dynamic_level_bytes` is false, then level targets are determined as following: L1's target will be `max_bytes_for_level_base`. And then `Target_Size(Ln+1) = Target_Size(Ln) * max_bytes_for_level_multiplier * max_bytes_for_level_multiplier_additional[n]`. `max_bytes_for_level_multiplier_additional` is by default all 1.
 
 For example, if `max_bytes_for_level_base = 16384`, `max_bytes_for_level_multiplier = 10` and `max_bytes_for_level_multiplier_additional` is not set, then size of L1, L2, L3 and L4 will be 16384, 163840, 1638400, and 16384000, respectively.  
 
-### `level_compaction_dynamic_level_bytes` is `true`
+### `level_compaction_dynamic_level_bytes` is `true` (Recommended)
 Target size of the last level (`num_levels`-1) will be actual size of largest level (which is usually the last level). And then `Target_Size(Ln-1) = Target_Size(Ln) / max_bytes_for_level_multiplier`. We won't fill any level whose target will be lower than `max_bytes_for_level_base / max_bytes_for_level_multiplier `. These levels will be kept empty and all L0 compaction will skip those levels and directly go to the first level with valid target size.
 
 For example, if `max_bytes_for_level_base` is 1GB, `num_levels=6` and the actual size of last level is 276GB, then the target size of L1-L6 will be 0, 0, 0.276GB, 2.76GB, 27.6GB and 276GB, respectively.
@@ -75,17 +76,18 @@ This is to guarantee a stable LSM-tree structure, where 90% of data is stored in
 
 We can guarantee 90% of data is stored in the last level, 9% data in the second last level. There will be multiple benefits to it. 
 
-### When L0 files piled up
-Sometimes writes are heavy, temporarily or permanently, so that number of L0 files piled up before they can be compacted to lower levels. When it happens, the behavior of leveled compaction changes:
-#### Intra-L0 Compaction
+#### Adjust target size with estimated `total_downcompact_bytes`
+
+To help leveled compaction handle temporary spike of writes more smoothly, we make the following adjustment to target size.
+With `level_compaction_dynamic_level_bytes = true`, when computing compaction score, we include `total_downcompact_bytes` together with target size, i.e., compaction score of Ln = Ln size / Ln target size + `total_downcompact_bytes` to Ln. The `total_downcompact_bytes` for Ln is estimated to be the total bytes to be compacted down from L0 ... Ln-1 to current level Ln.
+
+---
+Note that leveled compaction still cannot efficiently handle write rate that is too much higher than capacity based on the configuration. Works on going to further improve it.
+
+## Intra-L0 Compaction
 Too many L0 files hurt read performance in most queries. To address the issue, RocksDB may choose to compact some L0 files together to a larger file. This sacrifices write amplification by one but may significantly improve read amplification in L0 and in turn increase the capability RocksDB can hold data in L0. This would generate other benefits which would be explained below. Additional write amplification of 1 is far smaller than the usual write amplification of leveled compaction, which is often larger than 10. So we believe it is a good trade-off.
 Maximum size of Intra-L0 compaction is also bounded by `options.max_compaction_bytes`. If the option takes a reasonable value, total L0 size will still be bounded, even with Intra-L0 files.
-#### Adjust level targets
-If total L0 size grows too large, it can be even larger than target size of L1, or even lower levels. It doesn't make sense to continue following this configured targets for each level. Instead, for dynamic level, target levels are adjusted. Size of L1 will be adjusted to actual size of L0. And all levels between L1 and the last level will have adjusted target sizes, so that levels will have the same multiplier. The motivation is to make compaction down to lower levels to happen slower. If data stuck in L0->L1 compaction, it is wasteful to still aggressively compacting lower levels, which competes I/O with higher level compactions.
 
-For example, if configured multiplier is 10, configured base level size is 1GB, and actual L1 to L4 size is 640MB, 6.4GB, 64GB, 640GB, accordingly. If a spike of writes come, and push total L0 size up to 10GB. L1 size will be adjusted to 10GB, and size target of L1 to L4 becomes 10GB, 40GB, 160GB, 640GB. If it is a temporary recent spike, where the new data is likely still staying in its current level L0 or maybe next level L1 , then actual file size of lower levels (i.e, L3, L4) are still close to the previous size while the their size targets have increased. Therefore lower level compaction almost stops and all the resource is used for L0 => L1 and L1 => L2 compactions, so that it can clear L0 files sooner. In case the high write rate becomes permanent. The adjusted targets's write amplification (expected 14) is better than the configured one (expected 32), so it's still a good move.
-
-The goal for this feature is for leveled compaction to handle temporary spike of writes more smoothly. Note that leveled compaction still cannot efficiently handle write rate that is too much higher than capacity based on the configuration. Works on going to further improve it.
 
 ## TTL
 A file could exist in the LSM tree without going through the compaction process for a really long time if there are no updates to the data in the file's key range. For example, in certain use cases, the keys are "soft deleted" -- set the values to be empty instead of actually issuing a Delete. There might not be any more writes to this "deleted" key range, and if so, such data could remain in the LSM for a really long time resulting in wasted space.
