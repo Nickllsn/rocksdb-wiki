@@ -131,6 +131,8 @@ L5: F3 (target = 16MB)
 L6: F4 F5 F6 (actual size = 40MB, target size = 32MB)
 ```
 
+Note that this migration automation also works when a user is switching from Universal to Leveled compaction as long as the number of levels is not smaller than number of non-empty levels in the LSM.
+
 ## Intra-L0 Compaction
 Too many L0 files hurt read performance in most queries. To address the issue, RocksDB may choose to compact some L0 files together to a larger file. This sacrifices write amplification by one but may significantly improve read amplification in L0 and in turn increase the capability RocksDB can hold data in L0. This would generate other benefits which would be explained below. Additional write amplification of 1 is far smaller than the usual write amplification of leveled compaction, which is often larger than 10. So we believe it is a good trade-off.
 Maximum size of Intra-L0 compaction is also bounded by `options.max_compaction_bytes`. If the option takes a reasonable value, total L0 size will still be bounded, even with Intra-L0 files.
