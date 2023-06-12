@@ -89,7 +89,7 @@ Currently, `GetForUpdate()` is the only way to establish Read-Write conflicts, s
 
 ### Setting a Snapshot
 
-By default, Transaction conflict checking validates that no one else has written a key *after* the time the key was first written in this transaction. This isolation guarantee is sufficient for many use-cases. However, you may want to guarantee that no else has written a key since the start of the transaction. This can be accomplished by calling `SetSnapshot()` after creating the transaction.
+By default, Transaction conflict checking validates that no one else has written a key *after* the time the key was first written in this transaction. This isolation guarantee is sufficient for many use-cases. However, you may want to guarantee that no one else has written a key since the start of the transaction. This can be accomplished by calling `SetSnapshot()` after creating the transaction.
 
 Default behavior:
 
@@ -131,7 +131,7 @@ Similar to normal RocksDB reads, you can achieve repeatable reads when reading t
 	s = txn->GetForUpdate(read_options, “key1”, &value);
 	db->ReleaseSnapshot(read_options.snapshot);
 
-Note that Setting a `Snapshot` in the `ReadOptions` only affects the version of the data that is read.  This does not have any affect on whether the transaction will be able to be committed.
+Note that Setting a `Snapshot` in the `ReadOptions` only affects the version of the data that is read.  This does not have any effect on whether the transaction will be able to be committed.
 
 If you have called `SetSnapshot()`, you can read using the same snapshot that was set in the transaction:
 
@@ -142,7 +142,7 @@ If you have called `SetSnapshot()`, you can read using the same snapshot that wa
 
 Internally, Transactions need to keep track of which keys have been written recently.  The existing in-memory write buffers are re-used for this purpose.  Transactions will still obey the existing `max_write_buffer_number` option when deciding how many write buffers to keep in memory.  In addition, using transactions will not affect flushes or compactions.
 
-It is possible that switching to using a `[Optimistic]TransactionDB` will use more memory than was used previously.  If you have set a very large value for `max_write_buffer_number`, a typical RocksDB instance will could never come close to this maximum memory limit.  However, an `[Optimistic]TransactionDB` will try to use as many write buffers as allowed.  But, this can be tuned by either reducing `max_write_buffer_number` or by setting `max_write_buffer_size_to_maintain`. See [[memtable|memtable]] for more details about `max_write_buffer_size_to_maintain`.
+It is possible that switching to using a `[Optimistic]TransactionDB` will use more memory than was used previously.  If you have set a very large value for `max_write_buffer_number`, a typical RocksDB instance will never come close to this maximum memory limit.  However, an `[Optimistic]TransactionDB` will try to use as many write buffers as allowed.  But, this can be tuned by either reducing `max_write_buffer_number` or by setting `max_write_buffer_size_to_maintain`. See [[memtable|memtable]] for more details about `max_write_buffer_size_to_maintain`.
 
 OptimisticTransactionDBs:
 At commit time, optimistic transactions will use the in-memory write buffers for conflict detection.  For this to be successful, the data buffered must be older than the changes in the transaction.  If not, Commit will fail.  To decrease the likelihood of `Commit` failures due to insufficient buffer history, increase `max_write_buffer_size_to_maintain`.
