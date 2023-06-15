@@ -83,7 +83,7 @@ We can guarantee 90% of data is stored in the last level, 9% data in the second 
 #### More Adaptive Compaction To Write Traffic
 
 To help leveled compaction handle temporary spike of writes more smoothly, we make the following adjustment to target size when determining compaction priority.
-With `level_compaction_dynamic_level_bytes = true`, when computing compaction score, we include `total_downcompact_bytes` together with target size, i.e., compaction score of Ln = Ln size / Ln target size + `total_downcompact_bytes` to Ln. The `total_downcompact_bytes` for Ln is estimated to be the total bytes to be compacted down from L0 ... Ln-1 to current level Ln.
+With `level_compaction_dynamic_level_bytes = true`, when computing compaction score, we include `total_downcompact_bytes` as part of target size, i.e., compaction score of Ln becomes `Ln size / (Ln target size + total_downcompact_bytes)`. The value of `total_downcompact_bytes` for Ln is the estimated total bytes to be compacted down from L0 ... Ln-1 to Ln. When write traffic is heavy, there is more compaction debt. `total_downcompact_bytes` will be larger for higher levels which makes lower level prioritized for compaction to handle the heavy write traffic.
 
 Note that leveled compaction still cannot efficiently handle write rate that is too much higher than capacity based on the configuration. Works on going to further improve it.
 
