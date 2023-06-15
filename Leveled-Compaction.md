@@ -80,14 +80,14 @@ This is to guarantee a stable LSM-tree structure, where 90% of data is stored in
 
 We can guarantee 90% of data is stored in the last level, 9% data in the second last level. There will be multiple benefits to it. 
 
-#### More Adaptive Compaction to write traffic
+#### More Adaptive Compaction To Write Traffic
 
 To help leveled compaction handle temporary spike of writes more smoothly, we make the following adjustment to target size when determining compaction priority.
 With `level_compaction_dynamic_level_bytes = true`, when computing compaction score, we include `total_downcompact_bytes` together with target size, i.e., compaction score of Ln = Ln size / Ln target size + `total_downcompact_bytes` to Ln. The `total_downcompact_bytes` for Ln is estimated to be the total bytes to be compacted down from L0 ... Ln-1 to current level Ln.
 
 Note that leveled compaction still cannot efficiently handle write rate that is too much higher than capacity based on the configuration. Works on going to further improve it.
 
-#### Migrating from `level_compaction_dynamic_level_bytes=false` to `level_compaction_dynamic_level_bytes=true`
+#### Migrating From `level_compaction_dynamic_level_bytes=false` To `level_compaction_dynamic_level_bytes=true`
 
 Before RocksDB 8.2, users are expected to do a full manual compaction to compact all files into the last level of LSM. Then they can reopen the DB to turn on this option.
 
