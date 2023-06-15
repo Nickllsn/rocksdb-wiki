@@ -89,11 +89,11 @@ Note that leveled compaction still cannot efficiently handle write rate that is 
 
 #### Migrating From `level_compaction_dynamic_level_bytes=false` To `level_compaction_dynamic_level_bytes=true`
 
-Before RocksDB 8.2, users are expected to do a full manual compaction to compact all files into the last level of LSM. Then they can reopen the DB to turn on this option.
+Before RocksDB version 8.2, users are expected to do a full manual compaction to compact all files into the last level of LSM. Then they can reopen the DB to turn on this option.
 
-RocksDB 8.2+ supports automatic migration to turn on this option. There are two steps for this migration:
+RocksDB version 8.2 adds support for automatic migration when this option is turned on. There are two steps for this migration:
 
-1) During DB open, files in an LSM are trivially moved down to fill LSM starting from the last level up. For example, if before DB open, an LSM with 7 levels looks like:
+1) During DB open, files in an LSM are trivially moved down to fill the LSM starting from the last level. For example, if before DB open, an LSM with 7 levels looks like:
 
 ```
 L0:
@@ -118,7 +118,7 @@ L6: F4 F5 F6
 ```
 
 
-2) **Automatic Drain Of Unnecessary Levels:** From the above we know that any level with `target size < max_bytes_for_level_base / max_bytes_for_level_multiplier` are not needed and should be kept empty. It is possible that a DB is using more levels than needed (remember that `level_compaction_dynamic_level_bytes=false` does not guarantee space amp compared to `level_compaction_dynamic_level_bytes=true`). This can also happen when a user deletes a lot of DB data. During DB normal operation, RocksDB will try to drain these unnecessary levels in the background through compaction, when there is no other background compaction needed. For example, suppose that in the above LSM, only L6, L5 and L4 are needed. Then L3 will be gradually compacted down to make a "stable LSM structure" that is expected when `level_compaction_dynamic_level_bytes=true`.
+2) **Automatic Drain Of Unnecessary Levels:** From the above we know that any level with `target size < max_bytes_for_level_base / max_bytes_for_level_multiplier` are not needed and should be kept empty. It is possible that a DB is using more levels than needed (remember that `level_compaction_dynamic_level_bytes=false` does not guarantee space amp compared to `level_compaction_dynamic_level_bytes=true`). This can also happen when a user deletes a lot of DB data. Since RocksDB version 8.2, RocksDB will try to drain these unnecessary levels in the background through compaction. These draining compactions are assigned lower priorities and happen when there is no other background compaction needed. For example, suppose that in the above LSM, only L6, L5 and L4 are needed. Then L3 will be gradually compacted down to make a "stable LSM structure" that is expected when `level_compaction_dynamic_level_bytes=true`.
 
 ```
 Support max_bytes_for_level_base = 10MB, max_bytes_for_level_multiplier = 2. Then L3 is not needed for the LSM below and will be compacted down during background compactions.
@@ -129,7 +129,7 @@ L2:
 L3: F1 (target = 4MB < max_bytes_for_level_base / max_bytes_for_level_multiplier)
 L4: F2 (target = 8MB)
 L5: F3 (target = 16MB)
-L6: F4 F5 F6 (actual size = 40MB, target size = 32MB)
+L6: F4 F5 F6 (actual size = 32MB, target size = 32MB)
 ```
 
 Note that this migration automation also works when a user is switching from Universal to Leveled compaction as long as the number of levels is not smaller than number of non-empty levels in the LSM.
