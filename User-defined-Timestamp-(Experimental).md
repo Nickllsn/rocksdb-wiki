@@ -116,6 +116,14 @@ wb2.Put(key2, value2);
 wb.UpdateTimestamps(ts2);
 db->Write(WriteOptions(), &wb2);
 ```
+Notes on `WriteBatchWithIndex`: Because user-defined timestamp is not needed for the index that supports the read you own write capabilities, `WriteBatchWithIndex` APIs do not directly support user-defined timestamps like `WriteBatch` do.
+Users can instead follow below example code snippet to use `WriteBatchWithIndex` for its read your own write capabilities, as well as using the user-defined timestamp APIs from the `WriteBatch` it contains:
+```
+WriteBatchWithIndex batch;
+batch.Put(key1, value1);
+WriteBatch* wb = batch->GetWriteBatch();
+wb->UpdateTimestamps(ts);
+```
 
 ## Transaction::Get()
 Similar to `DB::Get()`. `Transaction::Get()` reads from both the transaction's write batch and the database. Data in the transaction's write batch do not have timestamps associated with them because timestamps are assigned only at commit time. Actually, the data in the transaction's write batch is written by this transaction itself, thus is newer than any data in the database.
