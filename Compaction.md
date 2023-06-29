@@ -74,6 +74,8 @@ Here we give overview of the options that impact behavior of Compactions:
 <li><code>ColumnFamilyOptions::compaction_filter</code> - Allows an application to modify/delete a key-value during background compaction (single instance). The client must provide compaction_filter_factory if it requires a new compaction filter to be used for different compaction processes. Client should specify only one of filter or factory.
 
 <li><code>ColumnFamilyOptions::compaction_filter_factory</code> - a factory that provides compaction filter objects which allow an application to modify/delete a key-value during background compaction. A new filter will be created for each compaction run.
+
+<li> <code>DBOptions::max_subcompactions</code> (Default: 1) - Specify the max number of <a href="https://github.com/facebook/rocksdb/wiki/Subcompaction">subcompactions</a> each compaction is allowed to be split into. 
 </ul>
 
 Other options impacting performance of compactions and when they get triggered are:
