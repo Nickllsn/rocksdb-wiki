@@ -274,7 +274,7 @@ Parallel compactions are possible if options.max_background_compactions > 1. Sam
  
 ## Subcompaction
 
-Subcompaction is supported in universal compaction. If the output level of a compaction is not level 0, we will try to range partition the inputs using `options.max_subcompaction` threads to compact them in parallel. It will help with the problem that full compaction of universal compaction takes too long. Note that as of RocksDB version 6, each thread that needs `options.max_subcompaction` threads will create them on demand which can ignore the limit set by `options.max_background_jobs` - see [issue 9291](https://github.com/facebook/rocksdb/issues/9291).
+[Subcompaction](https://github.com/facebook/rocksdb/wiki/Subcompaction) is supported in universal compaction. If the output level of a compaction is not level 0, we will try to range partition the inputs using `options.max_subcompaction` threads to compact them in parallel. It will help with the problem that full compaction of universal compaction takes too long. Note that as of RocksDB version 6, each thread that needs `options.max_subcompaction` threads will create them on demand which can ignore the limit set by `options.max_background_jobs` - see [issue 9291](https://github.com/facebook/rocksdb/issues/9291).
 
 ## Options to Tune
 Following are options affecting universal compactions:
