@@ -47,6 +47,8 @@ However, L0 to L1 compaction is not parallelized by default. In some cases, it m
 
 ![](https://github.com/facebook/rocksdb/blob/gh-pages-old/pictures/subcompaction.png)
 
+See more about subcompaction in https://github.com/facebook/rocksdb/wiki/Subcompaction.
+
 ## Compaction Picking
 When multiple levels trigger the compaction condition, RocksDB needs to pick which level to compact first. A score is generated for each level:
 
