@@ -1,4 +1,4 @@
-Here we explain the subcompaction that is used in both Leveled and Universal compactions.
+Here we explain the subcompaction that is used in both Leveled and Universal compactions. 
 
 ![](https://github.com/facebook/rocksdb/blob/gh-pages-old/pictures/subcompaction.png)
 
@@ -68,6 +68,6 @@ Compaction output files from all subcompactions are sorted by key range and inst
 
 
 ## Options
-The option [`max_subcompactions`](https://github.com/facebook/rocksdb/blob/15053f3ab47839bc14dc31a8a62df1d23f6babbe/include/rocksdb/options.h#L719-L725) limits the max number of subcompactions for each compaction. By default, `max_subcompactions = 1` which means disabled. 
+The option [`max_subcompactions`](https://github.com/facebook/rocksdb/blob/15053f3ab47839bc14dc31a8a62df1d23f6babbe/include/rocksdb/options.h#L719-L725) limits the max number of subcompactions for each compaction. By default, `max_subcompactions = 1` which means disabled. Note that Round-Robin pri under leveled compaction allows subcompactions by default and the number of subcompactions can be larger than max_subcompactions. See more in `CompactionJob::GenSubcompactionBoundaries()`. 
 
 **Caveat** (Issue [#9291](https://github.com/facebook/rocksdb/issues/9291)): note that subcompaction ignores the limit `max_background_jobs` (or `max_background_compactions`): each compaction is allowed to be split into `max_subcompactions` subcompactions. So in total there may be `max_background_jobs * max_subcompactions` background threads running compaction. 
