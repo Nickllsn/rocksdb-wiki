@@ -52,7 +52,7 @@
 ** [[Universal-Compaction | Universal compaction style]]
 ** [[FIFO-compaction-style | FIFO compaction style]]
 ** [[Manual Compaction]]
-** [[Sub-Compaction]]
+** [[Subcompaction]]
 ** [[Choose-Level-Compaction-Files | Choose Level Compaction Files]]
 ** [[Managing Disk Space Utilization]]
 ** [[Compaction-Trivial-Move | Trivial Move Compaction]]
