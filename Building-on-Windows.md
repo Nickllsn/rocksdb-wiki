@@ -71,9 +71,9 @@ The resultant static library can be found in `%CODE_HOME%\lz4-1.9.2\visual\VS201
 ### Build ZLib
 ```
 cd %CODE_HOME%
-wget http://zlib.net/zlib1211.zip
-unzip zlib1211.zip
-cd zlib-1.2.11\contrib\vstudio\vc14
+wget http://zlib.net/zlib1213.zip
+unzip zlib1213.zip
+cd zlib-1.2.13\contrib\vstudio\vc14
 devenv zlibvc.sln /upgrade
 ```
 
@@ -88,7 +88,7 @@ copy x64\ZlibDllDebug\zlibwapi.lib x64\ZlibStatDebug\
 copy x64\ZlibDllRelease\zlibwapi.lib x64\ZlibStatRelease\
 ```
 
-The resultant static library can be found in `%CODE_HOME%\zlib-1.2.11\contrib\vstudio\vc14\x64\ZlibStatDebug\zlibstat.lib` or `%CODE_HOME%\zlib-1.2.11\contrib\vstudio\vc14\x64\ZlibStatRelease\zlibstat.lib`.
+The resultant static library can be found in `%CODE_HOME%\zlib-1.2.13\contrib\vstudio\vc14\x64\ZlibStatDebug\zlibstat.lib` or `%CODE_HOME%\zlib-1.2.13\contrib\vstudio\vc14\x64\ZlibStatRelease\zlibstat.lib`.
 
 ### Build ZStd
 ```
@@ -128,7 +128,7 @@ set(LZ4_INCLUDE ${LZ4_HOME}/lib)
 set(LZ4_LIB_DEBUG ${LZ4_HOME}/visual/VS2017/bin/x64_Debug/liblz4_static.lib)
 set(LZ4_LIB_RELEASE ${LZ4_HOME}/visual/VS2017/bin/x64_Release/liblz4_static.lib)
 
-set(ZLIB_HOME $ENV{THIRDPARTY_HOME}/zlib-1.2.11)
+set(ZLIB_HOME $ENV{THIRDPARTY_HOME}/zlib-1.2.13)
 set(ZLIB_INCLUDE ${ZLIB_HOME})
 set(ZLIB_LIB_DEBUG ${ZLIB_HOME}/contrib/vstudio/vc14/x64/ZlibStatDebug/zlibstat.lib)
 set(ZLIB_LIB_RELEASE ${ZLIB_HOME}/contrib/vstudio/vc14/x64/ZlibStatRelease/zlibstat.lib)
