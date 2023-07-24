@@ -34,7 +34,7 @@ Not all WBWI functions are supported in both modes, see the table below:
 | GetFromBatch        | Yes (1)             | Yes (2)            |
 | GetFromBatchAndDB   | Yes (3)             | Yes (4)            |
 | NewIterator         | One-or-more entries per Key in the batch | One entry per Key in the batch |
-| NewIteratorWithBase | No - nullptr        | Yes                |
+| NewIteratorWithBase | Yes                 | Yes                |
 
 1. If a Merge happened before GetFromBatch the value of the Merge Operator and the values of any previous Put operations on the batch are returned; **not** the result of the Merged Operation.
 2. If a Merge happened before GetFromBatch the error status `kMergeInProgress` is returned.
