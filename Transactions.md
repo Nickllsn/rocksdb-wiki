@@ -169,7 +169,7 @@ A high-level, succinct overview of how transactions work under the hood.
 
 ### Read Snapshot
 
-Each update in RocksDB is done by inserting an entry tagged with a monotonically increasing sequence number. Assigning a seq to `read_options.snapshot` will be used by (transactional or non-transactional) DB to read only values with seq smaller than that, i.e., read snapshots → `DBImpl::GetImpl`
+Each update in RocksDB is done by inserting an entry tagged with a monotonically increasing sequence number. Assigning a seq to `read_options.snapshot` will be used by (transactional or non-transactional) DB to read only values with seq smaller than or equal to that, i.e., read snapshots → `DBImpl::GetImpl`
 
 That aside, transactions can call `TransactionBaseImpl::SetSnapshot` which will invoke `DBImpl::GetSnapshot`. It achieves two goals:
 
