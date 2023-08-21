@@ -63,9 +63,10 @@ You may have noticed the <code>rocksdb::Status</code> type above. Values of this
 
 ## Closing A Database
 
-When you are done with a database, there are 2 ways to gracefully close the database -
+When you are done with a database, there are 3 ways to gracefully close the database -
 1. Simply delete the database object. This will release all the resources that were held while the database was open. However, if any error is encountered when releasing any of the resources, for example error when closing the info_log file, it will be lost.
 2. Call ```DB::Close()```, followed by deleting the database object. The ```DB::Close()``` returns ```Status```, which can be examined to determine if there were any errors. Regardless of errors, ```DB::Close()``` will release all resources and is irreversible.
+3. Call ```DB::WaitForCompact()``` with ```WaitForCompactOptions.close_db=true```. ```DB::WaitForCompact()``` will internally call ```DB::Close()``` after waiting for running background jobs to finish. _This is a recommended choice for users who want to wait for background work before closing rather than aborting and potentially redoing some work on re-open_.
 
 Example:
 
@@ -80,6 +81,16 @@ Or
   ... open the db as described above ...
   ... do something with db ...
   Status s = db->Close();
+  ... log status ...
+  delete db;
+```
+Or
+```cpp
+  ... open the db as described above ...
+  ... do something with db ...
+  opt = WaitForCompactOptions();
+  opt.close_db = true;
+  Status s = db->WaitForCompact(opt);
   ... log status ...
   delete db;
 ```
