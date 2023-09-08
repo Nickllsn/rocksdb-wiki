@@ -17,17 +17,17 @@ Example data access sequence:
     Failed: NotFound:
 
     $ ./ldb --db=/tmp/test_db scan
-    a1 : b1
+    a1 ==> b1
  
     $ ./ldb --db=/tmp/test_db scan --hex
-    0x6131 : 0x6231
+    0x6131 ==> 0x6231
  
     $ ./ldb --db=/tmp/test_db put --key_hex 0x6132 b2
     OK
  
     $ ./ldb --db=/tmp/test_db scan
-    a1 : b1
-    a2 : b2
+    a1 ==> b1
+    a2 ==> b2
  
     $ ./ldb --db=/tmp/test_db get --value_hex a2
     0x6232
@@ -39,20 +39,20 @@ Example data access sequence:
     OK
  
     $ ./ldb --db=/tmp/test_db scan
-    a1 : b1
-    a2 : b2
-    a3 : b3
-    a4 : b4
+    a1 ==> b1
+    a2 ==> b2
+    a3 ==> b3
+    a4 ==> b4
  
     $ ./ldb --db=/tmp/test_db batchput "multiple words key" "multiple words value"
     OK
  
     $ ./ldb --db=/tmp/test_db scan
     Created bg thread 0x7f4a1dbff700
-    a1 : b1
-    a2 : b2
-    a3 : b3
-    a4 : b4
+    a1 ==> b1
+    a2 ==> b2
+    a3 ==> b3
+    a4 ==> b4
     multiple words key : multiple words value
 ```
 
