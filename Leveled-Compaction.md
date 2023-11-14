@@ -67,7 +67,7 @@ If `level_compaction_dynamic_level_bytes` is false, then level targets are deter
 
 For example, if `max_bytes_for_level_base = 16384`, `max_bytes_for_level_multiplier = 10` and `max_bytes_for_level_multiplier_additional` is not set, then size of L1, L2, L3 and L4 will be 16384, 163840, 1638400, and 16384000, respectively.  
 
-### `level_compaction_dynamic_level_bytes` is `true` (Recommended)
+### `level_compaction_dynamic_level_bytes` is `true` (Recommended, default since version 8.4)
 
 Note that `max_bytes_for_level_multiplier_additional` is ignored when this option is true.
 
