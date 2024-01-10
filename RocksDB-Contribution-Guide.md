@@ -1,6 +1,5 @@
 # Ways to Contribute
 Other than contributing code changes, there're lots of other ways to contribute to the RocksDB community. For example:
-* Add or update document, our github wiki is open for anyone to edit;
 * Answer questions on the [user group](https://groups.google.com/g/rocksdb), [stackoverflow](https://stackoverflow.com/questions/tagged/rocksdb), [facebook group](https://www.facebook.com/groups/rocksdb.dev/);
 * Report issue with detailed information, if possible attache a test with that;
 * Investigate and fix an issue; We would appreciate if you could help to reproduce the issue, which is typically the hardest part. If you're looking for an open issue to work on, here is the list of issues [up for grab](https://github.com/facebook/rocksdb/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc+label%3Aup-for-grabs+no%3Aassignee);
