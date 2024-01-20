@@ -81,8 +81,11 @@ You can configure a Native Logger with the same `options.setLogger(LoggerInterfa
 You can configure the `stderr` native logger from RocksJava as follows:
 
 ``` java
-StdErrLogger stdErrLogger = new StdErrLogger(InfoLogLevel.DEBUG_LEVEL);
-options.setLogger(stdErrLogger);
+try (StdErrLogger stdErrLogger = new StdErrLogger(InfoLogLevel.DEBUG_LEVEL)) {
+
+  options.setLogger(stdErrLogger);
+
+}
 ```
 
 If you are opening multiple RocksDB databases from the same RocksJava process, it will be hard to differentiate which logs belong to which RocksDB database. If you were writing your own Java-based logger, you could embed the database name in your logger. To achieve similar functionality with native loggers, you can create a `StderrLogger` with a log prefix option. The prefix will be appended to each log message after the timestamp and thread ID.
