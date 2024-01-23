@@ -76,7 +76,7 @@ try (Logger slf4jLogger = new RocksDbSlf4jLogger(InfoLogLevel.INFO)) {
 
 ## Configuring a Native Logger
 
-You can configure a Native Logger with the same `options.setLogger(LoggerInterface)` method, on either `Options` or `DBOptions`. Currently, RocksDB only provides a single native logger: the stderr (Standard Error) logger, but implementing your own [native logger](https://github.com/facebook/rocksdb/wiki/Logger) is also possible.
+You can configure a Native Logger with the same `options.setLogger(LoggerInterface)` method, on either `Options` or `DBOptions`. Currently, RocksDB only provides a single native logger: the stderr (Standard Error) logger, otherwuse implementing your own [native logger](https://github.com/facebook/rocksdb/wiki/Logger) in C++ is also possible.
 
 You can configure the `stderr` native logger from RocksJava as follows:
 
