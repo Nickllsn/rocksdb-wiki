@@ -7,6 +7,8 @@ Other than contributing code changes, there're lots of other ways to contribute 
 * Submit new feature request or implementation. We welcome any feature suggestions, for new feature implementation, please create an issue with the design proposal first. It can help to get more engagement and discussion before reviewing your implementation;
 * Help ongoing features development, here is list of [new features](https://github.com/facebook/rocksdb/wiki/Projects-Being-Developed) that's actively developing, help us to complete the feature development.
 
+Note: Fixing single unambiguous typo will NOT be accepted as contribution. PR clarifying API comments or attempting to fix all typos in the repository is acceptable. 
+
 # Before Code Contribution
 Before contributing to RocksDB, please make sure that you are able to sign CLA. Your change will not be merged unless you have proper CLA signed. See https://code.facebook.com/cla for more information.
 
