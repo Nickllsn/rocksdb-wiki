@@ -76,8 +76,8 @@ You can learn more by checking DB::IngestExternalFile() and DB::IngestExternalFi
 
 **We pick the lowest level in the LSM-Tree that satisfies these conditions**
 - The file can fit in the level
-- The file key range don't overlap with any keys in upper layers
-- The file don't overlap with the outputs of running compactions going to this level
+- The file key range don't overlap with any keys in this layer and its upper layers
+- The file don't overlap with the outputs of running compactions going to this level and its upper layers
 
 **Global sequence number**
 
