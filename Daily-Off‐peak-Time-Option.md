@@ -1,6 +1,8 @@
 # Background
 
-This feature is relevant only when `periodic_compaction_seconds` is set. If there are files older than `periodic_compaction_seconds`, RocksDB includes these files in the compaction process to ensure the SST files are updated and not older than `periodic_compaction_seconds`. Periodic compactions, also known as TTL-based compactions, can occur anytime. They are often considered "low-priority" as they are not immediately essential for RocksDB to function correctly. The off-peak period context allows users to restrict the hours during the day for processing low-priority compactions, preventing them from competing for resources during peak hours.
+This feature is relevant only when `periodic_compaction_seconds` is set. If there are files older than `periodic_compaction_seconds`, RocksDB includes these files in the compaction process to ensure the SST files are updated and not older than `periodic_compaction_seconds`. Periodic compactions, also known as TTL-based compactions, can occur anytime. They are often considered "low-priority" as they are not immediately essential for RocksDB to function correctly. 
+
+Since version 8.9, the off-peak period context allows users to restrict the hours during the day for processing low-priority compactions, preventing them from competing for resources during peak hours.
 
 # Enabling the Feature
 
