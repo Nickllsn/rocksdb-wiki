@@ -31,15 +31,12 @@ Not all WBWI functions are supported in both modes, see the table below:
 | Delete              | Yes                 | Yes                |
 | DeleteRange         | No                  | No                 |
 | Merge               | Yes                 | Yes                |
-| GetFromBatch        | Yes (1)             | Yes (2)            |
-| GetFromBatchAndDB   | Yes (3)             | Yes (4)            |
+| GetFromBatch        | Yes                 | Yes                |
+| GetFromBatchAndDB   | Yes                 | Yes                |
 | NewIterator         | One-or-more entries per Key in the batch | One entry per Key in the batch |
 | NewIteratorWithBase | Yes                 | Yes                |
 
-1. If a Merge happened before GetFromBatch the value of the Merge Operator and the values of any previous Put operations on the batch are returned; **not** the result of the Merged Operation.
-2. If a Merge happened before GetFromBatch the error status `kMergeInProgress` is returned.
-3. If a Merge happened before GetFromBatchAndDB the value of the Merge Operator, the values of any previous Put operations on the batch, and the values of any matching keys in the DB are returned; **not** the result of the Merged Operation.
-4. If a Merge happened before GetFromBatchAndDB the error status `kMergeInProgress` is returned.
+For `GetFromBatch` and `GetFromBatchAndDB`, if transaction contains Merge, then they return `Status::MergeInProgress` if no base value is found, and return merged result if base value is found.
 
 ## Index Entries when `overwrite_key=false`
 
