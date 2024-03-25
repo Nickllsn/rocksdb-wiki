@@ -2,7 +2,7 @@
 
 This is a simple explanation of how to build RocksDB by either:
 * [Method 1](#method1) - Windows 10, and Visual Studio 2019.
-* [Method 2](#method2) - Windows 10, vcpkg, and Visual Studio 2017/2019.
+* [Method 2](#method2) - vcpkg, Windows 10, and Visual Studio 2017/2019.
 
 # Method 1 - Windows 10, and Visual Studio 2019.
 <a name="method1"/>
@@ -17,7 +17,7 @@ This is a simple step-by-step explanation of how I was able to build RocksDB (or
 
 ## Steps
 
-Create a directory somewhere on your machine that will be used a container for both the RocksDB source code and that of its 3rd-party dependencies. On my machine I used `C:\Users\aretter\code`, from hereon in I will just refer to it as `%CODE_HOME%`; which can be set as an environment variable, i.e. `SET CODE_HOME=C:\Users\aretter\code`.
+Create a directory somewhere on your machine that will be used as a container for both the RocksDB source code and that of its 3rd-party dependencies. On my machine I used `C:\Users\aretter\code`, from hereon in I will just refer to it as `%CODE_HOME%`; which can be set as an environment variable, i.e. `SET CODE_HOME=C:\Users\aretter\code`.
 
 All of the following is executed from the "**Developer Command Prompt for VS2019**":
 
@@ -50,7 +50,7 @@ msbuild Snappy.sln /p:Configuration=Debug /p:Platform=x64
 msbuild Snappy.sln /p:Configuration=Release /p:Platform=x64
 ```
 
-The resultant static library can be found in `%CODE_HOME%\snappy-1.1.9\build\Debug\snappy.lib` or `%CODE_HOME%\snappy-1.1.7\build\Release\snappy.lib`.
+The resultant static library can be found in `%CODE_HOME%\snappy-1.1.9\build\Debug\snappy.lib` or `%CODE_HOME%\snappy-1.1.9\build\Release\snappy.lib`.
 
 
 ### Build LZ4
@@ -150,7 +150,7 @@ cmake -G "Visual Studio 16 2019" -A x64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_S
 msbuild rocksdb.sln /p:Configuration=Release
 ```
 
-# Method 2 - Windows 10, vcpkg, and Visual Studio 2017/2019
+# Method 2 - vcpkg, Windows 10, and Visual Studio 2017/2019
 <a name="method2"/>
 This is a very simple step-by-step explanation of how I was able to build RocksDB on Microsoft Windows 10. It should be very easy for users who uses vcpkg to install RocksDB. However, vcpkg builds RocksDB as a shared library by default. There are two things we need to do since we have installed vcpkg already. 
 
@@ -159,6 +159,6 @@ This is a very simple step-by-step explanation of how I was able to build RocksD
 * `set(VCPKG_LIBRARY_LINKAGE static)` to the top of portfile.cmake and then running `vcpkg install rocksdb:x64-windows`. If you have installed rocksdb as a static library, run `vcpkg remove rocksdb:x64-windows` before install command. The resultant static library can be found in `%home%\vcpkg\packages\rocksdb_x64-windows\lib\rocksdb.lib` rather than `%home%\vcpkg\packages\rocksdb_x64-windows\lib\rocksdb-shared.lib`.
 
 ## Step 2
-* included Shlwapi.lib and Rpcrt4.lib as the input of your project linker manually.
+* include `Shlwapi.lib` and `Rpcrt4.lib` as the input of your project linker manually.
 
 
