@@ -1,8 +1,11 @@
 # Building on Windows
 
-This is a simple explanation of how to build RocksDB in **Win10 + Visual Studio 2019** (Method 1) or using `vcpkg` with **Win10 + Visual Studio 2017/2019** (Method).
+This is a simple explanation of how to build RocksDB by either:
+* [Method 1](#method1) - Windows 10, and Visual Studio 2019.
+* [Method 2](#method2) - Windows 10, vcpkg, and Visual Studio 2017/2019.
 
-# Method 1 (Win10 + Visual Studio 2019)
+# Method 1 - Windows 10, and Visual Studio 2019.
+<a name="method1"/>
 This is a simple step-by-step explanation of how I was able to build RocksDB (or RocksJava) and all of the 3rd-party libraries on Microsoft Windows 10. The Windows build system was already in place, however it took some trial-and-error for me to be able to build the 3rd-party libraries and incorporate them into the build.
 
 ## Pre-requisites
@@ -147,8 +150,9 @@ cmake -G "Visual Studio 16 2019" -A x64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_S
 msbuild rocksdb.sln /p:Configuration=Release
 ```
 
-# Method 2 (Win10 + Visual Studio 2017/2019)
-This is a very simple step-by-step explanation of how I was able to build RocksDB on Microsoft Windows 10. It should be very easy for users who uses vcpkg to install RocksDB. However, vcpkg build RocksDB as a shared library by default. There are two things we need to do since we have installed vcpkg already. 
+# Method 2 - Windows 10, vcpkg, and Visual Studio 2017/2019
+<a name="method2"/>
+This is a very simple step-by-step explanation of how I was able to build RocksDB on Microsoft Windows 10. It should be very easy for users who uses vcpkg to install RocksDB. However, vcpkg builds RocksDB as a shared library by default. There are two things we need to do since we have installed vcpkg already. 
 
 ## Step 1
 * `cd %home%\vcpkg\ports\rocksdb`, %home% is the path where you installed your vcpkg
