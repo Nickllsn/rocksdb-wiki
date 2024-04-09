@@ -37,9 +37,9 @@ See comments of the two functions in [`include/rocksdb/table.h`](https://github.
 
 While `NewTotalOrderPlainTableFactory()` doesn't require a prefix extractor and uses a totally binary index. This function is mainly to make `PlainTable` feature-complete. We haven't yet highly optimized query performance in this case.
 
-```cpp
 ### File Format
 #### Basic
+```cpp
     <beginning_of_file>
       [data row1]
       [data row1]
