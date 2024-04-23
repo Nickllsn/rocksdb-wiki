@@ -22,7 +22,7 @@ A: Yes, you can read it using secondary database using `DB::OpenAsSecondary()`. 
 
 **Q: Is it safe to close RocksDB while another thread is issuing read, write or manual compaction requests?**
 
-A: No. The users of RocksDB need to make sure all functions have finished before they close RocksDB. You can speed up the waiting by calling `CancelAllBackgroundWork()`.
+A: No. The users of RocksDB need to make sure all functions have finished before they close RocksDB. You can speed up the waiting by calling `DisableManualCompaction()`.
 
 **Q: What's the maximum key and value sizes supported?**
 
