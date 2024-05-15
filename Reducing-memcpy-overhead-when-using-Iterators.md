@@ -1,85 +1,84 @@
 ## Use case
-In certain scenarios the user may need to Iterate over range of keys and keep them in memory to process them.
+In certain scenarios the user may need to Iterate over range of KVs and keep them in memory to process them.
 A simple example could be something like this
 
-	ReadOptions ro;
-	Iterator* iter = db_->NewIterator(ro);
+```
+    Iterator* iter = db_->NewIterator(ReadOptions());
 
-	// Get the keys from the DB
-	std::vector<std::string> db_keys;
-	for (iter->SeekToFirst(); iter->Valid(); iter->Next()) {
-		db_keys.push_back(iter->key().ToString());
-	}
+    // Get the KVs from the DB
+    std::vector<std::pair<std::string, std::string>> db_kvs;
+    for (iter->SeekToFirst(); iter->Valid(); iter->Next()) {
+      db_kvs.emplace_back(iter->key().ToString(), iter->value().ToString());
+    }
 
-	// Process the keys (in this case we simply sort them)
-	auto key_comparator = [](const std::string& k1, const std::string& k2) {
-		if (k1.size() == k2.size()) {
-			return k1 < k2;
-		}
-		return k1.size() < k2.size();
-	};
-	std::sort(db_keys.begin(), db_keys.end(), key_comparator);
+    // Process the keys (in this case we simply sort them)
+    auto kv_comparator = [](const std::pair<std::string, std::string>& kv1,
+                            const std::pair<std::string, std::string>& kv2) {
+      return -kv1.first.compare(kv2.first);
+    };
+    std::sort(db_kvs.begin(), db_kvs.end(), kv_comparator);
 
-	for (size_t i = 0; i < db_keys.size(); i++) {
-		// Use processed keys
-	}
+    for (size_t i = 0; i < db_kvs.size(); i++) {
+      // Use processed kvs
+    }
 
-	delete iter;
+    delete iter;
+```
 
-In this example we simply load keys from the DB into memory, sort them using a comparator that is different from DB comparator and then use the sorted keys.
+In this example we simply load KVs from the DB into memory, sort them using a comparator that is different from DB comparator and then use the sorted keys.
 
 ## The Problem
 The issue with this approach is in this line
 
-	db_keys.push_back(iter->key().ToString());
+	db_kvs.emplace_back(iter->key().ToString(), iter->value().ToString());
 
-If our keys are huge the cost of copying the key from RocksDB into our std::vector will be significant and we cannot escape this overhead since iter->key() Slice will be invalid the moment our Iterator move forward when iter->Next() is called.
+If our keys and/or values are huge the cost of copying the key from RocksDB into our `std::string`s will be significant and we cannot escape this overhead since `iter->key()` and `iter->value()` `Slice`s will be invalid the moment `iter->Next()` is called.
 
 ## The Solution
-We have introduced a new option for Iterators, ReadOptions::pin_data. When setting this option to true, RocksDB Iterator will pin the data blocks and guarantee that the Slice returned by Iterator::key() will be valid as long as the Iterator is not deleted. 
+We have introduced a new option for `Iterator`s, `ReadOptions::pin_data`. When setting this option to true, RocksDB `Iterator` will pin the data blocks and guarantee that the `Slice`s returned by `Iterator::key()` and `Iterator::value()` will be valid as long as the `Iterator` is not deleted. 
 
-	ReadOptions ro;
-	// Tell RocksDB to keep the key Slice valid as long as
-	// the Iterator is not deleted
-	ro.pin_data = true;
-	Iterator* iter = db_->NewIterator(ro);
+```
+    ReadOptions ro;
+    // Tell RocksDB to keep the key and value `Slice`s valid as long as
+    // the `Iterator` is not deleted
+    ro.pin_data = true;
+    Iterator* iter = db_->NewIterator(ro);
 
-	// Get the keys from the DB
-	std::vector<Slice> db_keys;
-	for (iter->SeekToFirst(); iter->Valid(); iter->Next()) {
-		// We check "rocksdb.iterator.is-key-pinned" property to make sure that
-		// the key is actually pinned
-		std::string is_key_pinned;
-		iter->GetProperty("rocksdb.iterator.is-key-pinned", &is_key_pinned);
-		assert(is_key_pinned == "1");
+    // Get the KVs from the DB
+    std::vector<std::pair<Slice, Slice>> db_kvs;
+    for (iter->SeekToFirst(); iter->Valid(); iter->Next()) {
+      // We check "rocksdb.iterator.is-key-pinned" property to make sure that
+      // the key is actually pinned. There is currently no corresponding check
+      // possible for the value.
+      std::string is_key_pinned;
+      iter->GetProperty("rocksdb.iterator.is-key-pinned", &is_key_pinned);
+      assert(is_key_pinned == "1");
 
-		// iter->key() Slice will be valid as long as
-		// the Iterator is not deleted
-		db_keys.push_back(iter->key());
-	}
+      // `iter->key()` and `iter->value()` `Slice`s will be valid as long as
+      // `iter` is not deleted
+      db_kvs.emplace_back(iter->key(), iter->value());
+    }
 
-	// Process the keys (in this case we simply sort them)
-	auto key_comparator = [](const Slice& k1, const Slice& k2) {
-		if (k1.size() == k2.size()) {
-			return k1.compare(k2) < 0;
-		}
-		return k1.size() < k2.size();
-	};
+    // Process the KVs (in this case we simply sort them)
+    auto kv_comparator = [](const std::pair<Slice, Slice>& kv1,
+                            const std::pair<Slice, Slice>& kv2) {
+      return -kv1.first.compare(kv2.first);
+    };
+    std::sort(db_kvs.begin(), db_kvs.end(), kv_comparator);
 
-	std::sort(db_keys.begin(), db_keys.end(), key_comparator);
+    for (size_t i = 0; i < db_kvs.size(); i++) {
+      // Use processed KVs
+    }
 
-	for (size_t i = 0; i < db_keys.size(); i++) {
-		// Use processed keys
-	}
+    delete iter;
+```
 
-	delete iter;
+After setting `ReadOptions::pin_data` to true, now we can use `Iterator::key()` and `Iterator::value` `Slice`s without copying them
 
-After setting ReadOptions::pin_data to true, now we can use Iterator::key() Slice without copying it
-
-	db_keys.push_back(iter->key());
+	db_kvs.emplace_back(iter->key(), iter->value());
 
 ## Requirements
-Right now to use this feature, RocksDB must be created using BlockBased table with BlockBasedTableOptions::use_delta_encoding set to false.
+Right now to support key `Slice` pinning, RocksDB must be created using BlockBased table with `BlockBasedTableOptions::use_delta_encoding` set to `false`.
 
 	Options options;
 	BlockBasedTableOptions table_options;
@@ -87,8 +86,10 @@ Right now to use this feature, RocksDB must be created using BlockBased table wi
 	options.table_factory.reset(NewBlockBasedTableFactory(table_options));
 
 To verify that the current key Slice is pinned and will be valid as long as the Iterator is not deleted,
-We can check `rocksdb.iterator.is-key-pinned` Iterator property and assert that it's equal to `1`
+We can check "rocksdb.iterator.is-key-pinned" Iterator property and assert that it's equal to `1`
 
 	std::string is_key_pinned;
 	iter->GetProperty("rocksdb.iterator.is-key-pinned", &is_key_pinned);
 	assert(is_key_pinned == "1");
+
+Value `Slice` pinning is supported as long as the value is stored inlined in the data block, so it may break with features that store value externally like BlobDB, or that compose the value from multiple inputs, like merge operations. Unfortunately we do not yet have an analogous iterator property to "rocksdb.iterator.is-key-pinned" for checking whether the value is pinned.
