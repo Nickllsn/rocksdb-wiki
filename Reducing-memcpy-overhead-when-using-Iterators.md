@@ -92,4 +92,10 @@ We can check "rocksdb.iterator.is-key-pinned" Iterator property and assert that 
 	iter->GetProperty("rocksdb.iterator.is-key-pinned", &is_key_pinned);
 	assert(is_key_pinned == "1");
 
-Value `Slice` pinning is supported as long as the value is stored inlined in the data block, so it may break with features that store value externally like BlobDB, or that compose the value from multiple inputs, like merge operations. Unfortunately we do not yet have an analogous iterator property to "rocksdb.iterator.is-key-pinned" for checking whether the value is pinned.
+Value `Slice` pinning is supported as long as the value is stored inlined, e.g., `kTypeValue` records. So it does not work with features that store value externally like BlobDB, or that compose the value from multiple inputs, like merge operations.
+
+To verify that the current value Slice is pinned and will be valid as long as the Iterator is not deleted, we can check "rocksdb.iterator.is-value-pinned" Iterator property and assert that it's equal to `1`
+
+	std::string is_value_pinned;
+	iter->GetProperty("rocksdb.iterator.is-value-pinned", &is_value_pinned);
+	assert(is_value_pinned == "1");
