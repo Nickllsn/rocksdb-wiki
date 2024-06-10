@@ -9,6 +9,8 @@ We will describe each of them in turn.
 
 For some ongoing projects that improve memory efficiency. See [[Improving Memory Efficiency|Projects-Being-Developed#improving-memory-efficiency]].
 
+For operational purposes, we've been working towards charging all kinds of memory usage to a single RocksDB memory budget. This started out with the memtables but has been extended to various other kinds of allocations since then. See https://github.com/facebook/rocksdb/blob/68112b3beb885c9ec8bc410e15b05e7e27e3c9ee/include/rocksdb/table.h#L323-L388 for more.
+
 ## Block cache
 
 Block cache is where RocksDB caches uncompressed data blocks. You can configure block cache's size by setting block_cache property of BlockBasedTableOptions:
