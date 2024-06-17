@@ -55,3 +55,7 @@ The readahead, both automatic and fixed with `ReadOptions.readahead_size`, can b
 
 We are looking for improving read-ahead in RocksDB.
 
+## Multi Column Family Iterator (Experimental)
+
+MultiCfIterator (CoalescingIterator and AttributeGroupIterator) allows users to iterate over keys across multiple column families. It supports most of the existing iterator features. For how to use the feature, see [Multi Column Family Iterator](https://github.com/facebook/rocksdb/wiki/Multi-Column-Family-Iterator).
+
