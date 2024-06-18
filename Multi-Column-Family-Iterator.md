@@ -32,13 +32,13 @@ For Wide Columns accessed via `columns()`, they are merged into a single list. I
 
 For instance, if the key "k" appears in `cf_1`, `cf_2`, and `cf_3` with respective wide columns 
 
-- cf_1: `{"col_1": "cf_1_val_1", "col_2": "cf_2_val_2"}`
+- cf_1: `{"col_1": "cf_1_val_1", "col_2": "cf_1_val_2"}`
 - cf_2: `{"col_1": "cf_2_val_1", "col_3": "cf_2_val_3"}`
 - cf_3: `{"col_1": "cf_3_val_1", "col_4": "cf_3_val_4"}`, 
 
 then when the iterator is at "k", `columns()` will return the following: 
 
-`{"col_1": "cf_3_val_1", "col_2": "cf_2_val_2", "col_3": "cf_2_val_3", "col_4": "cf_3_val_4"}`. 
+`{"col_1": "cf_3_val_1", "col_2": "cf_1_val_2", "col_3": "cf_2_val_3", "col_4": "cf_3_val_4"}`. 
 
 Note that the information about which column family `value()` or `columns()` belong to is not retained in CoalescingIterator. If this information is needed, or if all values/columns for keys existing in more than one column family are needed, consider using the AttributeGroupIterator.
 
