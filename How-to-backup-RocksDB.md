@@ -141,4 +141,4 @@ If you set `BackupEngineOptions::destroy_old_data` to true, creating new `Backup
 
 ### Further reading
 
-For the implementation, see `utilities/backupable/backup_engine.cc`.
+For the implementation, see `utilities/backup/backup_engine.cc`.
