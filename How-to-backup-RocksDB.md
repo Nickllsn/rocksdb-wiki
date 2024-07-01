@@ -1,6 +1,6 @@
 ### Backup API
 
-`BackupEngine` is an object managing a directory of backed-up DBs, with functions to create, restore, delete, and inspect backup DBs. The on-disk format is specific to BackupEngine so that (a) files can be shared between backups even without hard links, and (b) extra metadata can be associated with backups, for data integrity and other purposes. The C++ API is in `include/rocksdb/utilities/backup_engine.h` (unfortunate legacy name).
+`BackupEngine` is an object managing a directory of backed-up DBs, with functions to create, restore, delete, and inspect backup DBs. The on-disk format is specific to BackupEngine so that (a) files can be shared between backups even without hard links, and (b) extra metadata can be associated with backups, for data integrity and other purposes. The C++ API is in `include/rocksdb/utilities/backup_engine.h`.
 
 A key feature of BackupEngine is taking backups from one `FileSystem` abstraction to another, such as from a local filesystem to a remote filesystem that is not provided through an OS abstraction. Writes are bound by a configurable `RateLimiter` and can use many threads. Checksums are computed for added data integrity, with the best data integrity provided when the DB uses whole file checksums with `file_checksum_gen_factory`.
 
