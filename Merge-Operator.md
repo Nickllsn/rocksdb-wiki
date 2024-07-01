@@ -99,7 +99,7 @@ This Merge operation:
 In the following sections, the client-specific code changes are explained. We also provide a brief outline of how to use Merge.
 It is assumed that the reader already knows how to use classic RocksDB (or LevelDB), including:
 * The DB class (including construction, DB::Put(), DB::Get(), and DB::Delete())
-* The Options class (and how to specify database options upon creation)
+* The ColumnFamilyOptions class (and how to specify them)
 * Knowledge that all keys/values written to the database are simple strings of bytes.
 
 ## Overview of the Interface
@@ -173,7 +173,7 @@ Example:
 To use Merge in an application, the client must first define a class which inherits from the AssociativeMergeOperator interface (or the MergeOperator interface as we will see later).
 This object class should implement the functions of the interface, which will (eventually) be called by RocksDB at the appropriate time, whenever it needs to apply merging. In this way, the merge-semantics are completely client-specified.
 
-After defining this class, the user should have a way to specify to RocksDB to use this merge operator for its merges. We have introduced additional fields/methods to the DB class and the Options class for this purpose:
+After defining this class, the user should have a way to specify to RocksDB to use this merge operator for its merges. We have introduced additional fields/methods to the DB class and the ColumnFamilyOptions class for this purpose:
 
 ```cpp
     // In addition to Get(), Put(), and Delete(), the DB class now also has an additional method: Merge().
@@ -190,7 +190,7 @@ After defining this class, the user should have a way to specify to RocksDB to u
       ...
     };
 
-    Struct Options {
+    Struct ColumnFamilyOptions {
       ...
       // REQUIRES: The client must provide a merge operator if Merge operation
       // needs to be accessed. Calling Merge on a DB without a merge operator
@@ -207,7 +207,7 @@ After defining this class, the user should have a way to specify to RocksDB to u
     };
 ```
 
-**Note:** The Options::merge_operator field is defined as a shared-pointer to a MergeOperator. As specified above, the AssociativeMergeOperator inherits from MergeOperator, so it is okay to specify an AssociativeMergeOperator here. This is the approach used in the following example.
+**Note:** The ColumnFamilyOptions::merge_operator field is defined as a shared-pointer to a MergeOperator. As specified above, the AssociativeMergeOperator inherits from MergeOperator, so it is okay to specify an AssociativeMergeOperator here. This is the approach used in the following example.
 
 ## Client code change:
 
