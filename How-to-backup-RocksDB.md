@@ -95,7 +95,7 @@ Checksum is calculated for any restored file and compared against the one stored
     └── 000007_1498774076_590.sst
 ```
 
-`meta` directory contains a "meta-file" describing each backup, where its name is the backup ID. For example, a meta-file contains a listing of all files belonging to that backup. The format is described fully in the implementation file (`utilities/backupable/backup_engine.cc`).
+`meta` directory contains a "meta-file" describing each backup, where its name is the backup ID. For example, a meta-file contains a listing of all files belonging to that backup. The format is described fully in the implementation file (`utilities/backup/backup_engine.cc`).
 
 `private` directory always contains non-SST/blob files (options, current, manifest, and WALs). In case `Options::share_table_files` is unset, it also contains the SST/blob files.
 
