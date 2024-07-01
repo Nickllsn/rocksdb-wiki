@@ -99,7 +99,7 @@ This Merge operation:
 In the following sections, the client-specific code changes are explained. We also provide a brief outline of how to use Merge.
 It is assumed that the reader already knows how to use classic RocksDB (or LevelDB), including:
 * The DB class (including construction, DB::Put(), DB::Get(), and DB::Delete())
-* The ColumnFamilyOptions class (and how to specify them)
+* The Options and ColumnFamilyOptions class (and how to specify them)
 * Knowledge that all keys/values written to the database are simple strings of bytes.
 
 ## Overview of the Interface
