@@ -153,6 +153,14 @@ cmake -G "Visual Studio 16 2019" -A x64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_S
 msbuild rocksdb.sln /p:Configuration=Release
 ```
 
+## Run RocksDB Java tests
+The easiest way to run the tests for RocksDB Java is via `ctest` from `build/java` directory:
+
+```
+cd build\java
+ctest -C Release -j <number of CPU cores> 
+```
+
 # Method 2 - Windows 11, and Visual Studio 2022
 <a name="#method2"/>
 
@@ -304,6 +312,13 @@ Then the resulting libraries can be found in :
  * Java jar archive: `build/java/rocksdbjni_classes.jar`
  * Java native library: `build/java/Release/rocksdbjni.dll`
 
+## Run RocksDB Java tests
+The easiest way to run the tests for RocksDB Java is via `ctest` from `build/java` directory:
+
+```
+cd build\java
+ctest -C Release -j <number of CPU cores> 
+```
 
 # Method 3 - vcpkg, Windows 10, and Visual Studio 2017/2019
 <a name="method3"/>
