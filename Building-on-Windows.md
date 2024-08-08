@@ -149,7 +149,7 @@ mkdir build
 cd build
 set JAVA_HOME="C:\Program Files\BellSoft\LibericaJDK-8-Full"
 set THIRDPARTY_HOME=C:/Users/aretter/code
-cmake -G "Visual Studio 16 2019" -A x64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 -DJNI=1 -DGFLAGS=1 -DSNAPPY=1 -DLZ4=1 -DZLIB=1 -DZSTD=1 -DXPRESS=1 ..
+cmake -G "Visual Studio 16 2019" -A x64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 -DJNI=1 -DGFLAGS=1 -DSNAPPY=1 -DSNAPPY_BUILD_TESTS=OFF -DSNAPPY_BUILD_BENCHMARKS=OFF -DSNAPPY_HAVE_BMI2=0 -DLZ4=1 -DZLIB=1 -DZSTD=1 -DXPRESS=1 ..
 msbuild rocksdb.sln /p:Configuration=Release
 ```
 
@@ -303,7 +303,7 @@ cd build
 $Env:JAVA_HOME="C:\Program Files\BellSoft\LibericaJDK-8-Full"
 $Env:THIRDPARTY_HOME="C:\Users\aretter\code"
 $env:Path = $env:JAVA_HOME + ";" + $env:Path #CMake find(JNI) have a bug and doesn't support JAVA_HOME 
-cmake -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 -DJNI=1 -DGFLAGS=1 -DSNAPPY=1 -DLZ4=1 -DZLIB=1 -DZSTD=1 -DXPRESS=1 ..
+cmake -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=20 -DJNI=1 -DGFLAGS=1 -DSNAPPY=1 -DSNAPPY_BUILD_TESTS=OFF -DSNAPPY_BUILD_BENCHMARKS=OFF -DSNAPPY_HAVE_BMI2=0 -DLZ4=1 -DZLIB=1 -DZSTD=1 -DXPRESS=1 ..
 msbuild rocksdb.sln /p:Configuration=Release  -maxCpuCount -property:Platform=x64 -target:rocksdb-shared`;rocksdbjni_test_classes`;rocksdbjni`;rocksdbjni_test_classes
 ```
 Then the resulting libraries can be found in : 
@@ -326,7 +326,7 @@ This is a very simple step-by-step explanation of how I was able to build RocksD
 
 ## Step 1
 * `cd %home%\vcpkg\ports\rocksdb`, %home% is the path where you installed your vcpkg
-* `set(VCPKG_LIBRARY_LINKAGE static)` to the top of portfile.cmake and then running `vcpkg install rocksdb:x64-windows`. If you have installed rocksdb as a static library, run `vcpkg remove rocksdb:x64-windows` before install command. The resultant static library can be found in `%home%\vcpkg\packages\rocksdb_x64-windows\lib\rocksdb.lib` rather than `%home%\vcpkg\packages\rocksdb_x64-windows\lib\rocksdb-shared.lib`.
+* `set(VCPKG_LIBRARY_LINKAGE static)` at the top of `portfile.cmake` and then run `vcpkg install rocksdb:x64-windows`. If you have installed RocksDB as a static library, then run `vcpkg remove rocksdb:x64-windows` before the install command. The resultant static library can be found in `%home%\vcpkg\packages\rocksdb_x64-windows\lib\rocksdb.lib` rather than `%home%\vcpkg\packages\rocksdb_x64-windows\lib\rocksdb-shared.lib`.
 
 ## Step 2
 * include `Shlwapi.lib` and `Rpcrt4.lib` as the input of your project linker manually.
