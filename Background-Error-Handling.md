@@ -41,7 +41,7 @@ There are 3 possible ways to recover from a background error without shutting do
 At present, the automatic recovery is supported in the following scenarios -
 1. ENOSPC error from the filesystem
 2. IO errors reported by the ```FileSystem``` as retryable (typically transient errors such as network outages). When WAL is not in use, the database will continue to buffer writes in the memtable (i.e the database remains in read-write mode). Writes may eventually stall once ```max_write_buffer_number``` memtables are accumulated.
-3. Errors during WAL sync, recovery is done only if 2PC is not in use.
+3. Errors during WAL sync, recovery is done only if 2PC is not in use and manual_wal_flush is not true (see #12995).
 
 Automatic recovery is applied in the following conditions -
 1. ```max_bgerror_resume_count``` is not 0
