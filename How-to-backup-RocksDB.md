@@ -76,7 +76,7 @@ Restoring is also easy:
     }
 ```
 
-This code will restore the first backup back to "/tmp/rocksdb". The first parameter of `BackupEngineReadOnly::RestoreDBFromBackup()` is the backup ID, second is target DB directory, and third is the target location of log files (in some DBs they are different from DB directory, but usually they are the same. See Options::wal_dir for more info). `BackupEngineReadOnly::RestoreDBFromLatestBackup()` will restore the DB from the latest backup, i.e., the one with the highest ID.
+This code will restore the first backup back to "/tmp/rocksdb". The first parameter of `BackupEngineReadOnly::RestoreDBFromBackup()` is the backup ID, second is target DB directory, and third is the target location of WAL files (in some DBs they are different from DB directory, but usually they are the same. See Options::wal_dir for more info). `BackupEngineReadOnly::RestoreDBFromLatestBackup()` will restore the DB from the latest backup, i.e., the one with the highest ID.
 
 Checksum is calculated for any restored file and compared against the one stored during the backup time. If a checksum mismatch is detected, the restore process is aborted and `Status::Corruption` is returned.
 
@@ -118,7 +118,7 @@ Creating backups is built on [checkpoint](https://github.com/facebook/rocksdb/wi
 1. Disable file deletions
 2. Get live files (this includes table files, current, options and manifest file).
 3. Copy live files to the backup directory. Since table files are immutable and filenames unique, we don't copy a table file that is already present in the backup directory. Since version 6.12, we essentially have unique identifiers for SST files, using file numbers and DB session IDs in the SST file properties. Options, manifest and current files are always copied to the private directory, since they are not immutable.
-4. If `flush_before_backup` was set to false, we also need to copy log files to the backup directory. We call `GetSortedWalFiles()` and copy all live files to the backup directory.
+4. If `flush_before_backup` was set to false, we also need to copy WAL files to the backup directory. We call `GetSortedWalFiles()` and copy all live files to the backup directory.
 5. Re-enable file deletions
 
 ### Advanced usage
@@ -137,7 +137,7 @@ If `BackupEngineOptions::sync` is true, we will use `fsync(2)` to sync file data
 
 If you set `BackupEngineOptions::destroy_old_data` to true, creating new `BackupEngine` will delete all the old backups in the backup directory.
 
-`BackupEngine::CreateNewBackup()` method takes a parameter `flush_before_backup`, which is false by default. When `flush_before_backup` is true, `BackupEngine` will first issue a memtable flush and only then copy the DB files to the backup directory. Doing so will prevent log files from being copied to the backup directory (since flush will delete them). If `flush_before_backup` is false, backup will not issue flush before starting the backup. In that case, the backup will also include log files corresponding to live memtables. Backup will be consistent with current state of the database regardless of `flush_before_backup` parameter.
+`BackupEngine::CreateNewBackup()` method takes a parameter `flush_before_backup`, which is false by default. When `flush_before_backup` is true, `BackupEngine` will first issue a memtable flush and only then copy the DB files to the backup directory. This will minimize WAL files from being copied to the backup directory (since flush should obsolete existing WALs). If `flush_before_backup` is false, backup will not issue flush before starting the backup. In that case, the backup will also include WAL files corresponding to live memtables. Backup will be consistent with current state of the database regardless of `flush_before_backup` parameter.
 
 ### Further reading
 
