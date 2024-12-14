@@ -14,7 +14,7 @@
 ** [[SeekForPrev | SeekForPrev]]
 ** [[Tailing-Iterator | Tailing Iterator]]
 ** [[Compaction-Filter | Compaction Filter]]
-** [[Multi-Column-Family-Iterator | Multi Column Family Iterator (Experimental)]]
+** [[Multi-Column-Family-Iterator | Multi Column Family Iterator]]
 ** [[Merge-Operator | Read-Modify-Write (Merge) Operator]]
 ** [[Column-Families | Column Families]]
 ** [[Creating-and-Ingesting-SST-files | Creating and Ingesting SST files]]
