@@ -125,7 +125,7 @@ Creating backups is built on [checkpoint](https://github.com/facebook/rocksdb/wi
 
 We can store user-defined metadata in the backups. Pass your metadata to `BackupEngine::CreateNewBackupWithMetadata()` and then read it back later using `BackupEngine::GetBackupInfo()`. For example, this can be used to identify backups using different identifiers from our auto-incrementing IDs.
 
-We also backup and restore the options file now. After restore, you can load the options from db directory using `rocksdb::LoadLatestOptions()` or `rocksdb:: LoadOptionsFromFile()`. The limitation is that not everything in options object can be transformed to text in a file. You still need a few steps to manually set up [missing items](https://github.com/facebook/rocksdb/wiki/RocksDB-Options-File) in options after restore and load. Good news is that you need much less than previously.
+We also backup and restore the options file now. After restore, you can load the options from db directory using `rocksdb::LoadLatestOptions()` or `rocksdb:: LoadOptionsFromFile()`. The limitation is that not everything in options object can be transformed to text in a file. You still need a few steps to manually set up [missing items](https://github.com/facebook/rocksdb/wiki/RocksDB-Options-File#unsupported-options) in options after restore and load. Good news is that you need much less than previously.
 
 You need to instantiate some env and initialize `BackupEngineOptions::backup_env` for backup_target. Put your backup root directory in `BackupEngineOptions::backup_dir`. Under the directory the files will be organized in the structure mentioned above.
 
