@@ -135,6 +135,8 @@ A: The performance of reversed iteration is usually much worse than forward iter
 1. delta encoding in data blocks is more friendly to `Next()`
 2. the skip list used in the memtable is single-direction, so `Prev()` is another binary search
 3. the internal key order is optimized for `Next()`.
+4. We don't support prefetching for reverse iteration.
+
 
 **Q: If I want to retrieve 10 keys from RocksDB, is it better to batch them and use `MultiGet()` versus issuing 10 individual `Get()` calls?**
 
