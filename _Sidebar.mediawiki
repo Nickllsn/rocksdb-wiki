@@ -57,7 +57,7 @@
 ** [[Choose-Level-Compaction-Files | Choose Level Compaction Files]]
 ** [[Managing Disk Space Utilization]]
 ** [[Compaction-Trivial-Move | Trivial Move Compaction]]
-** [[Remote-Compaction-(Experimental) |Remote Compaction (Experimental) ]]
+** [[Remote-Compaction | Remote Compaction]]
 * '''SST File Formats'''
 ** [[Rocksdb-BlockBasedTable-Format | Block-based Table Format]]
 ** [[PlainTable-Format | PlainTable Format]]
