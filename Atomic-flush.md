@@ -6,7 +6,7 @@ Since atomic flush also goes through the `write_thread`, it is guaranteed that n
 
 Note that **it is not necessary to use the Atomic flush option if [WAL](https://github.com/facebook/rocksdb/wiki/Write-Ahead-Log) is always enabled**. When WAL is enabled, a single WAL file is used to capture writes to all column families; hence, the recovered database (by replaying the WAL logs in crash/recovery path) is guaranteed to be consistent across all column families.
 
-It's easy to enable/disable atomic flush as a DB option.
+It's easy to enable/disable atomic flush as a DB option. It can't be changed during runtime though. 
 To open the DB with atomic flush enabled:
 ```cpp
 Options options;
