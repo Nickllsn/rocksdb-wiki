@@ -19,6 +19,7 @@
 ** [[Column-Families | Column Families]]
 ** [[Creating-and-Ingesting-SST-files | Creating and Ingesting SST files]]
 ** [[Single-Delete | Single Delete]]
+** [[SST Partitioner | SST Partitioner]]
 ** [[Low Priority Write]]
 ** [[Time-to-Live | Time to Live (TTL) Support]]
 ** [[Transactions | Transactions]]
