@@ -63,6 +63,7 @@
 ** [[Rocksdb-BlockBasedTable-Format | Block-based Table Format]]
 ** [[PlainTable-Format | PlainTable Format]]
 ** [[CuckooTable Format]]
+** [[External-Table-(Experimental) | External Table]]
 ** [[Index Block Format]]
 ** [[Rocksdb-Bloom-Filter | Bloom Filter]]
 ** [[Data-Block-Hash-Index | Data Block Hash Index]]
