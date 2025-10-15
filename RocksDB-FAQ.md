@@ -196,7 +196,7 @@ A: Check https://github.com/facebook/rocksdb/wiki/RocksDB-Repairer
 ## Configuration and Tuning
 **Q: What's the default value of the block cache?**
 
-A: 8MB. That's too low for most use cases, so it's likely that you need to set your own value.
+A: 32MB (Changed from 8MB since 8.2.0). That's too low for most use cases, so it's likely that you need to set your own value.
 
 **Q: Are bloom filter blocks of SST files always loaded to memory, or can they be loaded from disk?**
 
