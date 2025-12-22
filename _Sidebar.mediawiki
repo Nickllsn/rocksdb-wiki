@@ -126,8 +126,6 @@
 ** [[RocksJava-API-TODO | RocksJava API TODO]]
 ** [[RocksJava-Performance-on-Flash-Storage | RocksJava Performance on Flash Storage]]
 ** [[Tuning-RocksDB-from-Java | Tuning RocksDB from Java]]
-* '''Lua'''
-** [[Lua CompactionFilter | Lua CompactionFilter]]
 * '''Performance'''
 ** [[Performance-Benchmarks | Performance Benchmarks]]
 ** [[RocksDB-In-Memory-Workload-Performance-Benchmarks | In Memory Workload Performance]]
