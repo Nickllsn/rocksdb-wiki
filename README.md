@@ -8,12 +8,12 @@
 
 | 分类 | URL |
 |------|-----|
-| RocksDB | `https://nickllsn.github.io/knowledge-base/docs/rocksdb/` |
+| RocksDB | `https://nickllsn.github.io/knowledge-base/docs/rocksdb-wiki/` |
 | 全部文档 | `https://nickllsn.github.io/knowledge-base/docs/` |
 
 ## 文档分类
 
-- **[RocksDB](https://nickllsn.github.io/knowledge-base/docs/rocksdb/)** — 由 [RocksDB Wiki](https://github.com/facebook/rocksdb/wiki) 通过 submodule 跟踪
+- **[RocksDB](https://nickllsn.github.io/knowledge-base/docs/rocksdb-wiki/)** — 由 [RocksDB Wiki](https://github.com/facebook/rocksdb/wiki) 通过 submodule 跟踪
 - **MySQL** — 后续添加
 
 ## 本地预览

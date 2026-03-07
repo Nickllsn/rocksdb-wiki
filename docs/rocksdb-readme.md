@@ -1,7 +1,7 @@
 ---
 layout: docs
 title: RocksDB 文档
-permalink: /docs/rocksdb/
+permalink: /docs/rocksdb-wiki/
 ---
 
 # RocksDB 文档
@@ -12,9 +12,9 @@ RocksDB 是 Facebook 基于 LevelDB 开发的嵌入式 KV 存储引擎，支持�
 
 ## 快速入口
 
-- [Home]({{ '/docs/rocksdb/Home.html' | relative_url }}) — 概述与入门
-- [RocksDB Overview]({{ '/docs/rocksdb/RocksDB-Overview.html' | relative_url }}) — 架构概览
-- [Basic Operations]({{ '/docs/rocksdb/Basic-Operations.html' | relative_url }}) — 基本操作
-- [RocksDB Tuning Guide]({{ '/docs/rocksdb/RocksDB-Tuning-Guide.html' | relative_url }}) — 调优指南
+- [Home]({{ '/docs/rocksdb-wiki/Home.html' | relative_url }}) — 概述与入门
+- [RocksDB Overview]({{ '/docs/rocksdb-wiki/RocksDB-Overview.html' | relative_url }}) — 架构概览
+- [Basic Operations]({{ '/docs/rocksdb-wiki/Basic-Operations.html' | relative_url }}) — 基本操作
+- [RocksDB Tuning Guide]({{ '/docs/rocksdb-wiki/RocksDB-Tuning-Guide.html' | relative_url }}) — 调优指南
 
-左侧导航栏可浏览全部文档，支持搜索。**Cursor @Docs** 添加：`https://nickllsn.github.io/knowledge-base/docs/rocksdb/`
+左侧导航栏可浏览全部文档，支持搜索。**Cursor @Docs** 添加：`https://nickllsn.github.io/knowledge-base/docs/rocksdb-wiki/`

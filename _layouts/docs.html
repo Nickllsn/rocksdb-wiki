@@ -13,7 +13,7 @@
     <nav class="docs-topnav">
       <a href="{{ '/' | relative_url }}">首页</a>
       <a href="{{ '/docs/' | relative_url }}">文档</a>
-      <a href="{{ '/docs/rocksdb/' | relative_url }}">RocksDB</a>
+      <a href="{{ '/docs/rocksdb-wiki/' | relative_url }}">RocksDB</a>
     </nav>
   </header>
 
@@ -21,17 +21,17 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar-header">
         <a href="{{ '/' | relative_url }}" class="docs-sidebar-home">← {{ site.title }}</a>
-        <a href="{{ '/docs/rocksdb/' | relative_url }}" class="docs-sidebar-title">RocksDB</a>
+        <a href="{{ '/docs/rocksdb-wiki/' | relative_url }}" class="docs-sidebar-title">RocksDB</a>
       </div>
       <div class="docs-search-wrap">
         <input type="search" id="docs-search" class="docs-search" placeholder="Search docs" aria-label="Search documentation">
       </div>
       <nav class="docs-nav" id="docs-nav">
         <ul class="docs-nav-list">
-          <li><a href="{{ '/docs/rocksdb/' | relative_url }}" data-search="overview rocksdb" class="{% if page.url == '/docs/rocksdb/' or page.url == '/knowledge-base/docs/rocksdb/' %}active{% endif %}">Overview</a></li>
+          <li><a href="{{ '/docs/rocksdb-wiki/' | relative_url }}" data-search="overview rocksdb" class="{% if page.url == '/docs/rocksdb-wiki/' or page.url == '/knowledge-base/docs/rocksdb-wiki/' %}active{% endif %}">Overview</a></li>
           {% assign rocksdb_pages = site.pages | sort: "path" %}
           {% for p in rocksdb_pages %}
-          {% if p.path contains 'docs/rocksdb/' and p.path != 'docs/rocksdb-readme.md' %}
+          {% if p.path contains 'docs/rocksdb-wiki/' and p.path != 'docs/rocksdb-wiki-readme.md' %}
           {% assign doc_name = p.path | split: '/' | last | replace: '.md', '' | replace: '.markdown', '' | replace: '-', ' ' %}
           <li><a href="{{ p.url | relative_url }}" data-search="{{ doc_name | downcase }} {{ p.path | downcase }}" class="{% if page.url == p.url %}active{% endif %}">{{ doc_name }}</a></li>
           {% endif %}

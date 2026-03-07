@@ -38,8 +38,8 @@ bundle exec jekyll serve
 ## 更新 RocksDB 文档
 
 ```bash
-git submodule update --remote docs/rocksdb
-git add docs/rocksdb
+git submodule update --remote docs/rocksdb-wiki
+git add docs/rocksdb-wiki
 git commit -m "Update RocksDB wiki"
 git push
 ```

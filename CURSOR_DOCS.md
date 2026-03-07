@@ -14,12 +14,12 @@
 
 | 分类 | URL |
 |------|-----|
-| RocksDB | `https://nickllsn.github.io/knowledge-base/docs/rocksdb/` |
+| RocksDB | `https://nickllsn.github.io/knowledge-base/docs/rocksdb-wiki/` |
 | 全部文档 | `https://nickllsn.github.io/knowledge-base/docs/` |
 
 ## 优势
 
 - **静态 HTML**：无需 JavaScript，爬虫可直接解析
 - **分类 path**：按需添加单个分类，减少索引量
-- **全量链接**：各分类入口页（如 `/docs/rocksdb/`）列出全部文档链接，爬虫可据此发现并索引所有子页面
+- **全量链接**：各分类入口页（如 `/docs/rocksdb-wiki/`）列出全部文档链接，爬虫可据此发现并索引所有子页面
 - **sitemap.xml**：自动生成，帮助爬虫发现所有页面

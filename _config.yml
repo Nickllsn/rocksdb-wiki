@@ -29,11 +29,11 @@ plugins:
 # 文档页默认布局
 defaults:
   - scope:
-      path: "docs/rocksdb"
+      path: "docs/rocksdb-wiki"
     values:
       layout: docs
 
 # 分类文档路径配置（供 Cursor @Docs 抓取）
 # 各分类独立 path，便于分别索引：
-# - /knowledge-base/docs/rocksdb/
+# - /knowledge-base/docs/rocksdb-wiki/
 # - /knowledge-base/docs/mysql/ (后续)

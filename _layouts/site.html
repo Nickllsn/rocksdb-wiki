@@ -13,7 +13,7 @@
     <nav class="docs-topnav">
       <a href="{{ '/' | relative_url }}">首页</a>
       <a href="{{ '/docs/' | relative_url }}">文档</a>
-      <a href="{{ '/docs/rocksdb/' | relative_url }}">RocksDB</a>
+      <a href="{{ '/docs/rocksdb-wiki/' | relative_url }}">RocksDB</a>
     </nav>
   </header>
 
@@ -26,7 +26,7 @@
         <ul class="docs-nav-list">
           <li><a href="{{ '/' | relative_url }}" class="{% if page.url == '/' or page.url == '/knowledge-base/' %}active{% endif %}">首页</a></li>
           <li><a href="{{ '/docs/' | relative_url }}" class="{% if page.url == '/docs/' or page.url == '/knowledge-base/docs/' %}active{% endif %}">文档中心</a></li>
-          <li><a href="{{ '/docs/rocksdb/' | relative_url }}" class="{% if page.url contains '/docs/rocksdb/' %}active{% endif %}">RocksDB</a></li>
+          <li><a href="{{ '/docs/rocksdb-wiki/' | relative_url }}" class="{% if page.url contains '/docs/rocksdb-wiki/' %}active{% endif %}">RocksDB</a></li>
           <li><a href="{{ '/docs/mysql/' | relative_url }}" class="{% if page.url contains '/docs/mysql/' %}active{% endif %}">MySQL</a></li>
         </ul>
       </nav>

@@ -1,3 +1,3 @@
-[submodule "docs/rocksdb"]
-	path = docs/rocksdb
+[submodule "docs/rocksdb-wiki"]
+	path = docs/rocksdb-wiki
 	url = https://github.com/EighteenZi/rocksdb_wiki.git
