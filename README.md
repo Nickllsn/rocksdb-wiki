@@ -2,6 +2,10 @@
 
 个人技术文档与学习笔记的集中存放地。
 
+## Cursor @Docs 索引
+
+若需在 Cursor 中索引本知识库，请使用 [docs-index.html](docs-index.html) 作为入口。
+
 ## 文档分类
 
 ### [RocksDB](docs/rocksdb/Home.md)

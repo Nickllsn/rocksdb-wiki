@@ -52,6 +52,10 @@
 basePath: '/',  // 根路径
 ```
 
+## Cursor @Docs 索引
+
+供 Cursor AI 索引文档时，请添加：`https://nickllsn.github.io/knowledge-base/docs-index.html`（详见 [CURSOR_DOCS.md](CURSOR_DOCS.md)）
+
 ## 本地预览
 
 ```bash

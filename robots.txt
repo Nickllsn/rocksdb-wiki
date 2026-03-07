@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nickllsn.github.io/knowledge-base/sitemap.xml
