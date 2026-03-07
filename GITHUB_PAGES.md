@@ -1,65 +1,45 @@
 # GitHub Pages 部署说明
 
-本仓库已配置为使用 [Docsify](https://docsify.js.org/) 在 GitHub Pages 上展示文档。
+本仓库使用 **Jekyll** 构建，由 GitHub Pages 自动部署。
 
 ## 启用 GitHub Pages
 
-1. 打开仓库：https://github.com/Nickllsn/knowledge-base
-2. 进入 **Settings** → **Pages**（在左侧 "Code and automation" 下）
-3. 在 **Build and deployment** 中：
-   - **Source** 选择 **Deploy from a branch**
-   - **Branch** 选择 `master`（或你的主分支）
-   - **Folder** 选择 **/ (root)**
-4. 点击 **Save**
+1. 打开仓库 **Settings** → **Pages**
+2. **Source**：Deploy from a branch
+3. **Branch**：master
+4. **Folder**：/ (root)
 
 ## 访问地址
 
-部署完成后，站点将发布在：
-
-**https://nickllsn.github.io/knowledge-base/**
-
-首次部署可能需要几分钟生效。
+https://nickllsn.github.io/knowledge-base/
 
 ## 目录结构
 
 ```
 /
-├── index.html          # Docsify 入口
-├── README.md           # 首页
-├── _sidebar.md         # 侧边栏导航
-├── .nojekyll
+├── _config.yml       # Jekyll 配置
+├── _layouts/         # 布局模板
+├── index.md          # 首页
 ├── docs/
-│   └── rocksdb/        # RocksDB 文档
-│       ├── Home.md
-│       └── ...
-└── (后续可添加 docs/mysql/, docs/redis/ 等)
+│   ├── index.md      # 文档中心
+│   ├── rocksdb/      # RocksDB（submodule）
+│   ├── rocksdb-readme.md  # RocksDB 分类页
+│   └── mysql/        # MySQL（待添加）
+└── Gemfile           # 依赖
 ```
-
-## 已添加的文件
-
-| 文件 | 说明 |
-|------|------|
-| `index.html` | Docsify 入口，配置了侧边栏、搜索等 |
-| `README.md` | 首页，文档分类导航 |
-| `_sidebar.md` | 侧边栏导航 |
-| `.nojekyll` | 禁用 Jekyll，确保以静态文件方式部署 |
-
-## 使用自定义域名
-
-若使用自定义域名，需修改 `index.html` 中的 `basePath`：
-
-```javascript
-basePath: '/',  // 根路径
-```
-
-## Cursor @Docs 索引
-
-供 Cursor AI 索引文档时，请添加：`https://nickllsn.github.io/knowledge-base/docs-index.html`（详见 [CURSOR_DOCS.md](CURSOR_DOCS.md)）
 
 ## 本地预览
 
 ```bash
-npx docsify-cli serve .
+bundle install
+bundle exec jekyll serve
 ```
 
-浏览器访问 http://localhost:3000
+## 更新 RocksDB 文档
+
+```bash
+git submodule update --remote docs/rocksdb
+git add docs/rocksdb
+git commit -m "Update RocksDB wiki"
+git push
+```

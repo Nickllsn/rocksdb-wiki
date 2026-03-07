@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{% if page.excerpt %}{{ page.excerpt | strip_html }}{% else %}{{ site.description }}{% endif %}">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/docs.css' | relative_url }}">
+</head>
+<body class="docs-layout">
+  <header class="docs-header">
+    <nav class="docs-topnav">
+      <a href="{{ '/' | relative_url }}">首页</a>
+      <a href="{{ '/docs/' | relative_url }}">文档</a>
+      <a href="{{ '/docs/rocksdb/' | relative_url }}">RocksDB</a>
+    </nav>
+  </header>
+
+  <div class="docs-container">
+    <aside class="docs-sidebar">
+      <div class="docs-sidebar-header">
+        <a href="{{ '/' | relative_url }}" class="docs-sidebar-home">← {{ site.title }}</a>
+        <a href="{{ '/docs/rocksdb/' | relative_url }}" class="docs-sidebar-title">RocksDB</a>
+      </div>
+      <div class="docs-search-wrap">
+        <input type="search" id="docs-search" class="docs-search" placeholder="Search docs" aria-label="Search documentation">
+      </div>
+      <nav class="docs-nav" id="docs-nav">
+        <ul class="docs-nav-list">
+          <li><a href="{{ '/docs/rocksdb/' | relative_url }}" data-search="overview rocksdb" class="{% if page.url == '/docs/rocksdb/' or page.url == '/knowledge-base/docs/rocksdb/' %}active{% endif %}">Overview</a></li>
+          {% assign rocksdb_pages = site.pages | where_exp: "item", "item.path contains 'docs/rocksdb/' and item.path != 'docs/rocksdb-readme.md'" | sort: "path" %}
+          {% for p in rocksdb_pages %}
+          {% assign doc_name = p.path | split: '/' | last | replace: '.md', '' | replace: '.markdown', '' | replace: '-', ' ' %}
+          <li><a href="{{ p.url | relative_url }}" data-search="{{ doc_name | downcase }} {{ p.path | downcase }}" class="{% if page.url == p.url %}active{% endif %}">{{ doc_name }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="docs-main">
+      <article class="docs-content">
+        {{ content }}
+      </article>
+      <footer class="docs-footer">
+        <p><a href="https://github.com/Nickllsn/knowledge-base">GitHub</a> · <a href="{{ '/docs/' | relative_url }}">文档中心</a></p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      var search = document.getElementById('docs-search');
+      var nav = document.getElementById('docs-nav');
+      if (search && nav) {
+        search.addEventListener('input', function() {
+          var q = this.value.toLowerCase().trim();
+          nav.querySelectorAll('li').forEach(function(li) {
+            var a = li.querySelector('a');
+            var text = a.getAttribute('data-search') || a.textContent.toLowerCase();
+            li.style.display = (q === '' || text.indexOf(q) >= 0) ? '' : 'none';
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

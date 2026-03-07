@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{% if page.excerpt %}{{ page.excerpt | strip_html }}{% else %}{{ site.description }}{% endif %}">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/docs.css' | relative_url }}">
+</head>
+<body class="docs-layout">
+  <header class="docs-header">
+    <nav class="docs-topnav">
+      <a href="{{ '/' | relative_url }}">首页</a>
+      <a href="{{ '/docs/' | relative_url }}">文档</a>
+      <a href="{{ '/docs/rocksdb/' | relative_url }}">RocksDB</a>
+    </nav>
+  </header>
+
+  <div class="docs-container">
+    <aside class="docs-sidebar">
+      <div class="docs-sidebar-header">
+        <a href="{{ '/' | relative_url }}" class="docs-sidebar-title">{{ site.title }}</a>
+      </div>
+      <nav class="docs-nav">
+        <ul class="docs-nav-list">
+          <li><a href="{{ '/' | relative_url }}" class="{% if page.url == '/' or page.url == '/knowledge-base/' %}active{% endif %}">首页</a></li>
+          <li><a href="{{ '/docs/' | relative_url }}" class="{% if page.url == '/docs/' or page.url == '/knowledge-base/docs/' %}active{% endif %}">文档中心</a></li>
+          <li><a href="{{ '/docs/rocksdb/' | relative_url }}" class="{% if page.url contains '/docs/rocksdb/' %}active{% endif %}">RocksDB</a></li>
+          <li><a href="{{ '/docs/mysql/' | relative_url }}" class="{% if page.url contains '/docs/mysql/' %}active{% endif %}">MySQL</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="docs-main">
+      <article class="docs-content">
+        {{ content }}
+      </article>
+      <footer class="docs-footer">
+        <p><a href="https://github.com/Nickllsn/knowledge-base">GitHub</a> · <a href="{{ '/docs/' | relative_url }}">文档中心</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

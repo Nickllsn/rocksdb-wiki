@@ -1,21 +1,26 @@
 # 技术知识库
 
-个人技术文档与学习笔记的集中存放地。
+个人技术文档与学习笔记的集中存放地。使用 Jekyll 构建，部署于 GitHub Pages。
 
 ## Cursor @Docs 索引
 
-若需在 Cursor 中索引本知识库，请使用 [docs-index.html](docs-index.html) 作为入口。
+各分类文档使用独立 path，便于分别抓取：
+
+| 分类 | URL |
+|------|-----|
+| RocksDB | `https://nickllsn.github.io/knowledge-base/docs/rocksdb/` |
+| 全部文档 | `https://nickllsn.github.io/knowledge-base/docs/` |
 
 ## 文档分类
 
-### [RocksDB](docs/rocksdb/Home.md)
+- **[RocksDB](https://nickllsn.github.io/knowledge-base/docs/rocksdb/)** — 由 [RocksDB Wiki](https://github.com/facebook/rocksdb/wiki) 通过 submodule 跟踪
+- **MySQL** — 后续添加
 
-RocksDB 相关文档，包括架构、API、调优、实现细节等。
+## 本地预览
 
-- [RocksDB 概览](docs/rocksdb/RocksDB-Overview.md)
-- [RocksDB FAQ](docs/rocksdb/RocksDB-FAQ.md)
-- [故障排查指南](docs/rocksdb/RocksDB-Troubleshooting-Guide.md)
+```bash
+bundle install
+bundle exec jekyll serve
+```
 
-### 更多文档
-
-后续将陆续添加其他技术栈的文档（如 MySQL、Redis、Kafka 等）。
+访问 http://localhost:4000/knowledge-base/
