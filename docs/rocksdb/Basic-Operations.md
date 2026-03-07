@@ -42,11 +42,13 @@ Users can choose to always set options fields explicitly in code, as shown above
 Some options can be changed dynamically while DB is running. For example:
 
 ```cpp
+{% raw %}
 rocksdb::Status s;
 s = db->SetOptions({{"write_buffer_size", "131072"}});
 assert(s.ok());
 s = db->SetDBOptions({{"max_background_flushes", "2"}});
 assert(s.ok());
+{% endraw %}
 ```
 
 RocksDB automatically keeps options used in the database in OPTIONS-xxxx files under the DB directory. Users can choose to preserve the option values after DB restart by extracting options from these option files. See [[RocksDB Options File]].
