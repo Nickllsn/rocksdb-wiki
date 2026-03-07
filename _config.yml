@@ -1,0 +1,39 @@
+# Jekyll 配置 - 技术知识库
+# GitHub Pages: https://nickllsn.github.io/knowledge-base/
+
+title: 技术知识库
+description: 个人技术文档与学习笔记
+baseurl: "/knowledge-base"
+url: "https://nickllsn.github.io"
+
+# 排除文件
+exclude:
+  - .git
+  - .gitignore
+  - scripts/
+  - CURSOR_DOCS.md
+  - GITHUB_PAGES.md
+  - MIGRATION.md
+  - "*.py"
+  - "*.asciidoc"
+
+# 保留的顶层文件
+include:
+  - robots.txt
+
+# 插件（GitHub Pages 自带 jekyll-optional-front-matter；本地需安装以处理无 front matter 的 md）
+plugins:
+  - jekyll-optional-front-matter
+  - jekyll-sitemap
+
+# 文档页默认布局
+defaults:
+  - scope:
+      path: "docs/rocksdb"
+    values:
+      layout: docs
+
+# 分类文档路径配置（供 Cursor @Docs 抓取）
+# 各分类独立 path，便于分别索引：
+# - /knowledge-base/docs/rocksdb/
+# - /knowledge-base/docs/mysql/ (后续)

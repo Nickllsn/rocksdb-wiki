@@ -1,0 +1,3 @@
+[submodule "docs/rocksdb"]
+	path = docs/rocksdb
+	url = https://github.com/EighteenZi/rocksdb_wiki.git
