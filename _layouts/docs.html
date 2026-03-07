@@ -29,10 +29,12 @@
       <nav class="docs-nav" id="docs-nav">
         <ul class="docs-nav-list">
           <li><a href="{{ '/docs/rocksdb/' | relative_url }}" data-search="overview rocksdb" class="{% if page.url == '/docs/rocksdb/' or page.url == '/knowledge-base/docs/rocksdb/' %}active{% endif %}">Overview</a></li>
-          {% assign rocksdb_pages = site.pages | where_exp: "item", "item.path contains 'docs/rocksdb/' and item.path != 'docs/rocksdb-readme.md'" | sort: "path" %}
+          {% assign rocksdb_pages = site.pages | sort: "path" %}
           {% for p in rocksdb_pages %}
+          {% if p.path contains 'docs/rocksdb/' and p.path != 'docs/rocksdb-readme.md' %}
           {% assign doc_name = p.path | split: '/' | last | replace: '.md', '' | replace: '.markdown', '' | replace: '-', ' ' %}
           <li><a href="{{ p.url | relative_url }}" data-search="{{ doc_name | downcase }} {{ p.path | downcase }}" class="{% if page.url == p.url %}active{% endif %}">{{ doc_name }}</a></li>
+          {% endif %}
           {% endfor %}
         </ul>
       </nav>
